@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Bowser
+GenericName=Web Browser
+Comment=A terminal-inspired, keyboard-first web browser
+Exec=bowser
+Icon=bowser
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true
+StartupWMClass=Bowser
+Keywords=web;browser;internet;terminal;

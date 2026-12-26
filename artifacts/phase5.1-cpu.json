@@ -1,0 +1,278 @@
+{
+ "binary": "target/release/bowser",
+ "display": ":97",
+ "settle_s": 5.0,
+ "sample_s": 10.0,
+ "cells": [
+  {
+   "preset": "Disabled",
+   "mode": "torus",
+   "cpu_percent": 2.6,
+   "by_group": {
+    "bowser": 0.9,
+    "net": 0.0,
+    "web": 1.7
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.39,
+   "load_after": 0.39
+  },
+  {
+   "preset": "Static",
+   "mode": "static",
+   "cpu_percent": 2.9,
+   "by_group": {
+    "bowser": 0.9,
+    "net": 0.0,
+    "web": 2.0
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.45,
+   "load_after": 0.45
+  },
+  {
+   "preset": "Balanced",
+   "mode": "torus",
+   "cpu_percent": 29.2,
+   "by_group": {
+    "bowser": 4.4,
+    "net": 0.0,
+    "web": 24.8
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.35,
+   "load_after": 0.35
+  },
+  {
+   "preset": "Balanced",
+   "mode": "aurora",
+   "cpu_percent": 34.0,
+   "by_group": {
+    "bowser": 4.4,
+    "net": 0.0,
+    "web": 29.6
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.49,
+   "load_after": 0.49
+  },
+  {
+   "preset": "Balanced",
+   "mode": "horizon",
+   "cpu_percent": 25.4,
+   "by_group": {
+    "bowser": 4.4,
+    "net": 0.0,
+    "web": 21.0
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.68,
+   "load_after": 1.18
+  },
+  {
+   "preset": "Balanced",
+   "mode": "matrix",
+   "cpu_percent": 22.7,
+   "by_group": {
+    "bowser": 4.9,
+    "net": 0.0,
+    "web": 17.8
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.92,
+   "load_after": 0.92
+  },
+  {
+   "preset": "Quality",
+   "mode": "torus",
+   "cpu_percent": 30.1,
+   "by_group": {
+    "bowser": 4.5,
+    "net": 0.0,
+    "web": 25.6
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 1.01,
+   "load_after": 1.01
+  },
+  {
+   "preset": "Quality",
+   "mode": "aurora",
+   "cpu_percent": 34.7,
+   "by_group": {
+    "bowser": 4.6,
+    "net": 0.0,
+    "web": 30.1
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.85,
+   "load_after": 0.85
+  },
+  {
+   "preset": "Quality",
+   "mode": "horizon",
+   "cpu_percent": 27.4,
+   "by_group": {
+    "bowser": 4.8,
+    "net": 0.0,
+    "web": 22.6
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.87,
+   "load_after": 0.8
+  },
+  {
+   "preset": "Quality",
+   "mode": "matrix",
+   "cpu_percent": 22.9,
+   "by_group": {
+    "bowser": 5.0,
+    "net": 0.0,
+    "web": 17.9
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.85,
+   "load_after": 0.85
+  },
+  {
+   "preset": "Low-power",
+   "mode": "torus",
+   "cpu_percent": 17.0,
+   "by_group": {
+    "bowser": 2.9,
+    "net": 0.0,
+    "web": 14.1
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.88,
+   "load_after": 0.88
+  },
+  {
+   "preset": "Low-power",
+   "mode": "aurora",
+   "cpu_percent": 19.3,
+   "by_group": {
+    "bowser": 2.9,
+    "net": 0.0,
+    "web": 16.4
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.76,
+   "load_after": 0.76
+  },
+  {
+   "preset": "Low-power",
+   "mode": "horizon",
+   "cpu_percent": 14.2,
+   "by_group": {
+    "bowser": 3.0,
+    "net": 0.0,
+    "web": 11.2
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.66,
+   "load_after": 0.61
+  },
+  {
+   "preset": "Low-power",
+   "mode": "matrix",
+   "cpu_percent": 12.9,
+   "by_group": {
+    "bowser": 3.0,
+    "net": 0.0,
+    "web": 9.9
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.96,
+   "load_after": 0.96
+  },
+  {
+   "preset": "Custom",
+   "mode": "torus",
+   "cpu_percent": 29.2,
+   "by_group": {
+    "bowser": 4.8,
+    "net": 0.0,
+    "web": 24.4
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.81,
+   "load_after": 0.81
+  },
+  {
+   "preset": "Custom",
+   "mode": "aurora",
+   "cpu_percent": 33.7,
+   "by_group": {
+    "bowser": 4.5,
+    "net": 0.0,
+    "web": 29.2
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.7,
+   "load_after": 0.7
+  },
+  {
+   "preset": "Custom",
+   "mode": "horizon",
+   "cpu_percent": 26.2,
+   "by_group": {
+    "bowser": 4.8,
+    "net": 0.0,
+    "web": 21.4
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.76,
+   "load_after": 0.69
+  },
+  {
+   "preset": "Custom",
+   "mode": "matrix",
+   "cpu_percent": 21.7,
+   "by_group": {
+    "bowser": 4.7,
+    "net": 0.0,
+    "web": 17.0
+   },
+   "procs": 4,
+   "alive_after": true,
+   "window_s": 10.0,
+   "load": 0.77,
+   "load_after": 0.77
+  }
+ ]
+}

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-mode="full" data-chrome="full" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bowser</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="app">
+  <header id="chrome-header" class="chrome-header" aria-label="Browser controls">
+    <div class="tabstrip">
+      <div class="brand drag-region" id="brand">
+        <span class="brand-mark">[b]</span>&nbsp;bowser<span class="brand-private" id="brand-private" hidden>&nbsp;· private</span>
+      </div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Open tabs"></div>
+      <button class="ctl add-tab" id="add-tab" type="button" aria-label="New tab">[+]</button>
+      <div class="tabstrip-fill drag-region" id="tabstrip-fill"></div>
+      <div class="window-controls" id="window-controls">
+        <button class="ctl" id="win-min" type="button" aria-label="Minimize window">[–]</button>
+        <button class="ctl" id="win-max" type="button" aria-label="Toggle maximize">[□]</button>
+        <button class="ctl ctl-close" id="win-close" type="button" aria-label="Close window">[×]</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="nav-group">
+        <button class="ctl" id="nav-back" type="button" aria-label="Back">[&lt;]</button>
+        <button class="ctl" id="nav-forward" type="button" aria-label="Forward">[&gt;]</button>
+        <button class="ctl" id="nav-reload" type="button" aria-label="Reload">[r]</button>
+      </div>
+      <div class="address" id="address-wrap">
+        <span class="address-prefix" id="address-prefix" aria-hidden="true">:</span>
+        <input id="omnibox" class="omnibox" type="text" spellcheck="false" autocomplete="off"
+               autocapitalize="off" autocorrect="off" aria-label="Address and search"
+               placeholder="search or enter address">
+        <span class="address-tag" id="address-tag" aria-hidden="true"></span>
+      </div>
+      <div class="tool-group">
+        <button class="ctl" id="btn-zoom" type="button" aria-label="Reset zoom">[100%]</button>
+        <button class="ctl" id="btn-help" type="button" aria-label="Keyboard help">[?]</button>
+        <button class="ctl" id="btn-menu" type="button" aria-label="Menu">[::]</button>
+      </div>
+    </div>
+
+    <div class="status" id="status-row">
+      <span class="st st-state" id="st-state">READY</span>
+      <span class="sep">│</span>
+      <span class="st st-domain" id="st-domain"></span>
+      <span class="sep" id="st-domain-sep">│</span>
+      <span class="st st-security" id="st-security"></span>
+      <span class="sep" id="st-security-sep">│</span>
+      <span class="st st-engine" id="st-engine"></span>
+      <span class="sep st-art-sep" id="st-art-sep">│</span>
+      <span class="st st-art" id="st-art"></span>
+      <span class="st-notice" id="st-notice" role="status"></span>
+      <span class="st-hints" id="st-hints"></span>
+    </div>
+  </header>
+
+  <main id="stage" class="stage">
+    <section id="newtab" class="newtab" aria-label="New tab">
+      <div class="newtab-head">
+        <div class="newtab-brand">B O W S E R <span class="dim">//</span> <span class="muted">new tab</span></div>
+        <div class="prompt-row">
+          <span class="prompt-caret" aria-hidden="true">&gt;</span>
+          <input id="prompt" class="prompt-input" type="text" spellcheck="false" autocomplete="off"
+                 autocapitalize="off" autocorrect="off" placeholder="search or enter address"
+                 aria-label="Search or enter address">
+        </div>
+        <div class="prompt-hint" id="prompt-hint">Enter open&nbsp;·&nbsp;local suggestions only&nbsp;·&nbsp;optional data sharing off by default</div>
+        <div class="banner warn" id="config-warnings" hidden></div>
+      </div>
+      <div class="art-wrap" id="art-wrap">
+        <div id="art-stage" class="art-stage" aria-hidden="true"></div>
+      </div>
+      <div class="newtab-foot">
+        <span id="art-readout" class="dim"></span>
+        <span id="newtab-engine" class="dim"></span>
+      </div>
+    </section>
+
+    <section id="internal" class="internal" hidden aria-label="Browser page">
+      <div class="internal-head">
+        <div class="newtab-brand">B O W S E R <span class="dim">//</span> <span class="muted" id="internal-name"></span></div>
+        <div class="panel-head internal-title-row">
+          <span class="panel-title" id="internal-title"></span>
+          <span class="panel-note" id="internal-note"></span>
+        </div>
+        <div class="prompt-row internal-search-row" id="internal-search-row">
+          <span class="prompt-caret" aria-hidden="true">&gt;</span>
+          <input id="internal-search" class="prompt-input" type="text" spellcheck="false" autocomplete="off"
+                 autocapitalize="off" autocorrect="off" placeholder="search" aria-label="Search this page">
+          <span class="dim internal-count" id="internal-count" role="status"></span>
+        </div>
+        <div class="banner warn" id="storage-banner" hidden></div>
+      </div>
+      <div id="internal-body" class="internal-body" role="region" aria-label="Page contents"></div>
+      <div id="internal-foot" class="internal-foot panel-foot"></div>
+    </section>
+
+    <section id="overlay" class="overlay" hidden>
+      <div id="overlay-omnibox" class="overlay-panel" hidden>
+        <div class="panel-head">
+          <span class="panel-title" id="omni-title">address or search</span>
+          <span class="panel-note">local suggestions only</span>
+        </div>
+        <div id="suggestions" class="suggestions" role="listbox" aria-label="Local suggestions"></div>
+        <div class="panel-foot" id="omnibox-foot">↑↓ select&nbsp;&nbsp;Tab complete&nbsp;&nbsp;Enter open&nbsp;&nbsp;Esc close</div>
+      </div>
+
+      <div id="overlay-menu" class="overlay-panel" hidden>
+        <div class="panel-head">
+          <span class="panel-title">menu</span>
+          <span class="panel-note" id="menu-note"></span>
+        </div>
+        <div id="menu-items" class="menu-items" role="menu" aria-label="Browser menu"></div>
+        <div class="panel-foot">↑↓ select&nbsp;&nbsp;Enter run&nbsp;&nbsp;Esc close</div>
+      </div>
+
+      <div id="overlay-palette" class="overlay-panel palette" hidden>
+        <div class="panel-head">
+          <span class="panel-title">command palette</span>
+          <span class="panel-note" id="palette-count"></span>
+        </div>
+        <div class="prompt-row">
+          <span class="prompt-caret" aria-hidden="true">&gt;</span>
+          <label for="palette-input" class="sr-only">Filter commands</label>
+          <input id="palette-input" class="prompt-input" type="text" spellcheck="false" autocomplete="off"
+                 autocapitalize="off" autocorrect="off" placeholder="type to filter commands" aria-label="Filter commands">
+        </div>
+        <div id="palette-items" class="palette-items" role="listbox" aria-label="Commands"></div>
+        <div class="panel-foot" id="palette-foot">↑↓ select&nbsp;&nbsp;Enter run&nbsp;&nbsp;Esc close&nbsp;&nbsp;·&nbsp;&nbsp;only available commands are listed</div>
+      </div>
+
+      <div id="overlay-bookmark" class="overlay-panel" hidden>
+        <div class="panel-head">
+          <span class="panel-title" id="bookmark-title">add bookmark</span>
+          <span class="panel-note" id="bookmark-note">Ctrl+D</span>
+        </div>
+        <form id="bookmark-form" class="bookmark-form" autocomplete="off">
+          <label class="field">
+            <span class="field-label">title</span>
+            <input id="bookmark-title-input" class="field-input" type="text" spellcheck="false" maxlength="512">
+          </label>
+          <label class="field">
+            <span class="field-label">url</span>
+            <input id="bookmark-url-input" class="field-input" type="text" spellcheck="false" maxlength="4096">
+          </label>
+          <label class="field">
+            <span class="field-label">folder</span>
+            <input id="bookmark-folder-input" class="field-input" type="text" spellcheck="false" maxlength="128" placeholder="(root) — e.g. Work/Docs">
+          </label>
+          <label class="field">
+            <span class="field-label">tags</span>
+            <input id="bookmark-tags-input" class="field-input" type="text" spellcheck="false" maxlength="512" placeholder="space or comma separated">
+          </label>
+          <div class="bookmark-actions">
+            <button class="ctl ctl-primary" id="bookmark-save" type="submit">[save]</button>
+            <button class="ctl" id="bookmark-cancel" type="button">[cancel]</button>
+            <span class="dim" id="bookmark-state"></span>
+          </div>
+        </form>
+        <div class="panel-foot">Enter save&nbsp;&nbsp;·&nbsp;&nbsp;Esc cancel&nbsp;&nbsp;·&nbsp;&nbsp;bookmarks stay on this machine</div>
+      </div>
+
+      <div id="overlay-permission" class="overlay-panel permission" hidden>
+        <div class="panel-head">
+          <span class="panel-title">permission request</span>
+          <span class="panel-note" id="permission-tab"></span>
+        </div>
+        <div class="permission-origin" id="permission-origin"></div>
+        <div class="permission-kinds" id="permission-kinds"></div>
+        <div class="permission-actions" id="permission-actions"></div>
+        <div class="permission-hint" id="permission-hint"></div>
+        <div class="panel-foot">Enter choose&nbsp;&nbsp;·&nbsp;&nbsp;Esc deny&nbsp;&nbsp;·&nbsp;&nbsp;nothing is remembered unless you choose “always”</div>
+      </div>
+
+      <div id="overlay-help" class="overlay-panel help" hidden>
+        <div class="panel-head">
+          <span class="panel-title">keyboard help</span>
+          <span class="panel-note" id="help-engine"></span>
+        </div>
+        <div class="help-grid" id="help-grid"></div>
+        <div class="help-note">
+          <p>The table above is generated from the live keybinding registry — the same one native site views, the address bar, menus and the command palette use. Change bindings in Settings or in the <code>[keybindings]</code> table of config.toml.</p>
+          <p>Website permission requests (camera, microphone, geolocation, notifications and other WebKitGTK APIs) are denied unless you explicitly allow them. Downloads are never opened or executed automatically.</p>
+          <p id="help-config" class="dim"></p>
+        </div>
+        <div class="panel-foot"><button class="ctl" id="help-close" type="button">[x] close</button></div>
+      </div>
+
+      <div id="overlay-find" class="overlay-panel" hidden>
+        <div class="panel-head">
+          <span class="panel-title">find in page</span>
+          <span class="panel-note" id="find-note"></span>
+        </div>
+        <div class="find-row">
+          <span class="prompt-caret" aria-hidden="true">&gt;</span>
+          <label for="find-input" class="sr-only">Find in page</label>
+          <input id="find-input" class="prompt-input" type="text" spellcheck="false" autocomplete="off"
+                 autocapitalize="off" autocorrect="off" placeholder="find in page" aria-label="Find in page">
+          <span class="find-count" id="find-count" role="status"></span>
+          <button class="ctl" id="find-prev" type="button" aria-label="Previous match">[&lt;]</button>
+          <button class="ctl" id="find-next" type="button" aria-label="Next match">[&gt;]</button>
+          <button class="ctl" id="find-close" type="button" aria-label="Close find">[x]</button>
+        </div>
+        <div class="panel-foot">Enter next&nbsp;&nbsp;·&nbsp;&nbsp;Shift+Enter previous&nbsp;&nbsp;·&nbsp;&nbsp;Esc close&nbsp;&nbsp;·&nbsp;&nbsp;search highlights the active page only</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="resize-grips" aria-hidden="true">
+    <div class="grip grip-n" data-edge="north"></div>
+    <div class="grip grip-s" data-edge="south"></div>
+    <div class="grip grip-e" data-edge="east"></div>
+    <div class="grip grip-w" data-edge="west"></div>
+    <div class="grip grip-ne" data-edge="north_east"></div>
+    <div class="grip grip-nw" data-edge="north_west"></div>
+    <div class="grip grip-se" data-edge="south_east"></div>
+    <div class="grip grip-sw" data-edge="south_west"></div>
+  </div>
+  <div id="aria-live" class="sr-only" aria-live="polite"></div>
+  <span id="cell-probe" class="cell-probe" aria-hidden="true">MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM</span>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

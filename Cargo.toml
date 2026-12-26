@@ -1,0 +1,30 @@
+[package]
+name = "bowser"
+version = "0.1.0-alpha.1"
+edition = "2021"
+rust-version = "1.92"
+description = "A terminal-inspired desktop web browser"
+license = "MIT"
+readme = "README.md"
+publish = false
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tao = "0.38.0"
+toml = "0.9"
+url = "2.5"
+# SQLite (bundled amalgamation) backs history, bookmarks and download history.
+# See docs/ARCHITECTURE.md ("Persistence") for why SQLite was chosen.
+rusqlite = { version = "0.44", features = ["bundled", "functions"] }
+wry = "0.58.2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+webkit2gtk = { version = "3", features = ["v2_40"] }
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 1
+strip = true

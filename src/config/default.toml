@@ -1,0 +1,199 @@
+# Bowser configuration
+# Location: $XDG_CONFIG_HOME/bowser/config.toml (usually ~/.config/bowser/config.toml)
+# Restart Bowser after editing. Unknown keys are ignored; invalid values are
+# reported inside the new-tab page and replaced with defaults.
+
+[theme]
+# Built-in palettes: carbon (default), mono, amber, phosphor, ansi, paper.
+# Any color below may be overridden with #rrggbb.
+name = "carbon"
+# accent = "#e3b05a"
+# background = "#090909"
+# panel = "#101010"
+# border = "#252525"
+# text = "#e9e7e1"
+# muted = "#8f8d86"
+# dim = "#5f5e59"
+# accent_soft = "#3a2c14"
+# selection_bg = "#e3b05a"
+# selection_fg = "#0b0b0b"
+
+[typography]
+# Any locally installed monospaced family. No fonts are downloaded.
+family = "DejaVu Sans Mono"
+# 10..22
+size = 13
+# compact | comfortable | roomy
+density = "comfortable"
+
+[artwork]
+# Show the generated artwork behind the new-tab page. false disables it entirely.
+enabled = true
+# Twenty-six built-in modes, grouped in the settings picker by category:
+#   3D forms    torus, tunnel, wireframe, sphere
+#   Landscapes  horizon, waves, terrain, rain, fire, aurora, ocean, city
+#   Cosmos      stars, hyperspace, vortex, orbit
+#   Systems     radar, matrix, life, pipes, aquarium
+#   Patterns    static, plasma, glitch, fractal, moire
+mode = "horizon"
+# Animation speed multiplier. 0.0 freezes the animation completely.
+speed = 1.0
+# Sampling density, 0.3..2.5. Higher values use more character cells.
+density = 1.0
+# Dark-to-bright character ramp, 2..32 characters.
+glyphs = " .:-=+*#%@"
+# Glyph-brightness / colour-intensity multiplier, 0.4..1.6. Higher values
+# promote cells into brighter ramp glyphs and lighter colour tiers.
+intensity = 1.0
+# Highlight the brightest cells with the accent colour.
+accent = true
+# Optional accent override as "#rrggbb"; leave empty to use the theme accent.
+accent_color = ""
+# Animation frame rate limit, 1..30. 1 keeps a still frame.
+fps = 12
+# Performance preset for the new-tab animation:
+#   "quality"   - your frame rate and full resolution, never adjusted
+#   "balanced"  - full resolution; lowers the frame rate if frames run late (default)
+#   "low_power" - at most 6 fps, half-resolution render buffer, adaptive
+#   "custom"    - your frame rate and render_scale, never adjusted
+performance = "balanced"
+# Render buffer resolution for the "custom" preset, 0.5..1.0 (fraction of
+# device pixels). Ignored by the other presets.
+render_scale = 1.0
+# What to do when the system asks for reduced motion:
+#   "pause"  - freeze on a still frame (default)
+#   "slow"   - run at 35% speed and at most 6 fps
+#   "ignore" - animate normally
+reduced_motion = "pause"
+# Vertical span of the generated field, 10..60 percent of the stage.
+amplitude_pct = 34
+# Horizon position from the top of the stage, 20..80 percent.
+horizon_pct = 63
+# Pick a random animated mode each time Bowser starts (Static is never chosen).
+shuffle_on_launch = false
+# Mode-specific parameters live in [artwork.params], keyed "<mode>.<param>".
+# Every mode and its parameters are validated on load and on update.
+
+[search]
+default_engine = "DuckDuckGo"
+# Phase 1 suggestions are generated locally (URL/search + open tabs) and never
+# leave the machine. Only "local" is accepted.
+suggestions = "local"
+
+# Templates must be http(s) URLs containing {query}. Suggestions are always
+# generated locally; Bowser does not contact a remote suggestion service.
+[[search.engines]]
+name = "DuckDuckGo"
+template = "https://duckduckgo.com/?q={query}"
+
+[[search.engines]]
+name = "Google"
+template = "https://www.google.com/search?q={query}"
+
+[[search.engines]]
+name = "Wikipedia"
+template = "https://en.wikipedia.org/w/index.php?search={query}"
+
+[[search.engines]]
+name = "MDN"
+template = "https://developer.mozilla.org/en-US/search?q={query}"
+
+[behavior]
+# Reopen the previous http(s) tabs on launch. Internal pages and about:blank
+# are never restored.
+restore_session = true
+# Ctrl+Tab walks tabs in most-recently-used order. Set false for left-to-right.
+ctrl_tab_mru = true
+# Move keyboard focus into the new-tab prompt when a new tab opens.
+new_tab_focus = true
+
+[history]
+# Record committed http(s) pages you visit. Turning this off stops new visits
+# from being recorded; existing history stays until you clear it.
+enabled = true
+# Delete visits older than this many days (0 keeps them forever). 0..3650.
+retention_days = 90
+
+[downloads]
+# Where downloads are saved. Empty means the default (~/Downloads). An absolute
+# path or a path starting with ~/ is accepted.
+dir = ""
+# true  -> ask for a destination for every download (native file chooser)
+# false -> save straight to `dir` with a collision-free, sanitized name
+ask = true
+
+[artwork.params]
+# Mode-specific parameters, keyed "<mode>.<parameter>" (for example
+# "matrix.fall" = 1.0). Bound and default values are listed in the artwork
+# picker in browser://settings.
+
+[consent]
+# Optional data sharing; every category is OFF by default and each is
+# independent. Bowser has no collection endpoint: enabling a category only
+# records your preference locally and still transmits nothing.
+usage_stats = false
+performance_diagnostics = false
+crash_reports = false
+error_reports = false
+feature_usage = false
+remote_suggestions = false
+
+[privacy]
+# Preset label: standard | strict | maximum | custom. It records which named
+# starting point was chosen; the individual values below are what Bowser
+# enforces. Changing any value on its own relabels the preset "custom".
+#   standard: block third-party cookies and cross-site tracking data, send
+#             Global Privacy Control, try HTTPS first, keep WebRTC on
+#   strict:   standard, plus Do Not Track, clear cookies/cache/site storage on
+#             exit, and WebRTC off
+#   maximum:  strict, plus reject all website cookies
+# A preset only changes the fields in this section; it never changes tracking
+# protection or website permissions. Existing files keep their own values.
+preset = "standard"
+# allow | block_third_party | block_all
+cookie_policy = "block_third_party"
+# Intelligent Tracking Prevention (WebKitGTK).
+itp = true
+# Clear cookies, cache and website storage when the normal window closes.
+clear_on_exit = false
+# Global Privacy Control and Do Not Track are JavaScript-level signals only;
+# WebKitGTK cannot add them as HTTP request headers, so they are not guarantees.
+# GPC is on by default; DNT is a separate choice and off unless you turn it on.
+gpc = true
+dnt = false
+# false disables WebRTC entirely.
+webrtc = true
+# DNS prefetching and hyperlink auditing have no switches here: the matching
+# WebKitGTK settings are deprecated no-ops in the engine versions Bowser uses
+# (DNS prefetching since 2.48, hyperlink auditing since 2.50; WebKitGTK always
+# enables auditing). Older files that still contain dns_prefetch or
+# hyperlink_auditing load normally; those keys are ignored and not rewritten.
+# Try https:// first for typed http:// addresses. Never downgrades on a TLS
+# error, and is skipped for local/private network hosts (localhost, .local,
+# loopback and private address ranges).
+https_first = true
+
+[permissions]
+# Website permission requests ask first by default and are denied when the
+# prompt is dismissed. A block below denies that category without asking.
+block_camera = false
+block_microphone = false
+block_geolocation = false
+block_notifications = false
+block_pointer_lock = false
+block_device_info = false
+block_media_keys = false
+block_other = false
+
+[content_blocking]
+# Local WebKitGTK content filtering with rules bundled in Bowser (no list
+# downloads). standard = trackers + ads + telemetry, strict = all categories,
+# custom = the individual switches below.
+enabled = true
+preset = "standard"
+block_trackers = true
+block_ads = true
+block_telemetry = true
+block_social = false
+# Page hosts that keep full functionality (for example "example.com").
+exceptions = []
