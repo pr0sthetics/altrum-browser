@@ -738,7 +738,7 @@ mod tests {
             r#"{"cmd":"export_data","kind":"cookies"}"#,
             r#"{"cmd":"export_data","kind":"history","confirm_persistent":"yes"}"#,
             r#"{"cmd":"export_data","kind":"history","confirm":true}"#,
-            r#"{"cmd":"delete_diagnostic","name":"../bowser.db"}"#,
+            r#"{"cmd":"delete_diagnostic","name":"../altrum.db"}"#,
             r#"{"cmd":"delete_diagnostic","name":"report.txt"}"#,
         ] {
             assert!(UiCommand::parse(bad).is_err(), "should reject: {bad}");

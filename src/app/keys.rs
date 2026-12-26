@@ -157,7 +157,7 @@ impl Action {
             Action::Bookmarks => "Bookmarks",
             Action::Downloads => "Downloads",
             Action::Settings => "Settings",
-            Action::About => "About Bowser",
+            Action::About => "About Altrum",
             Action::MinimizeWindow => "Minimize window",
             Action::ToggleMaximizeWindow => "Toggle maximize",
             Action::CloseWindow => "Close window",

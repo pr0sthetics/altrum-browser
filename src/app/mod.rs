@@ -59,7 +59,7 @@ use crate::ui::{
 };
 
 #[cfg(not(target_os = "linux"))]
-compile_error!("Bowser Phase 1 implements the Linux (GTK + WebKitGTK) backend only");
+compile_error!("Altrum Phase 1 implements the Linux (GTK + WebKitGTK) backend only");
 
 const CLOSED_STACK_LIMIT: usize = 25;
 const NOTICE_TTL: Duration = Duration::from_secs(7);
@@ -83,7 +83,7 @@ const OMNI_LIMIT: usize = 24;
 /// other instances can tell an active download owner from an orphaned row.
 const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(30);
 /// Identifier used with WebKitGTK's content filter store.
-const FILTER_IDENTIFIER: &str = "bowser-blocking";
+const FILTER_IDENTIFIER: &str = "altrum-blocking";
 
 fn fallback_header_height(config: &AppConfig) -> u32 {
     let base = match config.density.as_str() {
@@ -182,7 +182,7 @@ pub struct App {
     chrome_full: bool,
     ui_ready: bool,
     should_exit: bool,
-    /// False when the session file on disk is from a newer Bowser or when
+    /// False when the session file on disk is from a newer Altrum or when
     /// another instance holds the profile's session lock; in either case
     /// this instance never overwrites, renames or backs up the session file.
     session_writable: bool,
@@ -226,7 +226,7 @@ pub struct App {
     cert_failures: HashMap<u64, String>,
 
     // --- Phase 3: privacy, permissions, blocking ---------------------------
-    /// True when this process is a private window ('bowser --private').
+    /// True when this process is a private window ('altrum --private').
     private: bool,
     /// Instance id registered in the store's 'instances' table; empty when
     /// this process is a private window (it owns no persistent downloads).
@@ -253,7 +253,7 @@ pub struct App {
     /// commits a new main-frame document, so permission requests and prompts
     /// from the replaced document become stale even at the same origin.
     document_epochs: HashMap<u64, DocumentEpoch>,
-    /// In-memory log of outbound requests Bowser itself initiates.
+    /// In-memory log of outbound requests Altrum itself initiates.
     network_log: RefCell<NetworkLog>,
     /// Website data manager of the site context (cookies, cache, storage).
     site_data: Option<WebsiteDataManager>,
@@ -305,15 +305,16 @@ pub fn run() -> Result<(), String> {
     let event_loop = EventLoopBuilder::<AppEvent>::with_user_event().build();
     let sink = EventSink::new(event_loop.create_proxy());
 
-    let native_decorations = std::env::var_os("BOWSER_NATIVE_DECORATIONS")
+    let native_decorations = std::env::var_os("ALTRUM_NATIVE_DECORATIONS")
+        .or_else(|| std::env::var_os("BOWSER_NATIVE_DECORATIONS"))
         .map(|value| value == "1")
         .unwrap_or(false);
 
     let window = WindowBuilder::new()
         .with_title(if private {
-            "bowser — private"
+            "altrum — private"
         } else {
-            "bowser"
+            "altrum"
         })
         .with_inner_size(LogicalSize::new(1280.0, 820.0))
         .with_min_inner_size(LogicalSize::new(MIN_WIDTH as f64, MIN_HEIGHT as f64))
@@ -338,11 +339,11 @@ pub fn run() -> Result<(), String> {
     let win_w = size.width.max(1);
     let win_h = size.height.max(1);
 
-    // WebKit storage lives under Bowser's data directory in two separate
+    // WebKit storage lives under Altrum's data directory in two separate
     // contexts. Only the chrome context registers the `browser:` custom
     // protocol; site views share the other one, which has no custom schemes.
     // Cookies, cache and local storage for sites therefore persist in
-    // `$XDG_DATA_HOME/bowser/webkit/sites` (see README.md).
+    // `$XDG_DATA_HOME/altrum/webkit/sites` (see README.md).
     // Join the profile's normal-instance set before starting WebKit. Private
     // windows neither hold this lock nor count as a normal window. If the last
     // closing window is still clearing data, this blocks here until it exits.
@@ -356,7 +357,7 @@ pub fn run() -> Result<(), String> {
         ) {
             Ok(coordinator) => (Some(coordinator), None),
             Err(error) => {
-                eprintln!("bowser: clear-on-exit coordination unavailable: {error}");
+                eprintln!("altrum: clear-on-exit coordination unavailable: {error}");
                 (None, Some(error))
             }
         }
@@ -401,7 +402,7 @@ pub fn run() -> Result<(), String> {
                 history::now_unix(),
             ) {
                 Ok(()) => instance_registered = true,
-                Err(error) => eprintln!("bowser: could not register instance: {error}"),
+                Err(error) => eprintln!("altrum: could not register instance: {error}"),
             }
         }
     }
@@ -434,7 +435,7 @@ pub fn run() -> Result<(), String> {
                 Ok(records) => (records, true),
                 Err(error) => {
                     eprintln!(
-                        "bowser: could not read stored permission decisions: {error}; stored grants are not honoured until the database can be read"
+                        "altrum: could not read stored permission decisions: {error}; stored grants are not honoured until the database can be read"
                     );
                     (Vec::new(), false)
                 }
@@ -569,10 +570,10 @@ impl App {
             if let Some(store) = self.store.clone() {
                 let now = history::now_unix();
                 if let Err(error) = store.mark_interrupted_downloads(now) {
-                    eprintln!("bowser: could not mark interrupted downloads: {error}");
+                    eprintln!("altrum: could not mark interrupted downloads: {error}");
                 }
                 if let Err(error) = store.prune_downloads(MAX_DOWNLOAD_ROWS) {
-                    eprintln!("bowser: could not prune download history: {error}");
+                    eprintln!("altrum: could not prune download history: {error}");
                 }
             }
             self.prune_history();
@@ -586,7 +587,7 @@ impl App {
 
     /// Compile the configured content-blocking rules once at startup and
     /// apply the cookie policy. Nothing is fetched: the rules ship with
-    /// Bowser and only WebKitGTK's compiled form is cached.
+    /// Altrum and only WebKitGTK's compiled form is cached.
     fn apply_initial_privacy(&mut self) {
         if let Some(manager) = &self.site_data {
             browser::apply_cookie_policy(
@@ -603,7 +604,7 @@ impl App {
                         .install(FILTER_IDENTIFIER, &json, &fingerprint)
                 {
                     self.blocking_note = format!("Content filter could not be compiled: {error}");
-                    eprintln!("bowser: {}", self.blocking_note);
+                    eprintln!("altrum: {}", self.blocking_note);
                 }
             }
         } else {
@@ -623,10 +624,10 @@ impl App {
         if let Some(store) = self.store.clone() {
             let now = history::now_unix();
             if let Err(error) = store.interrupt_owned_downloads(&self.instance_id, now) {
-                eprintln!("bowser: could not settle owned downloads: {error}");
+                eprintln!("altrum: could not settle owned downloads: {error}");
             }
             if let Err(error) = store.unregister_instance(&self.instance_id) {
-                eprintln!("bowser: could not unregister instance: {error}");
+                eprintln!("altrum: could not unregister instance: {error}");
             }
         }
     }
@@ -678,7 +679,7 @@ impl App {
                     .clone()
                     .unwrap_or_else(|| "exit coordination is unavailable".into());
                 self.set_notice(format!(
-                    "could not verify whether another Bowser window is using this profile ({reason}); the window stays open so data is not cleared while another window may still use it. Turn off clear-on-exit to close this window without clearing."
+                    "could not verify whether another Altrum window is using this profile ({reason}); the window stays open so data is not cleared while another window may still use it. Turn off clear-on-exit to close this window without clearing."
                 ));
                 return;
             }
@@ -703,7 +704,7 @@ impl App {
             Ok(value) => value,
             Err(error) => {
                 let notice = format!(
-                    "could not check whether another Bowser window is open ({error}); the window stays open so data is not cleared while another window may still use it."
+                    "could not check whether another Altrum window is open ({error}); the window stays open so data is not cleared while another window may still use it."
                 );
                 self.rejoin_after_failed_close(coordinator, notice);
                 return;
@@ -789,7 +790,7 @@ impl App {
             return;
         };
         if let Err(error) = store.prune_history(cutoff, Scope::Normal) {
-            eprintln!("bowser: could not prune history: {error}");
+            eprintln!("altrum: could not prune history: {error}");
         }
     }
 
@@ -829,7 +830,7 @@ impl App {
                 self.last_recorded.insert(tab_id, clean_url);
                 self.prune_history();
             }
-            Err(error) => eprintln!("bowser: could not record history: {error}"),
+            Err(error) => eprintln!("altrum: could not record history: {error}"),
         }
     }
 
@@ -862,7 +863,7 @@ impl App {
             return;
         }
         if let Err(error) = store.update_history_title(&clean_url, &title, Scope::Normal) {
-            eprintln!("bowser: could not update history title: {error}");
+            eprintln!("altrum: could not update history title: {error}");
         }
     }
 
@@ -886,7 +887,7 @@ impl App {
             Ok(None) => {
                 self.session_writable = false;
                 self.set_notice(
-                    "another Bowser is using this profile's session; tabs in this window will not be saved",
+                    "another Altrum is using this profile's session; tabs in this window will not be saved",
                 );
                 false
             }
@@ -938,12 +939,12 @@ impl App {
                 message,
                 incompatible: true,
             } => {
-                // A session from a newer Bowser may contain state this version
+                // A session from a newer Altrum may contain state this version
                 // does not understand. Keep it untouched: saving over it would
                 // silently destroy that state.
                 self.session_writable = false;
                 self.set_notice(format!(
-                    "session file was created by a newer Bowser ({message}); it was left untouched and will not be overwritten"
+                    "session file was created by a newer Altrum ({message}); it was left untouched and will not be overwritten"
                 ));
             }
             SessionLoad::Failed { message, .. } => {
@@ -951,7 +952,7 @@ impl App {
                     // Another instance owns this profile's files; leave the
                     // session path exactly as it is.
                     self.set_notice(format!(
-                        "session file was not usable ({message}); starting fresh, the file was left untouched because another Bowser is using this profile"
+                        "session file was not usable ({message}); starting fresh, the file was left untouched because another Altrum is using this profile"
                     ));
                 } else {
                     // Unreadable or malformed: keep the bytes for inspection
@@ -1007,7 +1008,7 @@ impl App {
     }
 
     /// Write the session if `force` or if it changed since the last write.
-    /// Never overwrites a session file from a newer Bowser, and writes nothing
+    /// Never overwrites a session file from a newer Altrum, and writes nothing
     /// when `restore_session` is off.
     fn save_session(&mut self, force: bool) {
         self.session_dirty_since = None;
@@ -1018,7 +1019,7 @@ impl App {
         let json = match session.to_json() {
             Ok(json) => json,
             Err(error) => {
-                eprintln!("bowser: could not save session: {error}");
+                eprintln!("altrum: could not save session: {error}");
                 return;
             }
         };
@@ -1028,7 +1029,7 @@ impl App {
         match storage::write_atomic(&storage::session_path(), json.as_bytes()) {
             Ok(()) => self.last_session_json = Some(json),
             Err(error) => {
-                eprintln!("bowser: could not save session: {error}");
+                eprintln!("altrum: could not save session: {error}");
                 self.set_notice(format!("could not save session: {error}"));
             }
         }
@@ -1077,7 +1078,7 @@ impl App {
                         if let Err(error) =
                             store.heartbeat_instance(&self.instance_id, history::now_unix())
                         {
-                            eprintln!("bowser: could not refresh instance heartbeat: {error}");
+                            eprintln!("altrum: could not refresh instance heartbeat: {error}");
                         }
                     }
                 }
@@ -1555,7 +1556,7 @@ impl App {
                             })
                             .collect();
                     }
-                    Err(error) => eprintln!("bowser: could not read history: {error}"),
+                    Err(error) => eprintln!("altrum: could not read history: {error}"),
                 }
             }
             InternalPage::Bookmarks => {
@@ -1573,7 +1574,7 @@ impl App {
                     Ok(rows) => {
                         bookmarks = rows.into_iter().map(ui_bookmark).collect();
                     }
-                    Err(error) => eprintln!("bowser: could not read bookmarks: {error}"),
+                    Err(error) => eprintln!("altrum: could not read bookmarks: {error}"),
                 }
             }
             _ => {}
@@ -1621,7 +1622,7 @@ impl App {
                     Ok(stored) => {
                         rows.extend(stored.iter().map(|row| self.download_ui_row(row, false)))
                     }
-                    Err(error) => eprintln!("bowser: could not read downloads: {error}"),
+                    Err(error) => eprintln!("altrum: could not read downloads: {error}"),
                 }
             }
         }
@@ -1645,9 +1646,9 @@ impl App {
 
     fn update_title(&self) {
         let base = if self.private {
-            "bowser — private"
+            "altrum — private"
         } else {
-            "bowser"
+            "altrum"
         };
         let title = match self.tabs.active() {
             Some(tab) if !tab.is_newtab() => format!("{} — {base}", tab.display_title()),
@@ -1948,12 +1949,12 @@ impl App {
                 if self.tabs.get(tab_id).is_some() {
                     let scheme = url.split(':').next().unwrap_or("unknown");
                     self.set_notice(format!(
-                        "blocked navigation to `{scheme}:` — Bowser only loads http(s) pages"
+                        "blocked navigation to `{scheme}:` — Altrum only loads http(s) pages"
                     ));
                 }
             }
             AppEvent::BlockedChromeNavigation(_url) => {
-                self.set_notice("blocked navigation away from the Bowser UI");
+                self.set_notice("blocked navigation away from the Altrum UI");
             }
             AppEvent::OpenInNewTab { source, url } => self.open_in_new_tab(source, &url),
             AppEvent::FindMatches { tab_id, seq, count } => {
@@ -2040,7 +2041,7 @@ impl App {
 
     /// Reload stored permission decisions from the database. Called before
     /// every permission request and UI command so a decision revoked (or
-    /// granted) in another Bowser window takes effect here immediately.
+    /// granted) in another Altrum window takes effect here immediately.
     /// Private windows never read the store: their decisions live in memory
     /// for this window only.
     fn refresh_permissions_cache(&mut self) {
@@ -2070,7 +2071,7 @@ impl App {
         if dropped && was_verified {
             if let Some(error) = failure {
                 eprintln!(
-                    "bowser: could not verify stored permission decisions: {error}; stored grants are not honoured until the database can be read again"
+                    "altrum: could not verify stored permission decisions: {error}; stored grants are not honoured until the database can be read again"
                 );
             }
         }
@@ -2380,7 +2381,7 @@ impl App {
                                 // memory either: it would be a grant that
                                 // the store does not contain and that other
                                 // windows (or a restart) would not see.
-                                eprintln!("bowser: could not store permission decision: {error}");
+                                eprintln!("altrum: could not store permission decision: {error}");
                                 not_saved = Some(error);
                                 continue;
                             }
@@ -2475,7 +2476,7 @@ impl App {
                     .and_then(|coordinator| coordinator.clear_pending().err());
                 if let Some(error) = marker_error {
                     eprintln!(
-                        "bowser: website data was cleared on exit, but the pending marker could not be removed: {error}"
+                        "altrum: website data was cleared on exit, but the pending marker could not be removed: {error}"
                     );
                 }
                 self.exit_coord = None;
@@ -2485,7 +2486,7 @@ impl App {
             // The engine reported a failure. Never exit as if the data had been
             // deleted: keep the window open, re-join the normal-instance set,
             // and leave the pending marker in place so a later close retries.
-            eprintln!("bowser: clearing website data on exit failed: {message}");
+            eprintln!("altrum: clearing website data on exit failed: {message}");
             let notice = format!(
                 "could not clear cookies, cache and site storage ({message}); the window remains open and some or all website data may still be present. Close the window again to retry."
             );
@@ -2758,7 +2759,7 @@ impl App {
     }
 
     /// The engine refused a connection because certificate validation failed.
-    /// Bowser never bypasses this: report what failed and record `tls!`.
+    /// Altrum never bypasses this: report what failed and record `tls!`.
     fn on_tls_error(&mut self, tab_id: u64, url: &str, reasons: &str) {
         if self.tabs.get(tab_id).is_none() {
             return;
@@ -2885,7 +2886,7 @@ impl App {
 
     fn handle_command(&mut self, command: UiCommand) {
         // Keep the settings list, counts and exports in step with decisions
-        // changed by other running Bowser windows.
+        // changed by other running Altrum windows.
         self.refresh_permissions_cache();
         match command {
             UiCommand::Ready {
@@ -3275,7 +3276,7 @@ impl App {
         if !privacy::is_allowed_site_url(url) {
             let scheme = url.split(':').next().unwrap_or("unknown");
             self.set_notice(format!(
-                "blocked new window to `{scheme}:` — Bowser only loads http(s) pages"
+                "blocked new window to `{scheme}:` — Altrum only loads http(s) pages"
             ));
             return;
         }
@@ -3856,7 +3857,7 @@ impl App {
 
     /// Open (`reveal == false`) a completed download with the system's default
     /// handler, or show it in the file manager (`reveal == true`). Only ever
-    /// called from an explicit user command; Bowser never launches a download
+    /// called from an explicit user command; Altrum never launches a download
     /// on its own.
     fn open_download(&mut self, id: u64, reveal: bool) {
         // Negative ids are the bridge's non-persistent records (private
@@ -4052,7 +4053,7 @@ impl App {
         let report = DiagnosticReport {
             format: consent::DIAGNOSTIC_FORMAT,
             generated_at: history::now_unix(),
-            bowser_version: env!("CARGO_PKG_VERSION").to_string(),
+            altrum_version: env!("CARGO_PKG_VERSION").to_string(),
             engine: format!("{ENGINE_NAME} {ENGINE_VERSION}"),
             os: std::env::consts::OS.to_string(),
             theme: self.config.theme.name.clone(),
@@ -4071,7 +4072,7 @@ impl App {
             history_enabled: self.config.history.enabled,
             clear_on_exit: self.config.privacy.clear_on_exit,
             private_window: self.private,
-            note: "Generated locally in Bowser. No URLs, titles, queries or identifiers are included. Nothing was transmitted.".to_string(),
+            note: "Generated locally in Altrum. No URLs, titles, queries or identifiers are included. Nothing was transmitted.".to_string(),
         };
         match consent::save_diagnostic(&report) {
             Ok((path, _)) => {
@@ -4173,7 +4174,7 @@ impl App {
                             })
                             .collect();
                         let payload = serde_json::json!({
-                            "format": "bowser-history",
+                            "format": "altrum-history",
                             "version": 1,
                             "exportedAt": stamp,
                             "note": "Normal-window history only. Private window activity is never recorded. Deleting this file does not remove any copies you made elsewhere.",
@@ -4227,7 +4228,7 @@ impl App {
                         "Stored allow/deny decisions only; no page content or credentials. Private-window decisions are never included."
                     };
                     let payload = serde_json::json!({
-                        "format": "bowser-permissions",
+                        "format": "altrum-permissions",
                         "version": 1,
                         "exportedAt": stamp,
                         "privateWindow": self.private,
@@ -4251,10 +4252,10 @@ impl App {
                     }
                 }
                 let payload = serde_json::json!({
-                    "format": "bowser-diagnostics",
+                    "format": "altrum-diagnostics",
                     "version": 1,
                     "exportedAt": stamp,
-                    "note": "Scrubbed local diagnostic reports. Nothing here was transmitted by Bowser.",
+                    "note": "Scrubbed local diagnostic reports. Nothing here was transmitted by Altrum.",
                     "reports": reports
                 });
                 match serde_json::to_string_pretty(&payload) {
@@ -4313,7 +4314,7 @@ impl App {
     /// Restore every non-keybinding setting to its built-in default (the
     /// keybinding overrides are kept; use ResetKeybindings for those).
     /// Open a private window. Private browsing runs in a separate process
-    /// (bowser --private) with ephemeral WebKit contexts and no persistence,
+    /// (altrum --private) with ephemeral WebKit contexts and no persistence,
     /// so it shares no cookies, storage, caches, history or permissions with
     /// this window. Spawning through a fresh process group detaches it from
     /// this window's lifetime: closing this window leaves it open (and vice
@@ -4970,7 +4971,7 @@ impl App {
                     &mut seen,
                     UiOmniItem {
                         kind: "url".into(),
-                        tag: "bowser".into(),
+                        tag: "altrum".into(),
                         text: page.url().to_string(),
                         sub: format!("open internal page · {}", page.title()),
                         input: Some(page.url().to_string()),
@@ -5031,7 +5032,7 @@ impl App {
             }
             let domain = navigation::domain_of(&tab.url);
             let sub = if domain.is_empty() {
-                "bowser · switch to tab".to_string()
+                "altrum · switch to tab".to_string()
             } else {
                 format!("{domain} · switch to tab")
             };
@@ -5070,7 +5071,7 @@ impl App {
                             );
                         }
                     }
-                    Err(error) => eprintln!("bowser: omnibox bookmark search failed: {error}"),
+                    Err(error) => eprintln!("altrum: omnibox bookmark search failed: {error}"),
                 }
             }
             // Recent history for an empty query, matching entries otherwise.
@@ -5110,7 +5111,7 @@ impl App {
                         );
                     }
                 }
-                Err(error) => eprintln!("bowser: omnibox history search failed: {error}"),
+                Err(error) => eprintln!("altrum: omnibox history search failed: {error}"),
             }
         }
         items

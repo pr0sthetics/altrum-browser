@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local HTTP/HTTPS fixture server for Bowser's end-to-end checks.
+"""Local HTTP/HTTPS fixture server for Altrum's end-to-end checks.
 
 Standard library only. Serves small, self-contained pages on 127.0.0.1 only;
 never contacts an external site. Once both listeners are bound the chosen
@@ -7,12 +7,12 @@ ports are written to the --ready file as `http=<port>` / `https=<port>`.
 
 Endpoints (both listeners):
   /redirect        302 -> /target.html
-  /target.html     page titled "Bowser Redirect Target"
-  /find.html       page titled "Bowser Find Fixture"
-  /popups          page titled "Bowser Popup Flood" that calls window.open()
+  /target.html     page titled "Altrum Redirect Target"
+  /find.html       page titled "Altrum Find Fixture"
+  /popups          page titled "Altrum Popup Flood" that calls window.open()
                    8 times a moment after load
-  /opened          page titled "Bowser Opened N"
-  /search?q=..     page titled "Bowser Search Fixture" that echoes the query
+  /opened          page titled "Altrum Opened N"
+  /search?q=..     page titled "Altrum Search Fixture" that echoes the query
                    (used as a local search engine so no request leaves 127.0.0.1)
   /trust           probes what a site page can reach; reports each result to
                    /report
@@ -26,7 +26,7 @@ Endpoints (both listeners):
                              (an interrupted transfer)
   /download/slow             attachment "slow.bin" (64 KiB, dripped slowly)
   /download/medium           attachment "medium.bin" (20 KiB over ~10 s, long
-                             enough to overlap a second Bowser starting)
+                             enough to overlap a second Altrum starting)
   /perm-geo.html             asks for geolocation on load; reports the outcome
                              to /perm-report as geo=..
   /perm-notify.html          full-viewport button asking for notifications;
@@ -38,7 +38,7 @@ Endpoints (both listeners):
                              cookie-<tag>=set|had to /perm-report
   /perm-report?item=..&value=..  appends `item=value` to the --report file
 The HTTPS listener only exists to present a self-signed certificate; a page
-there must never commit in Bowser.
+there must never commit in Altrum.
 """
 import argparse
 import html
@@ -51,19 +51,19 @@ import urllib.parse
 
 PAGES = {
     "/target.html": (
-        "<title>Bowser Redirect Target</title>"
-        "<h1>Bowser Redirect Target</h1>"
+        "<title>Altrum Redirect Target</title>"
+        "<h1>Altrum Redirect Target</h1>"
         "<p id='a'>alpha beta ALPHA gamma alpha delta.</p>"
         "<p id='b'>second paragraph: alpha once more, then beta beta.</p>"
     ),
     "/find.html": (
-        "<title>Bowser Find Fixture</title>"
-        "<h1>Bowser Find Fixture</h1>"
+        "<title>Altrum Find Fixture</title>"
+        "<h1>Altrum Find Fixture</h1>"
         "<p>alpha beta alpha gamma alpha delta</p>"
     ),
     # Permission fixtures. Each page asks for one permission and reports the
     # outcome to /perm-report so the e2e driver can observe it from outside.
-    "/perm-geo.html": """<title>Bowser Permission Fixture</title>
+    "/perm-geo.html": """<title>Altrum Permission Fixture</title>
 <h1>permission fixture: geolocation</h1>
 <p id="state">requesting</p>
 <script>
@@ -75,17 +75,17 @@ navigator.geolocation.getCurrentPosition(
   function () { tell('granted'); },
   function (e) { tell('callback-' + (e && e.code)); });
 </script>""",
-    "/cookie.html": """<title>Bowser Cookie Fixture</title>
+    "/cookie.html": """<title>Altrum Cookie Fixture</title>
 <h1>cookie fixture</h1>
 <script>
 (function () {
   var tag = new URLSearchParams(location.search).get('tag') || 'c';
-  var had = document.cookie.indexOf('bowser_e2e=') >= 0;
-  if (!had) document.cookie = 'bowser_e2e=1; path=/; max-age=3600';
+  var had = document.cookie.indexOf('altrum_e2e=') >= 0;
+  if (!had) document.cookie = 'altrum_e2e=1; path=/; max-age=3600';
   fetch('/perm-report?item=cookie-' + encodeURIComponent(tag) + '&value=' + (had ? 'had' : 'set'));
 })();
 </script>""",
-    "/perm-notify.html": """<title>Bowser Notify Fixture</title>
+    "/perm-notify.html": """<title>Altrum Notify Fixture</title>
 <style>html,body{margin:0;height:100%}button{position:fixed;inset:0;width:100%;height:100%;font:20px monospace}</style>
 <button id="go">ask notifications</button>
 <script>
@@ -96,11 +96,11 @@ document.getElementById('go').addEventListener('click', function () {
 });
 </script>""",
     # Same notification request, but the page embeds a same-origin iframe.
-    # WebKitGTK reports such a request against the top-level view, so Bowser
+    # WebKitGTK reports such a request against the top-level view, so Altrum
     # must refuse it outright instead of showing a prompt for an origin it
     # cannot pin down. The iframe sits above the button in a corner so the
     # driver's centre click still lands on the button.
-    "/perm-iframe.html": """<title>Bowser Iframe Notify Fixture</title>
+    "/perm-iframe.html": """<title>Altrum Iframe Notify Fixture</title>
 <style>html,body{margin:0;height:100%}button{position:fixed;inset:0;width:100%;height:100%;font:20px monospace}iframe{position:fixed;right:0;bottom:0;width:72px;height:44px;z-index:5;border:1px solid #444}</style>
 <button id="go">ask notifications from a page with an embedded frame</button>
 <iframe src="/iframe-child.html" title="embedded child"></iframe>
@@ -111,11 +111,11 @@ document.getElementById('go').addEventListener('click', function () {
   });
 });
 </script>""",
-    "/iframe-child.html": """<title>Bowser Iframe Child</title><p>embedded child frame</p>""",
+    "/iframe-child.html": """<title>Altrum Iframe Child</title><p>embedded child frame</p>""",
     # The button covers the whole viewport so the driver can click anywhere
     # in the page: real user gestures are required for window.open() to get
-    # past WebKit's popup blocker and reach Bowser's own rate limiter.
-    "/popups": """<title>Bowser Popup Flood</title>
+    # past WebKit's popup blocker and reach Altrum's own rate limiter.
+    "/popups": """<title>Altrum Popup Flood</title>
 <style>html,body{margin:0;height:100%}button{position:fixed;inset:0;width:100%;height:100%;font:20px monospace}</style>
 <button id="go" onclick="flood()">open 8 popups</button>
 <script>
@@ -126,7 +126,7 @@ function flood() {
   fetch('/report?item=popups_called&value=8');
 }
 </script>""",
-    "/trust": """<title>Bowser Trust Probe</title>
+    "/trust": """<title>Altrum Trust Probe</title>
 <pre id="out">running</pre>
 <script>
 const results = [];
@@ -140,7 +140,7 @@ const record = (item, value) => { results.push(item + '=' + value); show(); send
   // would be indistinguishable from blocked reporting.
   await send('canary', 'ok');
   record('ipc', typeof window.ipc);
-  record('recv', typeof window.__bowserReceive);
+  record('recv', typeof window.__altrumReceive);
   record('wry', typeof window.wry);
   record('webkit', typeof window.webkit);
   record('webkit_message_handlers', typeof window.webkit?.messageHandlers);
@@ -168,7 +168,7 @@ const record = (item, value) => { results.push(item + '=' + value); show(); send
       try {
         const text = f.contentDocument && f.contentDocument.body
           ? f.contentDocument.body.innerText.trim().slice(0, 20) : '';
-        // Empty text means the document did not render Bowser's asset HTML.
+        // Empty text means the document did not render Altrum's asset HTML.
         resolve(text ? 'rendered:' + text : 'blocked');
       } catch (e) {
         resolve('opaque');
@@ -193,7 +193,7 @@ const record = (item, value) => { results.push(item + '=' + value); show(); send
     #   mode=remove  remove the pre-existing frame, then ask -> prompt
     #   mode=nav     ask, then navigate away while the prompt is pending
     #   mode=close   ask and wait (the driver closes the tab while pending)
-    "/perm-dynamic.html": """<title>Bowser Dynamic Frame Fixture</title>
+    "/perm-dynamic.html": """<title>Altrum Dynamic Frame Fixture</title>
 <style>html,body{margin:0;height:100%}button{position:fixed;inset:0;width:100%;height:100%;font:20px monospace}iframe{position:fixed;right:0;bottom:0;width:64px;height:48px;border:0}</style>
 <iframe id="pre" src="__LOCALHOST__/iframe-child.html" title="preexisting child"></iframe>
 <button id="go">dynamic frame permission fixture</button>
@@ -223,7 +223,7 @@ const record = (item, value) => { results.push(item + '=' + value); show(); send
     # localhost, which itself embeds a 127.0.0.1 frame. The full-viewport
     # button asks for geolocation; the request must be refused without a
     # prompt because the requesting origin cannot be pinned down reliably.
-    "/perm-cross-child.html": """<title>Bowser Cross Frame Child</title>
+    "/perm-cross-child.html": """<title>Altrum Cross Frame Child</title>
 <style>html,body{margin:0;height:100%}button{position:fixed;inset:0;width:100%;height:100%;font:20px monospace}iframe{position:fixed;right:0;bottom:0;width:48px;height:36px;border:0}</style>
 <button id="go">ask geolocation from a cross-origin nested frame</button>
 <iframe src="__BASE__/iframe-child.html" title="nested child"></iframe>
@@ -233,7 +233,7 @@ document.getElementById('go').addEventListener('click', function () {
   navigator.geolocation.getCurrentPosition(function () { report('granted'); }, function (e) { report('denied-' + (e && e.code)); });
 });
 </script>""",
-    "/perm-cross.html": """<title>Bowser Cross Frame Fixture</title>
+    "/perm-cross.html": """<title>Altrum Cross Frame Fixture</title>
 <style>html,body{margin:0;height:100%;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
 <iframe src="__LOCALHOST__/perm-cross-child.html" title="cross-origin child"></iframe>""",
     # Eight notification requests from one click. WebKitGTK coalesces
@@ -241,7 +241,7 @@ document.getElementById('go').addEventListener('click', function () {
     # pending prompt and resolves the duplicates as denied at once, so the
     # page can never stack prompts: one waits for an answer, the rest are
     # already refused.
-    "/perm-spam.html": """<title>Bowser Permission Spam Fixture</title>
+    "/perm-spam.html": """<title>Altrum Permission Spam Fixture</title>
 <style>html,body{margin:0;height:100%}button{position:fixed;inset:0;width:100%;height:100%;font:20px monospace}</style>
 <button id="go">ask notifications eight times</button>
 <script>
@@ -257,7 +257,7 @@ document.getElementById('go').addEventListener('click', function () {
     # main thread for several seconds. The safety probe that checks for
     # embedded frames cannot be answered in time and the request must be
     # refused by the deadline instead of being left pending.
-    "/perm-busy.html": """<title>Bowser Busy Page Fixture</title>
+    "/perm-busy.html": """<title>Altrum Busy Page Fixture</title>
 <style>html,body{margin:0;height:100%}button{position:fixed;inset:0;width:100%;height:100%;font:20px monospace}</style>
 <button id="go">ask notifications while the page is busy</button>
 <script>
@@ -279,7 +279,7 @@ document.getElementById('go').addEventListener('click', function () {
     #   to=delay  leave the prompt on screen for 900 ms, then navigate
     # Reports "nav-<mode>=<result>" if the requesting document is still alive
     # to hear the answer, which is not guaranteed.
-    "/perm-nav.html": """<title>Bowser Permission Navigation Fixture</title>
+    "/perm-nav.html": """<title>Altrum Permission Navigation Fixture</title>
 <style>html,body{margin:0;height:100%}button{position:fixed;inset:0;width:100%;height:100%;font:20px monospace}</style>
 <button id="go">ask notifications, then replace this page</button>
 <script>
@@ -291,8 +291,8 @@ document.getElementById('go').addEventListener('click', function () {
     // be answered and reported from it.
     var reloadNow = false;
     if (mode === 'reload') {
-      reloadNow = !sessionStorage.getItem('bowser-nav-reloaded');
-      if (reloadNow) sessionStorage.setItem('bowser-nav-reloaded', '1');
+      reloadNow = !sessionStorage.getItem('altrum-nav-reloaded');
+      if (reloadNow) sessionStorage.setItem('altrum-nav-reloaded', '1');
     }
     Notification.requestPermission().then(function (r) {
       fetch('/perm-report?item=nav-' + mode + '&value=' + encodeURIComponent(r));
@@ -304,9 +304,9 @@ document.getElementById('go').addEventListener('click', function () {
 })();
 </script>""",
     # Phase 5: read the clipboard from a real click. WebKitGTK 2.54 asks the
-    # browser for clipboard permission; Bowser must treat that as its own
+    # browser for clipboard permission; Altrum must treat that as its own
     # "clipboard" kind (a prompt), not as a generic stored-once permission.
-    "/clip.html": """<title>Bowser Clipboard Fixture</title>
+    "/clip.html": """<title>Altrum Clipboard Fixture</title>
 <style>html,body{margin:0;height:100%}button{position:fixed;inset:0;width:100%;height:100%;font:20px monospace}</style>
 <button id="go">read the clipboard</button>
 <script>
@@ -341,7 +341,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Disposition", 'attachment; filename="report final.txt"')
-            body = (f"bowser download fixture #{n}\n".encode("utf-8") + b"." * 4096)[:4096]
+            body = (f"altrum download fixture #{n}\n".encode("utf-8") + b"." * 4096)[:4096]
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -358,7 +358,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         if path == "/download/broken":
             # Promise a megabyte, deliver a little, then hang up: WebKit may
-            # report `finished` anyway; Bowser must notice the short file.
+            # report `finished` anyway; Altrum must notice the short file.
             self.send_response(200)
             self.send_header("Content-Type", "application/octet-stream")
             self.send_header("Content-Disposition", 'attachment; filename="broken.bin"')
@@ -403,7 +403,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 pass
             self.close_connection = True
             return
-        self.reply(404, "<title>Bowser Fixture 404</title>not found")
+        self.reply(404, "<title>Altrum Fixture 404</title>not found")
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -414,11 +414,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         if path == "/opened":
             n = (query.get("n") or ["?"])[0]
-            self.reply(200, f"<title>Bowser Opened {n}</title><h1>opened {n}</h1>")
+            self.reply(200, f"<title>Altrum Opened {n}</title><h1>opened {n}</h1>")
             return
         if path == "/search":
             q = (query.get("q") or [""])[0]
-            self.reply(200, "<title>Bowser Search Fixture</title><h1>search</h1><p id='q'>" + html.escape(q) + "</p>")
+            self.reply(200, "<title>Altrum Search Fixture</title><h1>search</h1><p id='q'>" + html.escape(q) + "</p>")
             return
         if path == "/report":
             item = (query.get("item") or [""])[0]
@@ -445,7 +445,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         page = PAGES.get(path)
         if page is None:
-            self.reply(404, "<title>Bowser Fixture 404</title>not found")
+            self.reply(404, "<title>Altrum Fixture 404</title>not found")
             return
         # Phase 4 fixtures embed a frame on the other loopback name
         # (localhost vs 127.0.0.1) to get a real second origin from one

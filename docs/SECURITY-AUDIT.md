@@ -1,5 +1,8 @@
 # Security audit
 
+> Historical record from before the rename to **Altrum Browser**. The original
+> Bowser names, paths and measurements identify the builds that were tested.
+
 > This file holds the Phase 4 audit (§1–§7) and the Phase 5 review (§8).
 > Where they differ, §8 is current: in particular the clipboard permission
 > finding and the permission lifecycle were revised in Phase 5.

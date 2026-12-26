@@ -272,7 +272,7 @@ pub fn export_html(bookmarks: &[Bookmark], now: i64) -> String {
     }
     let mut out = String::new();
     out.push_str("<!DOCTYPE NETSCAPE-Bookmark-file-1>\n");
-    out.push_str("<!-- This is an automatically generated Bowser bookmarks file. -->\n");
+    out.push_str("<!-- This is an automatically generated Altrum bookmarks file. -->\n");
     out.push_str("<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=UTF-8\">\n");
     out.push_str("<TITLE>Bookmarks</TITLE>\n");
     out.push_str("<H1>Bookmarks</H1>\n");

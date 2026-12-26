@@ -1,16 +1,20 @@
-# Bowser
+# Altrum Browser
 
-A terminal-inspired, keyboard-first desktop web browser for Linux. Bowser puts
+*Your web. Your rules.*
+
+A terminal-inspired, keyboard-first desktop web browser for Linux. Altrum puts
 a real web engine — WebKitGTK 4.1, embedded through Wry/Tao — behind an
 original character-cell interface: monospace everywhere, thin borders, a
 near-black palette and an amber accent.
 
-**Status: experimental alpha (0.1.0-alpha.1).** Bowser browses everyday
+**Status: experimental alpha (0.1.0-alpha.1).** Altrum browses everyday
 http(s) pages, but it is not finished software and not a hardened or
 anonymous browser. Read [Limitations](#known-limitations) before relying on
 it for anything.
 
-![Bowser's new-tab page with generated ASCII artwork](artifacts/phase5.1-newtab-1366.png)
+> Screenshots show the earlier Bowser build. See [profile compatibility](docs/INSTALL.md#upgrading-from-bowser) for existing installations.
+
+![New-tab page with generated ASCII artwork](artifacts/phase5.1-newtab-1366.png)
 
 ## What it is
 
@@ -18,7 +22,7 @@ it for anything.
   restore over http(s) pages.
 - **Local-only data**: history, bookmarks (with Netscape HTML import and
   export), downloads, session, settings, permissions and cookies stay in
-  your own home directory. Bowser has no server, no telemetry, no analytics
+  your own home directory. Altrum has no server, no telemetry, no analytics
   and no ads.
 - **Privacy controls that say what they do**: privacy presets (Standard,
   Strict, Maximum, Custom), third-party cookie blocking by default,
@@ -27,7 +31,7 @@ it for anything.
   hosts, an optional WebRTC switch, clear-on-exit that only runs when the
   last normal window on a profile closes, and a consent centre whose
   optional data-sharing categories are all off. Settings shows a read-only
-  engine-limits note for the two WebKitGTK network settings Bowser cannot
+  engine-limits note for the two WebKitGTK network settings Altrum cannot
   control (hyperlink auditing is always on; the DNS-prefetch setting is a
   deprecated no-op) instead of switches that would do nothing.
 - **Website permissions** asked per origin (geolocation, notifications,
@@ -65,10 +69,10 @@ pages: `browser://newtab/`, `/history`, `/bookmarks`, `/downloads`,
 
 ## Privacy philosophy
 
-Bowser exists on your machine, not on someone else's server. Nothing optional
+Altrum exists on your machine, not on someone else's server. Nothing optional
 is on until you turn it on, declining costs no feature, and the settings page
 explains each switch in plain words. It makes no anonymity claims: browsing
-cannot work without talking to websites and DNS resolvers, and Bowser has no
+cannot work without talking to websites and DNS resolvers, and Altrum has no
 proxy or VPN. The user-facing policy is [docs/PRIVACY-POLICY.md](docs/PRIVACY-POLICY.md);
 the technical audit is [docs/PRIVACY.md](docs/PRIVACY.md).
 
@@ -78,7 +82,7 @@ the technical audit is [docs/PRIVACY.md](docs/PRIVACY.md).
 | --- | --- |
 | ![Settings, Privacy section at 1024×768](artifacts/phase5.1-settings-privacy-1024.png) | ![Settings, Tracking protection section](artifacts/phase5.1-settings-tracking.png) |
 | Settings → Privacy at 1024×768: readable labels, preset row, honest engine-limits note | Settings → Tracking protection with the blocking-preset explanation |
-| ![Wikipedia article in Bowser](artifacts/phase5.1-compat-wikipedia.png) | ![The package-installed browser on Linux Mint 22.3 loading a fixture page](artifacts/phase5.1-mint-installed.png) |
+| ![Wikipedia article in Altrum](artifacts/phase5.1-compat-wikipedia.png) | ![The package-installed browser on Linux Mint 22.3 loading a fixture page](artifacts/phase5.1-mint-installed.png) |
 | en.wikipedia.org/wiki/WebKit (final candidate) | The Debian package installed on Linux Mint 22.3, browsing a local fixture |
 
 More screenshots are in [artifacts/](artifacts/) and in the
@@ -88,12 +92,12 @@ More screenshots are in [artifacts/](artifacts/) and in the
 
 Pre-built alpha packages are described in [docs/INSTALL.md](docs/INSTALL.md):
 a Debian package for Linux Mint / Ubuntu / Debian and a portable archive.
-Bowser uses the system WebKitGTK 4.1 library, which carries its own security
+Altrum uses the system WebKitGTK 4.1 library, which carries its own security
 updates from your distribution — the engine is never bundled.
 
 ```sh
-sudo apt install ./bowser_0.1.0~alpha.1_amd64.deb   # Debian package (tilde = pre-release)
-tar -xzf bowser-0.1.0-alpha.1-linux-x86_64.tar.gz   # or the portable archive
+sudo apt install ./altrum_0.1.0~alpha.1_amd64.deb   # Debian package (tilde = pre-release)
+tar -xzf altrum-0.1.0-alpha.1-linux-x86_64.tar.gz   # or the portable archive
 ```
 
 ## Build from source
@@ -104,8 +108,8 @@ On Debian/Ubuntu: `libgtk-3-dev libwebkit2gtk-4.1-dev libjavascriptcoregtk-4.1-d
 libsoup-3.0-dev`.
 
 ```sh
-./run.sh                     # builds target/release/bowser, then runs it
-cargo build --release --locked && ./target/release/bowser
+./run.sh                     # builds target/release/altrum, then runs it
+cargo build --release --locked && ./target/release/altrum
 ```
 
 Checks used for every change (wired in `.github/workflows/ci.yml`, which has
@@ -120,7 +124,7 @@ node --check src/ui/assets/app.js
 sh -n run.sh && bash -n tests/e2e/run.sh tools/build-package.sh tools/debian-version.sh
 bash tools/debian-version.sh --self-test     # Debian version ordering (needs dpkg)
 python3 -m py_compile tests/e2e/server.py tools/memory_bench.py tools/stability_bench.py packaging/make_icons.py
-desktop-file-validate packaging/bowser.desktop
+desktop-file-validate packaging/altrum.desktop
 bash tests/e2e/run.sh        # needs python3, openssl, xdotool and an X display
 tools/build-package.sh       # after the release build; writes dist/
 ```
@@ -152,7 +156,7 @@ unsupported table are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and
   blocking counts.
 - Memory is dominated by WebKitGTK: an empty window is about 292 MB PSS
   (548 MB RSS, 4 processes) and each additional loaded site tab adds about
-  52 MB PSS in its own web process, measured with small local pages. Bowser
+  52 MB PSS in its own web process, measured with small local pages. Altrum
   does not pool, suspend or discard tabs, and makes no "lightweight" claim.
   Figures and method are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 - Wayland, HiDPI, real audio/video output, printing to a real printer,

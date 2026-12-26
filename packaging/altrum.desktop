@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Bowser
+Name=Altrum Browser
 GenericName=Web Browser
 Comment=A terminal-inspired, keyboard-first web browser
-Exec=bowser
-Icon=bowser
+Exec=altrum
+Icon=altrum
 Terminal=false
 Categories=Network;WebBrowser;
 StartupNotify=true
-StartupWMClass=Bowser
+StartupWMClass=Altrum
 Keywords=web;browser;internet;terminal;

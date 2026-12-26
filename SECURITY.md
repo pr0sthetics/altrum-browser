@@ -1,6 +1,6 @@
 # Security policy
 
-Bowser is an experimental alpha browser. This file says how security
+Altrum is an experimental alpha browser. This file says how security
 problems should be reported, what is in scope, and how fixes and engine
 updates are handled. It deliberately contains no contact address or response
 time that does not exist yet.
@@ -30,7 +30,7 @@ Until the owner publishes one, there is no official confidential channel.
   report through that repository's security advisory feature; this file will
   be updated with the exact route at that point.
 
-Useful information in a report: the Bowser version (About page) and package
+Useful information in a report: the Altrum version (About page) and package
 checksum, your distribution and WebKitGTK/GTK versions (`pkg-config
 --modversion webkit2gtk-4.1 gtk+-3.0`), what you did, what happened, and
 whether the problem reproduces with local test pages only. Never include
@@ -41,7 +41,7 @@ single-maintainer alpha; reports are handled on a best-effort basis.
 
 ## What is in scope
 
-Bowser's own code, for example:
+Altrum's own code, for example:
 
 - the boundary between the privileged internal page (`browser://`) and
   website content, privileged IPC commands, and internal URL validation;
@@ -53,13 +53,13 @@ Bowser's own code, for example:
 - private windows and what they store;
 - the local fixture server and other test/helper tools in this repository.
 
-## What is outside Bowser's control
+## What is outside Altrum's control
 
 - **WebKitGTK, JavaScriptCore, GTK, libsoup and other system libraries.**
-  Bowser does not bundle the web engine: it uses the WebKitGTK 4.1 installed
+  Altrum does not bundle the web engine: it uses the WebKitGTK 4.1 installed
   on your system, so engine security fixes arrive through your distribution's
   normal package updates. Report engine bugs to the WebKit project and your
-  distribution, not to Bowser. `docs/DEPENDENCIES.md` explains how Bowser
+  distribution, not to Altrum. `docs/DEPENDENCIES.md` explains how Altrum
   depends on the system stack.
 - **Websites.** Problems in a site's own security are for that site.
 - **Third-party filter lists.** None are bundled or downloaded in this

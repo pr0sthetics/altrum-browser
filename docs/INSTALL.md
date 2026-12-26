@@ -2,7 +2,7 @@
 
 This page covers the pre-built alpha packages for Linux x86_64: the Debian
 package for Linux Mint, Ubuntu and Debian, and the portable archive. It also
-lists where Bowser keeps your data and how to delete it yourself.
+lists where Altrum keeps your data and how to delete it yourself.
 
 > **What was actually tested for 0.1.0-alpha.1 (Phase 5.1).** The Debian
 > package was installed with `apt-get install` into isolated root
@@ -17,6 +17,18 @@ lists where Bowser keeps your data and how to delete it yourself.
 > session, a HiDPI display and an installed-package audio/video playback
 > test were not exercised. See [INSTALL results](#install-results-phase-51)
 > below and [PLATFORMS.md](PLATFORMS.md).
+
+## Upgrading from Bowser
+
+The executable and package are now named `altrum`. Close the old browser
+before switching. A new installation uses `~/.config/altrum` and
+`~/.local/share/altrum` by default. If only a Bowser profile exists,
+Altrum continues to use its `bowser` directories and `bowser.db` in place,
+including the original permissions, WebKit storage and session locks.
+When both profiles exist, Altrum selects its own and leaves Bowser alone.
+The same rules apply with custom XDG directories. Check `browser://about`
+for your active config and database paths before removing any data.
+Historical setup and test results below refer to the old packages.
 
 ## Requirements
 
@@ -36,7 +48,7 @@ and are not supported.
 ```sh
 cd /path/to/download
 sha256sum -c SHA256SUMS --ignore-missing     # checks the .deb against the published checksum
-sudo apt install ./bowser_0.1.0~alpha.1_amd64.deb
+sudo apt install ./altrum_0.1.0~alpha.1_amd64.deb
 ```
 
 `apt install ./file.deb` (not `dpkg -i`) resolves the library
@@ -47,20 +59,20 @@ What the package puts on the system:
 
 | Path | Contents |
 | --- | --- |
-| `/usr/bin/bowser` | the browser binary (stripped, about 4.8 MB) |
-| `/usr/share/applications/bowser.desktop` | desktop launcher: "Bowser", category Network / Web Browser |
-| `/usr/share/icons/hicolor/{64,128,256}x{64,128,256}/apps/bowser.png` | the application icon |
-| `/usr/share/doc/bowser/PRIVACY-POLICY.md` | user-facing privacy policy |
-| `/usr/share/doc/bowser/MANUAL.md` | full reference manual |
-| `/usr/share/doc/bowser/copyright` | Debian copyright file; **states the licence is unresolved** |
-| `/usr/share/doc/bowser/changelog.Debian.gz` | changelog |
+| `/usr/bin/altrum` | the browser binary (stripped, about 4.8 MB) |
+| `/usr/share/applications/altrum.desktop` | desktop launcher: "Altrum Browser", category Network / Web Browser |
+| `/usr/share/icons/hicolor/{64,128,256}x{64,128,256}/apps/altrum.png` | the application icon |
+| `/usr/share/doc/altrum/PRIVACY-POLICY.md` | user-facing privacy policy |
+| `/usr/share/doc/altrum/MANUAL.md` | full reference manual |
+| `/usr/share/doc/altrum/copyright` | Debian copyright file; **states the licence is unresolved** |
+| `/usr/share/doc/altrum/changelog.Debian.gz` | changelog |
 
 The package contains no maintainer scripts: it does not run anything on
 install or removal and does not touch any user's home directory.
 
-Start Bowser from your application menu ("Bowser") or by running
-`bowser` in a terminal. Bowser does not accept URLs on the command line;
-`bowser --private` opens a private window instead.
+Start Altrum from your application menu ("Altrum Browser") or by running
+`altrum` in a terminal. Altrum does not accept URLs on the command line;
+`altrum --private` opens a private window instead.
 
 ## Option 2: Portable archive
 
@@ -74,18 +86,18 @@ package, which declares them as dependencies.
 ```sh
 cd /path/to/download
 sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf bowser-0.1.0-alpha.1-linux-x86_64.tar.gz
-cd bowser-0.1.0-alpha.1-linux-x86_64
-./bowser                      # run it straight from this folder
+tar -xzf altrum-0.1.0-alpha.1-linux-x86_64.tar.gz
+cd altrum-0.1.0-alpha.1-linux-x86_64
+./altrum                      # run it straight from this folder
 ```
 
 To add it to your user account without root:
 
 ```sh
 mkdir -p ~/.local/bin ~/.local/share/applications ~/.local/share/icons/hicolor/256x256/apps
-install -m755 bowser ~/.local/bin/bowser
-install -m644 bowser.desktop ~/.local/share/applications/bowser.desktop
-install -m644 bowser.png ~/.local/share/icons/hicolor/256x256/apps/bowser.png
+install -m755 altrum ~/.local/bin/altrum
+install -m644 altrum.desktop ~/.local/share/applications/altrum.desktop
+install -m644 altrum.png ~/.local/share/icons/hicolor/256x256/apps/altrum.png
 ```
 
 Make sure `~/.local/bin` is on your `PATH` (most desktops already add it).
@@ -96,7 +108,7 @@ and `SHA256SUMS` for the files inside the archive.
 
 Each release publishes:
 
-- `bowser_0.1.0~alpha.1_amd64.deb` and `bowser-0.1.0-alpha.1-linux-x86_64.tar.gz`
+- `altrum_0.1.0~alpha.1_amd64.deb` and `altrum-0.1.0-alpha.1-linux-x86_64.tar.gz`
 - `SHA256SUMS` — SHA-256 of both files, checkable with
   `sha256sum -c SHA256SUMS`
 - `build-metadata.txt` — version, target, Rust and library versions used at
@@ -175,43 +187,43 @@ playback, printing, file chooser dialogs and the portable archive's
 `~/.local` install commands. Those are listed as NOT TESTED in the
 verification record.
 
-## Removing Bowser
+## Removing Altrum
 
 ```sh
-sudo apt remove bowser        # remove the program
-sudo apt purge bowser         # remove the program and its system-wide files
+sudo apt remove altrum        # remove the program
+sudo apt purge altrum         # remove the program and its system-wide files
 ```
 
 or, for the portable install, delete the files you copied:
 
 ```sh
-rm -f ~/.local/bin/bowser ~/.local/share/applications/bowser.desktop \
-      ~/.local/share/icons/hicolor/256x256/apps/bowser.png
+rm -f ~/.local/bin/altrum ~/.local/share/applications/altrum.desktop \
+      ~/.local/share/icons/hicolor/256x256/apps/altrum.png
 ```
 
-**Removing Bowser does not delete your browsing data.** This is deliberate:
+**Removing Altrum does not delete your browsing data.** This is deliberate:
 uninstalling or upgrading a program should not silently erase history,
 bookmarks, settings, cookies or downloaded files. Nothing in the package or
-in Bowser itself removes your profile when the program is removed.
+in Altrum itself removes your profile when the program is removed.
 
 ## Where your data lives, and how to delete it
 
-Bowser follows the XDG base-directory variables, falling back to the
+Altrum follows the XDG base-directory variables, falling back to the
 standard `~/.config`, `~/.local/share` and `~/.cache`.
 
 | Directory | Contents |
 | --- | --- |
-| `~/.config/bowser/` | `config.toml` (settings, permission block-lists, keybindings, privacy preset) |
-| `~/.local/share/bowser/` | `bowser.db` (history, bookmarks, download history, stored site permissions), `session.json`, `diagnostics/`, `exports/`, and `webkit/` (cookies, local storage, IndexedDB, service workers, compiled content-blocker cache) |
-| `~/.cache/bowser/` | WebKitGTK's HTTP cache |
-| `~/Downloads/` (or your configured download folder) | files you downloaded; Bowser never deletes these |
+| `~/.config/altrum/` | `config.toml` (settings, permission block-lists, keybindings, privacy preset) |
+| `~/.local/share/altrum/` | `altrum.db` (history, bookmarks, download history, stored site permissions), `session.json`, `diagnostics/`, `exports/`, and `webkit/` (cookies, local storage, IndexedDB, service workers, compiled content-blocker cache) |
+| `~/.cache/altrum/` | WebKitGTK's HTTP cache |
+| `~/Downloads/` (or your configured download folder) | files you downloaded; Altrum never deletes these |
 | `~/Desktop/`, `~/Documents/` etc. | files you saved or exported yourself |
 
-To erase everything Bowser stored, quit every Bowser window first and then
+For a new Altrum profile only, confirm the paths in `browser://about`, quit every window and then
 delete those directories yourself:
 
 ```sh
-rm -rf ~/.config/bowser ~/.local/share/bowser ~/.cache/bowser
+rm -rf ~/.config/altrum ~/.local/share/altrum ~/.cache/altrum
 ```
 
 Downloaded files are ordinary files in your download folder and are **not**
@@ -230,14 +242,14 @@ sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev \
      libjavascriptcoregtk-4.1-dev libsoup-3.0-dev rustup
 rustup toolchain install 1.100.1     # rust-toolchain.toml pins the tested compiler; MSRV is 1.92
 tools/build-release.sh
-./target/release/bowser
+./target/release/altrum
 ```
 
 To rebuild the packages from a built binary (needs `dpkg-deb`, `fakeroot`
 not required, `tar`, `gzip`, `sha256sum`):
 
 ```sh
-tools/build-package.sh               # writes dist/bowser_*.deb, the tarball, SHA256SUMS, build-metadata.txt
+tools/build-package.sh               # writes dist/altrum_*.deb, the tarball, SHA256SUMS, build-metadata.txt
 ```
 
 The interface JavaScript and CSS are embedded in the binary at compile time;

@@ -1,4 +1,4 @@
-# Rust toolchain pinned to the exact compiler release Bowser was tested with.
+# Rust toolchain pinned to the exact compiler release Altrum was tested with.
 # The crate's own minimum supported version is declared separately as
 # `rust-version` in Cargo.toml (1.92, checked by Cargo); pinning here makes
 # every checkout and CI run build with the same tested toolchain instead of

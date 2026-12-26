@@ -121,7 +121,7 @@ pub enum AppEvent {
         kinds: Vec<String>,
         origin: String,
     },
-    /// A permission request was refused automatically because Bowser could
+    /// A permission request was refused automatically because Altrum could
     /// not verify that it came from the top-level page itself (for example
     /// because the page contains embedded frames). The reason is shown to
     /// the user when the tab is active; nothing was granted or stored.

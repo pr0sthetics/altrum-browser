@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bowser public-site compatibility smoke check (manual, not part of CI).
+# Altrum public-site compatibility smoke check (manual, not part of CI).
 #
 # Opens ten public sites plus one unresolvable host in a single tab of one
 # fresh profile, records for each site the time from Enter until the window
@@ -8,33 +8,33 @@
 # a screenshot and writes results.tsv. Review the screenshots by eye: the
 # script cannot tell a rendered page from an error page.
 #
-# Requirements: a running X display with no other Bowser window on it,
+# Requirements: a running X display with no other Altrum window on it,
 # xdotool, ffmpeg, network access, and the release binary at
-# target/release/bowser (or BOWSER_BIN).
+# target/release/altrum (or ALTRUM_BIN).
 #
 # Usage: tests/compat/smoke.sh <outdir>
 #   env overrides: DISPLAY (default :0), XDOTOOL (default xdotool),
-#                  BOWSER_BIN, WAIT (default 10), DWELL (error page, default 6)
+#                  ALTRUM_BIN, WAIT (default 10), DWELL (error page, default 6)
 set -u
 OUT="${1:?usage: tests/compat/smoke.sh <outdir>}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-BIN="${BOWSER_BIN:-$ROOT/target/release/bowser}"
+BIN="${ALTRUM_BIN:-$ROOT/target/release/altrum}"
 XD="${XDOTOOL:-xdotool}"
 export DISPLAY="${DISPLAY:-:0}"
 WAIT="${WAIT:-10}"
 DWELL="${DWELL:-6}"
 [ -x "$XD" ] || { echo "xdotool not found: $XD (set XDOTOOL)"; exit 1; }
-[ -x "$BIN" ] || { echo "bowser binary not found: $BIN (set BOWSER_BIN)"; exit 1; }
+[ -x "$BIN" ] || { echo "altrum binary not found: $BIN (set ALTRUM_BIN)"; exit 1; }
 mkdir -p "$OUT"
-TMP="$(mktemp -d /tmp/bowser-compat.XXXXXX)"
+TMP="$(mktemp -d /tmp/altrum-compat.XXXXXX)"
 mkdir -p "$TMP/config" "$TMP/data" "$TMP/home"
 XDG_CONFIG_HOME="$TMP/config" XDG_DATA_HOME="$TMP/data" HOME="$TMP/home" XDG_SESSION_TYPE=x11 \
-    "$BIN" > "$TMP/bowser.log" 2>&1 < /dev/null &
+    "$BIN" > "$TMP/altrum.log" 2>&1 < /dev/null &
 PID=$!
 sleep 0.5
 WIN=""
 for _ in $(seq 1 100); do
-    for w in $("$XD" search --onlyvisible --name bowser 2>/dev/null); do
+    for w in $("$XD" search --onlyvisible --name altrum 2>/dev/null); do
         wpid="$("$XD" getwindowpid "$w" 2>/dev/null || true)"
         [ "$wpid" = "$PID" ] || continue
         WIN="$w"; break
@@ -42,7 +42,7 @@ for _ in $(seq 1 100); do
     [ -n "$WIN" ] && break
     sleep 0.1
 done
-if [ -z "$WIN" ]; then echo "no window; log:"; cat "$TMP/bowser.log"; kill "$PID" 2>/dev/null; exit 1; fi
+if [ -z "$WIN" ]; then echo "no window; log:"; cat "$TMP/altrum.log"; kill "$PID" 2>/dev/null; exit 1; fi
 echo "win=$WIN pid=$PID profile=$TMP"
 "$XD" windowraise "$WIN" >/dev/null 2>&1 || true
 "$XD" windowfocus "$WIN" >/dev/null 2>&1 || true
@@ -72,7 +72,7 @@ check_site() {
         title="$("$XD" getwindowname "$WIN" 2>/dev/null || true)"
         [ -z "$title" ] && continue
         [ "$title" = "$prev" ] && continue
-        [ "$title" = "bowser" ] && continue
+        [ "$title" = "altrum" ] && continue
         break
     done
     t1=$(date +%s%N); ms=$(( (t1 - t0) / 1000000 ))
@@ -96,7 +96,7 @@ check_site duckduckgo "https://html.duckduckgo.com/html/?q=webkitgtk"
 check_site w3c "https://www.w3.org/"
 check_site lwn "https://lwn.net/"
 
-# An unresolvable host: Bowser should show its error page.
+# An unresolvable host: Altrum should show its error page.
 open_url "https://nonexistent.invalid/"
 "$XD" key --clearmodifiers Return
 sleep "$DWELL"

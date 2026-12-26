@@ -1,4 +1,4 @@
-//! Bowser: a terminal-inspired desktop web browser.
+//! Altrum: a terminal-inspired desktop web browser.
 //!
 //! The crate is split so the browser's state machine can be tested without a
 //! display server. Only [`app`] and [`browser`] touch Tao, Wry or GTK.

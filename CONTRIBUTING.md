@@ -1,6 +1,6 @@
-# Contributing to Bowser
+# Contributing to Altrum
 
-Bowser is an experimental alpha and currently has no published licence
+Altrum is an experimental alpha and currently has no published licence
 (see [Licence](#licence) below). This file describes how the project is
 built, tested and kept consistent so that a change can be reviewed quickly.
 
@@ -41,9 +41,9 @@ sh -n run.sh
 bash -n tests/e2e/run.sh tests/compat/smoke.sh tools/build-package.sh tools/debian-version.sh
 bash tools/debian-version.sh --self-test     # Debian version ordering (needs dpkg)
 python3 -m py_compile tests/e2e/server.py tools/memory_bench.py tools/stability_bench.py packaging/make_icons.py
-desktop-file-validate packaging/bowser.desktop
+desktop-file-validate packaging/altrum.desktop
 bash tests/e2e/run.sh      # real binary, local fixtures only, 10–20 minutes
-tools/build-package.sh    # release only: rebuilds dist/ from target/release/bowser
+tools/build-package.sh    # release only: rebuilds dist/ from target/release/altrum
 ```
 
 `tests/e2e/run.sh` needs `python3`, `openssl`, `xdotool` and an X11 display

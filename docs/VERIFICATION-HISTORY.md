@@ -1,5 +1,8 @@
 # Verification history — Phases 1 to 5
 
+> Historical record from before the rename to **Altrum Browser**. The original
+> Bowser names, paths and measurements identify the builds that were tested.
+
 This file preserves the verification record that was kept in the README
 up to the end of Phase 3.1, followed by the Phase 4 and Phase 5 records.
 Every section is a record of the tree as it was at that phase: the numbers,

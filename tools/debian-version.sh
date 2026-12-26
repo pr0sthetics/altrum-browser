@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Convert Bowser's application version (SemVer, kept in Cargo.toml) into a
+# Convert Altrum's application version (SemVer, kept in Cargo.toml) into a
 # Debian package version, and test that conversion.
 #
 #   Debian package  ->  tools/debian-version.sh 0.1.0-alpha.1   (prints 0.1.0~alpha.1)
 #   regression test ->  tools/debian-version.sh --self-test
-#   sourced         ->  bowser_debian_version <version>
+#   sourced         ->  altrum_debian_version <version>
 #
 # Why: Debian compares 0.1.0-alpha.1 as NEWER than 0.1.0, which would block
 # an ordinary upgrade from a pre-release to the final release. Debian's `~`
@@ -15,11 +15,11 @@
 #   * a core of at least three dot-separated numeric components is required;
 #   * a pre-release after the first "-" becomes the part after "~";
 #   * "-" inside the pre-release is rewritten to "." and any character
-#     outside [0-9A-Za-z.] is rejected. Bowser only uses alpha.N, beta.N and
+#     outside [0-9A-Za-z.] is rejected. Altrum only uses alpha.N, beta.N and
 #     rc.N, for which the Debian and SemVer orders agree.
 set -u
 
-bowser_debian_version() {
+altrum_debian_version() {
     local version="${1:-}"
     version="${version%%+*}"
     local core pre=""
@@ -41,11 +41,11 @@ bowser_debian_version() {
     printf '%s~%s\n' "$core" "$pre"
 }
 
-bowser_debian_version_self_test() {
+altrum_debian_version_self_test() {
     local failed=0
     expect() {
         local input="$1" want="$2" got
-        if ! got="$(bowser_debian_version "$input")"; then
+        if ! got="$(altrum_debian_version "$input")"; then
             echo "FAIL: '$input' was rejected, expected $want" >&2
             failed=$((failed + 1))
             return
@@ -57,7 +57,7 @@ bowser_debian_version_self_test() {
     }
     reject() {
         local input="$1"
-        if bowser_debian_version "$input" >/dev/null 2>&1; then
+        if altrum_debian_version "$input" >/dev/null 2>&1; then
             echo "FAIL: '$input' was accepted, expected rejection" >&2
             failed=$((failed + 1))
         fi
@@ -89,7 +89,7 @@ bowser_debian_version_self_test() {
     if [ -z "$cargo_version" ]; then
         echo "FAIL: could not read version from Cargo.toml" >&2
         failed=$((failed + 1))
-    elif ! bowser_debian_version "$cargo_version" >/dev/null; then
+    elif ! altrum_debian_version "$cargo_version" >/dev/null; then
         echo "FAIL: Cargo.toml version '$cargo_version' does not convert" >&2
         failed=$((failed + 1))
     fi
@@ -125,7 +125,7 @@ bowser_debian_version_self_test() {
         # below the bare version and must not equal it.
         if [ -n "${cargo_version:-}" ]; then
             local deb_version
-            deb_version="$(bowser_debian_version "$cargo_version")"
+            deb_version="$(altrum_debian_version "$cargo_version")"
             if [ "$deb_version" != "$cargo_version" ] && ! dpkg --compare-versions "$deb_version" lt "${cargo_version%%-*}"; then
                 echo "FAIL: converted version $deb_version does not sort below ${cargo_version%%-*}" >&2
                 failed=$((failed + 1))
@@ -145,11 +145,11 @@ bowser_debian_version_self_test() {
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
     case "${1:-}" in
-        --self-test) bowser_debian_version_self_test ;;
+        --self-test) altrum_debian_version_self_test ;;
         -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' ;;
         "") echo "usage: $0 <app-version> | --self-test" >&2; exit 2 ;;
         *)
-            out="$(bowser_debian_version "$1")" || { echo "invalid application version: $1" >&2; exit 1; }
+            out="$(altrum_debian_version "$1")" || { echo "invalid application version: $1" >&2; exit 1; }
             printf '%s\n' "$out"
             ;;
     esac

@@ -1,5 +1,8 @@
 # Alpha readiness — Phase 4 and Phase 5 assessments
 
+> Historical record from before the rename to **Altrum Browser**. The original
+> Bowser names, paths and measurements identify the builds that were tested.
+
 **Sections 1–4 are the Phase 4 assessment** of the Phase 4 binary
 (`71ab9ae3…`) and are kept as written. **Section 5 is the current Phase 5
 assessment** of the final `0.1.0-alpha.1` binary.

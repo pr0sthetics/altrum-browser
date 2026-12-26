@@ -1,6 +1,6 @@
-# Bowser configuration
-# Location: $XDG_CONFIG_HOME/bowser/config.toml (usually ~/.config/bowser/config.toml)
-# Restart Bowser after editing. Unknown keys are ignored; invalid values are
+# Altrum configuration
+# Location: $XDG_CONFIG_HOME/altrum/config.toml (usually ~/.config/altrum/config.toml)
+# Restart Altrum after editing. Unknown keys are ignored; invalid values are
 # reported inside the new-tab page and replaced with defaults.
 
 [theme]
@@ -69,7 +69,7 @@ reduced_motion = "pause"
 amplitude_pct = 34
 # Horizon position from the top of the stage, 20..80 percent.
 horizon_pct = 63
-# Pick a random animated mode each time Bowser starts (Static is never chosen).
+# Pick a random animated mode each time Altrum starts (Static is never chosen).
 shuffle_on_launch = false
 # Mode-specific parameters live in [artwork.params], keyed "<mode>.<param>".
 # Every mode and its parameters are validated on load and on update.
@@ -81,7 +81,7 @@ default_engine = "DuckDuckGo"
 suggestions = "local"
 
 # Templates must be http(s) URLs containing {query}. Suggestions are always
-# generated locally; Bowser does not contact a remote suggestion service.
+# generated locally; Altrum does not contact a remote suggestion service.
 [[search.engines]]
 name = "DuckDuckGo"
 template = "https://duckduckgo.com/?q={query}"
@@ -129,7 +129,7 @@ ask = true
 
 [consent]
 # Optional data sharing; every category is OFF by default and each is
-# independent. Bowser has no collection endpoint: enabling a category only
+# independent. Altrum has no collection endpoint: enabling a category only
 # records your preference locally and still transmits nothing.
 usage_stats = false
 performance_diagnostics = false
@@ -140,7 +140,7 @@ remote_suggestions = false
 
 [privacy]
 # Preset label: standard | strict | maximum | custom. It records which named
-# starting point was chosen; the individual values below are what Bowser
+# starting point was chosen; the individual values below are what Altrum
 # enforces. Changing any value on its own relabels the preset "custom".
 #   standard: block third-party cookies and cross-site tracking data, send
 #             Global Privacy Control, try HTTPS first, keep WebRTC on
@@ -164,7 +164,7 @@ dnt = false
 # false disables WebRTC entirely.
 webrtc = true
 # DNS prefetching and hyperlink auditing have no switches here: the matching
-# WebKitGTK settings are deprecated no-ops in the engine versions Bowser uses
+# WebKitGTK settings are deprecated no-ops in the engine versions Altrum uses
 # (DNS prefetching since 2.48, hyperlink auditing since 2.50; WebKitGTK always
 # enables auditing). Older files that still contain dns_prefetch or
 # hyperlink_auditing load normally; those keys are ignored and not rewritten.
@@ -186,7 +186,7 @@ block_media_keys = false
 block_other = false
 
 [content_blocking]
-# Local WebKitGTK content filtering with rules bundled in Bowser (no list
+# Local WebKitGTK content filtering with rules bundled in Altrum (no list
 # downloads). standard = trackers + ads + telemetry, strict = all categories,
 # custom = the individual switches below.
 enabled = true

@@ -1,4 +1,4 @@
-# Bowser
+# Altrum Browser
 
 > **This file is the full reference manual.** It was the README through
 > Phase 4 and is kept as the detailed guide to every feature, setting and
@@ -6,7 +6,7 @@
 > Relative links to other documents were adjusted when the file moved
 > into docs/; anchors are unchanged.
 
-A terminal-inspired desktop web browser for Linux. Bowser pairs a real web
+A terminal-inspired desktop web browser for Linux. Altrum pairs a real web
 engine (WebKitGTK 4.1, embedded through Wry/Tao) with an original, keyboard-first
 character-cell chrome: monospace everywhere, thin borders, a nearly black
 palette and an amber accent.
@@ -24,7 +24,7 @@ downloads manager, internal pages (`browser://newtab/`, `/history`, `/bookmarks`
 `/downloads`, `/settings`, `/about`), a command palette, a settings page that
 validates and saves `config.toml` and configurable keybindings are joined
 by a consent centre in which every optional data-sharing category is off by
-default (and transmits nothing — Bowser names no collection endpoint), a
+default (and transmits nothing — Altrum names no collection endpoint), a
 privacy dashboard, an outbound-request transparency log, private windows in a
 separate ephemeral OS process, website permission prompts with per-origin
 decisions, cookie policy and clear-on-exit controls, local tracker/ad content
@@ -61,6 +61,10 @@ Where the details live:
 - [docs/ARTWORK-REFERENCES.md](ARTWORK-REFERENCES.md) — artwork influences and licences
 - [docs/VERIFICATION-HISTORY.md](VERIFICATION-HISTORY.md) — the Phase 1–3.1 verification record
 
+Existing Bowser profiles keep their original directories and database name.
+The examples below use the new installation defaults. Open `browser://about`
+to see the paths in use. Screenshots and past test results predate the rename.
+
 ## Building and running
 
 Requirements:
@@ -69,7 +73,7 @@ Requirements:
   compiler and `pkg-config`. On Debian/Ubuntu the packages are
   `libgtk-3-dev libwebkit2gtk-4.1-dev libjavascriptcoregtk-4.1-dev
   libsoup-3.0-dev` (pkg-config names: `gtk+-3.0`, `webkit2gtk-4.1`,
-  `javascriptcoregtk-4.1`, `libsoup-3.0`). Bowser is built and checked against
+  `javascriptcoregtk-4.1`, `libsoup-3.0`). Altrum is built and checked against
   WebKitGTK 2.54.5 and GTK 3.24.
 - Rust 1.92 or newer (`rust-version` in `Cargo.toml`; checked with rustc
   1.92.0). `rust-toolchain.toml` pins the exact tested compiler, `1.100.1`,
@@ -81,13 +85,13 @@ Requirements:
   after checking with that exact older compiler.
 
 ```sh
-./run.sh              # builds target/release/bowser when needed, then runs it
+./run.sh              # builds target/release/altrum when needed, then runs it
 # or directly:
-./target/release/bowser
+./target/release/altrum
 ```
 
 `run.sh` rebuilds with `cargo build --release --locked` when the binary is
-missing, when `BOWSER_REBUILD=1` is set, or when anything under `src/`,
+missing, when `ALTRUM_REBUILD=1` is set, or when anything under `src/`,
 `Cargo.toml`, `Cargo.lock` or `rust-toolchain.toml` is newer than the binary,
 so a stale executable is never launched. `Cargo.lock` is committed and all
 builds use `--locked`.
@@ -120,7 +124,7 @@ cargo +1.92 check --locked --all-targets
 ### End-to-end checks
 
 `tests/e2e/run.sh` drives the real binary (release if built, else debug;
-`BOWSER_BIN` overrides) in throw-away XDG profiles against local fixtures
+`ALTRUM_BIN` overrides) in throw-away XDG profiles against local fixtures
 only — `tests/e2e/server.py` serves HTTP and a self-signed HTTPS endpoint on
 `127.0.0.1` using only the Python standard library, so no external site is
 contacted. Requirements: `python3`, `openssl`, `xdotool`, and an X11 display.
@@ -155,7 +159,7 @@ rename; and malformed sessions moved to `session.json.invalid` and
 
 The Phase 2 checks add, in eight throw-away profiles:
 
-- **Store:** `bowser.db` is created in the data directory, `PRAGMA
+- **Store:** `altrum.db` is created in the data directory, `PRAGMA
   user_version` is 1, the tables are `bookmarks`, `downloads`, `history` and
   `meta`, the file is `0600` and the data directory `0700`.
 - **History:** a direct visit, a 302 redirect to the same page and a second
@@ -170,7 +174,7 @@ The Phase 2 checks add, in eight throw-away profiles:
 - **Bookmarks:** `Ctrl+D` opens the editor; saving stores title, folder and
   tags; pressing `Ctrl+D` on a saved URL edits in place (still one row) and
   the edit updates the title; palette export writes
-  `$XDG_DATA_HOME/bowser/bookmarks.html` (`0600`, Netscape bookmark format);
+  `$XDG_DATA_HOME/altrum/bookmarks.html` (`0600`, Netscape bookmark format);
   palette import reads a Netscape HTML file chosen in the native dialog:
   nested folders and tags survive, the second link is added, a duplicate URL
   in the file is skipped (3 rows, one row for the target URL).
@@ -195,9 +199,9 @@ The Phase 2 checks add, in eight throw-away profiles:
   with the downloads page's `[cancel]` button, recorded as `cancelled` with
   `cancelled by user` and its partial file deleted; five rows remain, none
   active, and the download directory holds only the three finished files.
-- **Recovery:** a corrupt database is moved to `bowser.db.invalid` with its
+- **Recovery:** a corrupt database is moved to `altrum.db.invalid` with its
   exact bytes and a fresh valid database takes its place on the new-tab page,
-  browsing and recording normally; a database written by a "newer Bowser"
+  browsing and recording normally; a database written by a "newer Altrum"
   (schema 99) leaves the browser working without persistence and the file
   byte-for-byte untouched with no backup rename, before and after the window
   closes.
@@ -218,11 +222,11 @@ The Phase 3 checks add, in two more throw-away profiles (a normal profile
 reused across several restarts, and profiles for the ownership/recovery and
 migration checks):
 
-- **Store v2 and migration:** a fresh `bowser.db` has `user_version` 2 with
+- **Store v2 and migration:** a fresh `altrum.db` has `user_version` 2 with
   the `permissions` and `instances` tables and `downloads.owner`; a running
   instance registers itself, and a clean exit unregisters it. A real schema-v1
   database (history row, bookmark, finished download and one in-flight row)
-  is upgraded in place to version 2 when Bowser launches: the new tables and
+  is upgraded in place to version 2 when Altrum launches: the new tables and
   `meta` record appear, history, the bookmark and the finished download (now
   with an empty owner) are preserved, the old unowned in-flight row is swept
   to `interrupted`, and `PRAGMA integrity_check` returns `ok`.
@@ -345,7 +349,7 @@ on top and real pointer clicks aimed at the first would land on the second.
 
 The suite is X11-specific (it uses `_NET_WM_PID` and `xdotool`); on a nested
 server without a window manager it focuses windows with `xdotool windowfocus`
-and must not share a display with an unrelated Bowser window. It needs
+and must not share a display with an unrelated Altrum window. It needs
 `xdotool`, `xclip` (optional, for faster typing), `openssl` and either `Xvfb`
 or `Xephyr`. In the e2e profiles no window manager exists, so after a native
 modal dialog (save/import) closes, the next check refocuses the browser window
@@ -353,13 +357,13 @@ explicitly, and the save/import dialogs are located with `xdotool search
 --onlyvisible --name …`.
 
 The first run writes a commented default configuration to
-`$XDG_CONFIG_HOME/bowser/config.toml` with private permissions (directory
+`$XDG_CONFIG_HOME/altrum/config.toml` with private permissions (directory
 `0700`, file `0600`).
 
 **If `cargo build` fails**, the message says what is missing:
 
 - `rustc 1.xx is not supported ... requires rustc 1.92` — the GTK/WebKit
-  bindings Bowser uses need Rust 1.92 or newer. Select a newer toolchain
+  bindings Altrum uses need Rust 1.92 or newer. Select a newer toolchain
   (`rustup override set stable`, or put the newer `cargo` first on `PATH`).
 - `Package 'webkit2gtk-4.1' was not found` or `Package 'gtk+-3.0' was not
   found` — the GTK 3 and WebKitGTK 4.1 development packages are not visible to
@@ -374,18 +378,18 @@ GTK 3 and WebKitGTK 4.1 runtime libraries.
 
 | Variable | Effect |
 |---|---|
-| `BOWSER_NATIVE_DECORATIONS=1` | Ask the window manager for ordinary title bars instead of Bowser's own `[–] [□] [×]` controls. Use this if your compositor does not support the undecorated window's move/resize requests. |
-| `BOWSER_REBUILD=1` | Make `run.sh` rebuild the release binary before launching. |
-| `XDG_CONFIG_HOME` | Base for `bowser/config.toml` (written on first run and whenever the settings page, keybinding editor or a palette theme/action saves it). |
-| `XDG_DATA_HOME` | Base for the profile under `bowser/`: `session.json` (with `session.json.lock` and `session.json.invalid*` backups), the SQLite database `bowser.db` (history, bookmarks, download history, permission decisions, running instances), the bookmark export `bookmarks.html`, locally generated diagnostic reports (`diagnostics/`), data exports (`exports/`), and WebKit's data directories (`bowser/webkit/{chrome,sites}` and the compiled content-blocker store `bowser/webkit/blocking`). What you *download* goes to the directory you choose or configure, not here. |
+| `ALTRUM_NATIVE_DECORATIONS=1` | Ask the window manager for ordinary title bars instead of Altrum's own `[–] [□] [×]` controls. Use this if your compositor does not support the undecorated window's move/resize requests. |
+| `ALTRUM_REBUILD=1` | Make `run.sh` rebuild the release binary before launching. |
+| `XDG_CONFIG_HOME` | Base for `altrum/config.toml` (written on first run and whenever the settings page, keybinding editor or a palette theme/action saves it). |
+| `XDG_DATA_HOME` | Base for the profile under `altrum/`: `session.json` (with `session.json.lock` and `session.json.invalid*` backups), the SQLite database `altrum.db` (history, bookmarks, download history, permission decisions, running instances), the bookmark export `bookmarks.html`, locally generated diagnostic reports (`diagnostics/`), data exports (`exports/`), and WebKit's data directories (`altrum/webkit/{chrome,sites}` and the compiled content-blocker store `altrum/webkit/blocking`). What you *download* goes to the directory you choose or configure, not here. |
 
-## Using Bowser
+## Using Altrum
 
 The window opens at 1280×820 (some window managers add an invisible
 frame/shadow margin) and can be resized or maximized, down to 720×480. After a
 maximize/unmaximize cycle the window manager picks the restored geometry; on
-Cinnamon/Muffin an undecorated Bowser window restored to 1144×761 rather than
-its previous size. That is window-manager behaviour, not a Bowser setting.
+Cinnamon/Muffin an undecorated Altrum window restored to 1144×761 rather than
+its previous size. That is window-manager behaviour, not a Altrum setting.
 
 - **Tabs** live in the strip at the top: click to activate, `[x]` to close,
   `[+]` to open a new tab. The active tab is marked with the accent color.
@@ -394,7 +398,7 @@ its previous size. That is window-manager behaviour, not a Bowser setting.
 - **Toolbar**: `[<] [>]` history, `[r]` reload (it becomes `[x]` while loading;
   click it to stop), the omnibox, zoom percentage, `[?]` keyboard help and
   `[::]` menu.
-- **Window**: drag the `[b] bowser` brand or the empty part of the tab strip to
+- **Window**: drag the `[a] altrum` brand or the empty part of the tab strip to
   move the window; double-click either to toggle maximize. Drag a window edge
   or corner to resize — all eight edges/corners on the new-tab page, and the
   north/west/east edges and top corners while a site page is showing (the
@@ -410,12 +414,12 @@ its previous size. That is window-manager behaviour, not a Bowser setting.
 
   | Label | Meaning |
   |---|---|
-  | `local` | Bowser's own new-tab page (`browser://newtab/`). |
+  | `local` | Altrum's own new-tab page (`browser://newtab/`). |
   | `blank` | `about:blank`. |
   | `plain` | Unencrypted `http://`. |
   | `https?` | An `https://` address that has not been validated (still loading, or WebKitGTK could not provide certificate information). The scheme alone is never shown as secure. |
   | `tls` | The page loaded over `https://` and WebKitGTK reported a valid certificate chain with no TLS errors. |
-  | `tls!` | A certificate/TLS error was reported for this URL. The connection is refused, the engine error page is shown, and the label stays `tls!` while that URL is current. Bowser has no way to bypass certificate errors. |
+  | `tls!` | A certificate/TLS error was reported for this URL. The connection is refused, the engine error page is shown, and the label stays `tls!` while that URL is current. Altrum has no way to bypass certificate errors. |
 
 ### Keyboard
 
@@ -460,7 +464,7 @@ Overlay keys:
   history entries (up to 8). With an empty query all open tabs and the 6 most
   recent history entries are offered. Duplicates are removed by target URL
   (the earlier source wins) and at most 24 rows are shown, each labelled
-  with its source (`url`, `bowser`, `search · <engine>`, `tab`, `bookmark`,
+  with its source (`url`, `altrum`, `search · <engine>`, `tab`, `bookmark`,
   `history`). Bookmark and history matching uses the same local SQLite search
   as their pages (every typed term must appear in the title or address,
   case-insensitive including non-ASCII letters; see [History](#history));
@@ -499,7 +503,7 @@ Overlay keys:
 ## History
 
 - **What is recorded.** Every committed main-frame `http(s)` navigation in a
-  normal window is stored in the profile database (`$XDG_DATA_HOME/bowser/bowser.db`) with its
+  normal window is stored in the profile database (`$XDG_DATA_HOME/altrum/altrum.db`) with its
   URL, page title, first and last visit time and visit count. A redirect
   records the page that finally committed, not the intermediate hops; a
   reload, a same-document navigation (fragment, `history.pushState`,
@@ -528,7 +532,7 @@ Overlay keys:
   (retention pruning still runs). Both settings are on the settings page.
 - **Search behaviour.** Every typed term is lowercased in Rust and matched
   with SQLite `LIKE` `%term%` against a registered SQL function,
-  `bowser_fold(title)` / `bowser_fold(url)`, which applies Unicode
+  `altrum_fold(title)` / `altrum_fold(url)`, which applies Unicode
   lowercasing to the column (SQLite's own `LIKE` folds ASCII only). So
   `STRAẞE` finds "Straße" and `ПРИВЕТ` finds "привет", and Turkish
   dotted/dotless I follow Unicode's default casing rules; accent folding
@@ -540,7 +544,7 @@ Overlay keys:
   scans the whole table and folds every row (see the measurements under
   "Verified in the development environment").
 - **Private windows never record history.** The `history` table keeps its
-  `scope` column (`normal` for every row Bowser writes; queries, deletes,
+  `scope` column (`normal` for every row Altrum writes; queries, deletes,
   clears and pruning are scoped to it), and recording goes through one
   function in native code. Private windows run in their own OS process that
   never opens history for reading or writing, so nothing viewed privately can
@@ -568,15 +572,15 @@ Overlay keys:
   most 16 tags of 32 characters; title up to 200 characters; URL up to 4096
   characters and `http(s)` only; at most 5000 bookmarks (an import reports how
   many were over the limit).
-- **Import and export (Netscape bookmark HTML).** Bowser reads and writes the
+- **Import and export (Netscape bookmark HTML).** Altrum reads and writes the
   Netscape bookmark file format — `<!DOCTYPE NETSCAPE-Bookmark-file-1>` with
   nested `<DL><DT><H3>` folders and `<DT><A HREF … TAGS="…">` entries — which
   Firefox, Chrome and most bookmark tools also understand.
   - *Export* (command palette → "Export bookmarks (HTML)") writes every
-    bookmark, grouped by folder, to `$XDG_DATA_HOME/bowser/bookmarks.html`
+    bookmark, grouped by folder, to `$XDG_DATA_HOME/altrum/bookmarks.html`
     atomically with mode `0600` and shows the path in a notice.
   - *Import* (command palette → "Import bookmarks (HTML)…") opens a native
-    file chooser that starts in `$XDG_DATA_HOME/bowser` (where the export
+    file chooser that starts in `$XDG_DATA_HOME/altrum` (where the export
     lands). The parser is tolerant: unknown tags and attributes are skipped,
     malformed entries ignored, only `http(s)` links kept, nested folders
     joined with `/`, up to 4 MiB and 10,000 entries inspected. The import is
@@ -595,7 +599,7 @@ Overlay keys:
   handler, and WebKit's decide-destination signal is handled for every
   download, so every response WebKit decides to download (an `attachment`
   response, a `Content-Disposition`, an unsupported media type) is routed to
-  Bowser. Only `http(s)` URLs are accepted.
+  Altrum. Only `http(s)` URLs are accepted.
 - **Destination.** With `[downloads] ask = true` (the default) a native "Save
   download" chooser asks for folder and file name for every download,
   pre-filled with the sanitized suggested name and the configured directory
@@ -652,7 +656,7 @@ Overlay keys:
   and stay there until you delete them.
 - **Opening files.** A completed file is opened with the system's default
   handler only when you press `[open]`; `[folder]` asks the file manager to
-  show it (`xdg-open` on the containing directory). Bowser never opens, runs
+  show it (`xdg-open` on the containing directory). Altrum never opens, runs
   or executes a download by itself, and never changes a downloaded file's
   executable bits.
 - **Pause/resume.** WebKitGTK 2.54.5's download API has no pause or resume
@@ -681,7 +685,7 @@ is inserted as a text node.
 
 - **history**, **bookmarks**, **downloads**: described above.
 - **settings**: described below.
-- **about**: Bowser version, engine name, config and data locations, storage
+- **about**: Altrum version, engine name, config and data locations, storage
   status (schema version, row counts, or why storage is unavailable or
   read-only), the compiled-in defaults summary and any config warnings.
 
@@ -699,7 +703,7 @@ The list is assembled natively for the current state and covers: every open
 tab ("Switch to: <title>", the current one marked), new/close/restore tab,
 next/previous tab, reload, hard reload, stop, back, forward, find in page,
 zoom in/out/reset, print, History, Bookmarks, Downloads, Settings, About
-Bowser, Bookmark this page…, Import bookmarks (HTML)…, Export bookmarks
+Altrum, Bookmark this page…, Import bookmarks (HTML)…, Export bookmarks
 (HTML), Clear all history…, Clear finished downloads, `Theme: <name>` for
 every built-in palette (the current one marked), New private window, Artwork:
 random mode, Privacy: disable all optional data sharing, Show help, Restore
@@ -735,7 +739,7 @@ the current value. A valid change applies immediately to the live browser
 (theme, font family/size, layout density, artwork and its mode parameters,
 default search engine, session/tab behaviour, history recording and
 retention, download directory and ask behaviour, every consent, privacy,
-permission and content-blocking switch) and is then written to `$XDG_CONFIG_HOME/bowser/config.toml`
+permission and content-blocking switch) and is then written to `$XDG_CONFIG_HOME/altrum/config.toml`
 atomically (temporary file + rename, mode `0600`). Nothing in the page
 requires a restart. The file is regenerated in a canonical commented TOML
 form, so hand-written comments in `config.toml` are not preserved once the
@@ -772,11 +776,11 @@ sections that follow it. "[restore all settings]" (two-step confirm) returns
 every non-keybinding setting to its built-in default and keeps your
 keybindings; "[restore all keybindings]" does the same for keybindings. The
 page also shows the storage state when the database could not be opened
-(`storage is unavailable this session` / `database is from a newer Bowser —
+(`storage is unavailable this session` / `database is from a newer Altrum —
 left untouched, nothing is saved this session`), and the config warnings
 banner when the file on disk contained invalid values for other fields.
 
-If `config.toml` cannot be parsed at all, Bowser starts with the built-in
+If `config.toml` cannot be parsed at all, Altrum starts with the built-in
 defaults and a warning; the file is left as it is until a setting is saved
 from the page. Loading never rewrites the file: an invalid value such as
 `size = 99` stays on disk (and is reported as a warning) until the next save,
@@ -795,12 +799,12 @@ denied, and nothing claims more protection than it delivers.
   reports, Error reports, Feature usage statistics and Remote search
   suggestions. Every one is `false` in a fresh profile (`[consent]` in
   `config.toml`). Each row shows what the category covers, who would receive
-  it ("No recipient: Bowser ships no collection service and names no third
+  it ("No recipient: Altrum ships no collection service and names no third
   party for this category."), what happens to the data ("Nothing is
   transmitted or retained remotely. Reports you generate stay in your local
   data folder until you delete them."), whether the choice is stored locally,
   and its state: `[disabled]` when off, or `[transmission unavailable]` when on.
-- **Nothing is transmitted, by construction.** Bowser implements no
+- **Nothing is transmitted, by construction.** Altrum implements no
   collection endpoint and names no third party. Enabling a category stores
   your preference locally; the native authorisation call for that category
   then answers "transmission unavailable" rather than "allowed". Turning a
@@ -819,9 +823,9 @@ denied, and nothing claims more protection than it delivers.
   paths or queries. Reports and exports written locally are the only
   artifacts, and they leave the machine only if you send them yourself.
 - **Local diagnostic reports.** `[generate local report]` writes a scrubbed JSON
-  document to `$XDG_DATA_HOME/bowser/diagnostics/` (mode `0600`, atomic write,
+  document to `$XDG_DATA_HOME/altrum/diagnostics/` (mode `0600`, atomic write,
   at most 50 kept, oldest removed first). Fields: format version, generation
-  time, Bowser version, engine, operating system, theme name, artwork mode,
+  time, Altrum version, engine, operating system, theme name, artwork mode,
   font size, layout density, number of open tabs, number of config warnings,
   storage status, whether content blocking is enabled, number of stored
   permission grants, whether history recording is on, whether clear-on-exit
@@ -830,7 +834,7 @@ denied, and nothing claims more protection than it delivers.
   listed in settings with its contents, can be exported to a readable JSON
   file, and can be deleted individually or all at once (two-step confirm).
 - **Outbound network transparency.** The "outbound network transparency"
-  panel in the privacy group shows the requests **Bowser's own code** made
+  panel in the privacy group shows the requests **Altrum's own code** made
   this session, newest first, in memory only (at most 200 entries; never
   written to disk or transmitted; `[clear log]` empties it). Each entry has a
   timestamp, initiator, destination, purpose, data category, context
@@ -843,12 +847,12 @@ denied, and nothing claims more protection than it delivers.
 
   The panel prints its own blind spots next to the log: WebKitGTK fetches
   every subresource a website requests (scripts, images, frames, fonts,
-  XHR/fetch, WebSocket, media) and Bowser has no hook that lists those
+  XHR/fetch, WebSocket, media) and Altrum has no hook that lists those
   requests; WebKitGTK's own background traffic (safe-browsing checks if a
   distribution enables them, OCSP/CRL certificate checks, media and
-  GStreamer plugins) is not visible to Bowser; requests a website makes are
-  not initiated by Bowser; and the log is never transmitted and is cleared
-  when Bowser exits.
+  GStreamer plugins) is not visible to Altrum; requests a website makes are
+  not initiated by Altrum; and the log is never transmitted and is cleared
+  when Altrum exits.
 
   **Inventory of browser-generated network requests.**
 
@@ -863,7 +867,7 @@ denied, and nothing claims more protection than it delivers.
   Local-only operations that never touch the network: omnibox suggestions,
   history and bookmark search, bookmark import/export, settings, command
   palette, diagnostics, content-blocking rules, artwork. See
-  [Limitations](#limitations) for what Bowser cannot see or control.
+  [Limitations](#limitations) for what Altrum cannot see or control.
 
 - **Privacy dashboard.** The privacy-related settings groups together show,
   on one page: the consent overview and `[disable all optional data sharing]`;
@@ -877,7 +881,7 @@ denied, and nothing claims more protection than it delivers.
   `[clear download history]`, `[clear permission decisions]`, `[clear
   diagnostic reports]`); `[restore all settings]`; and the file locations.
 - **Exports.** Each export button writes one readable file to
-  `$XDG_DATA_HOME/bowser/exports/` (mode `0600`, atomic): history as JSON,
+  `$XDG_DATA_HOME/altrum/exports/` (mode `0600`, atomic): history as JSON,
   bookmarks as Netscape HTML (the same format as the palette export, under
   its own timestamped name), settings as TOML, permission decisions as JSON,
   diagnostic reports as one JSON array. Exports contain only the chosen
@@ -894,8 +898,8 @@ denied, and nothing claims more protection than it delivers.
 ## Private windows
 
 - **How to open one.** `Ctrl+Shift+N` or the palette entry "New private
-  window" launches a second Bowser process with `--private`. The window title
-  is `bowser — private`, the tab strip shows a `private` badge and the
+  window" launches a second Altrum process with `--private`. The window title
+  is `altrum — private`, the tab strip shows a `private` badge and the
   new-tab prompt says `private window · history, cookies and site data are
   not saved · not anonymity`. The opening process starts the child
   detached in its own process group and reaps it when it exits.
@@ -924,7 +928,7 @@ denied, and nothing claims more protection than it delivers.
   private window live in memory only. The one export that could turn them
   into persistent data — exporting the permissions list from a private window
   — is refused at first with a notice that names the exact file it would
-  create (`…/bowser/exports/permissions-<timestamp>.json`); only a second,
+  create (`…/altrum/exports/permissions-<timestamp>.json`); only a second,
   explicit confirmation writes it, and the file's note and
   `"privateWindow": true` field say where the decisions came from. History
   export is refused outright in a private window.
@@ -933,10 +937,10 @@ denied, and nothing claims more protection than it delivers.
 - **Not anonymity.** Websites still see your IP address and anything the
   page or WebKitGTK itself does; network operators and your operating system
   still see your traffic; a private window hides your activity from this
-  browser's local storage, not from the network or the machine. Bowser says
+  browser's local storage, not from the network or the machine. Altrum says
   so in the window itself. Closing the window (or killing the process)
   destroys the in-memory session; as with any browser, a crash may leave
-  traces in swap or memory dumps outside Bowser's control.
+  traces in swap or memory dumps outside Altrum's control.
 
 ## Website permissions
 
@@ -987,11 +991,11 @@ denied, and nothing claims more protection than it delivers.
   own prompt.
 - **Embedded frames are refused.** WebKitGTK attributes a permission request
   from an iframe to the top-level view and offers no way to learn which frame
-  asked. Before any prompt is shown, Bowser probes the committed document in
+  asked. Before any prompt is shown, Altrum probes the committed document in
   an isolated script world for child frames and frame-like elements
   (`iframe`, `frame`, `object`, `embed`, `fencedframe`). If any is present, or
   the probe cannot run, the request is denied immediately with no prompt and
-  nothing stored — Bowser does not ask on behalf of an origin it cannot
+  nothing stored — Altrum does not ask on behalf of an origin it cannot
   identify. A page that changes between the request and the probe's answer
   is denied as well, and so is a page that keeps its main thread blocked so
   the probe cannot answer within 2 seconds. A page without frames is
@@ -1007,8 +1011,8 @@ denied, and nothing claims more protection than it delivers.
   (an eight-request fixture produced seven immediate denials and one prompt),
   so the queue cap is a second line of defence.
   Clipboard access is not covered: WebKitGTK 2.54 exposes no
-  permission-request signal for the clipboard, so Bowser cannot prompt for or
-  block it and the settings list has no clipboard category. Bowser adds no
+  permission-request signal for the clipboard, so Altrum cannot prompt for or
+  block it and the settings list has no clipboard category. Altrum adds no
   fake per-page permission indicator; the stored decisions are listed in
   settings, and a page can always tell whether its own request was granted.
 
@@ -1035,10 +1039,10 @@ denied, and nothing claims more protection than it delivers.
   website storage when the **last normal window using the profile** closes
   through the normal close path (`[×]`, the window manager's close action,
   closing the window from the palette), before the process exits. Every
-  normal instance holds a shared `flock` on `data/bowser/exit-lock`; a close
+  normal instance holds a shared `flock` on `data/altrum/exit-lock`; a close
   is serialised by `exit-close.gate`. A window that closes while another
   normal window is still open does **not** clear data that window is still
-  using: it records `data/bowser/clear-on-exit.pending` and exits. The last
+  using: it records `data/altrum/clear-on-exit.pending` and exits. The last
   normal window sees its own setting or that marker, clears, removes the
   marker and then exits (new instances wait on the lock until then). If
   WebKitGTK reports a failed clear, or the marker cannot be written or the
@@ -1055,19 +1059,19 @@ denied, and nothing claims more protection than it delivers.
 - **Limits.** WebKitGTK exposes one cookie accept policy per cookie manager
   and no per-origin cookie rule API, so per-site exceptions to the cookie
   policy are not offered; content-blocking exceptions and permission
-  decisions are per-origin. Deleting `$XDG_DATA_HOME/bowser/webkit/` by hand
+  decisions are per-origin. Deleting `$XDG_DATA_HOME/altrum/webkit/` by hand
   resets all normal-window site data as well.
 
 ## Content blocking
 
 - **Local rules, bundled.** `[content_blocking]` compiles a WebKitGTK content
-  filter (JSON rules) from host lists that ship inside Bowser — nothing is
+  filter (JSON rules) from host lists that ship inside Altrum — nothing is
   downloaded to build or update them, there is no update check and no remote
   list. Each network rule blocks an exact host or any subdomain of it over
   `http`/`https`, with an optional path prefix. Rules are generated in
   `src/blocking.rs` and installed with WebKitGTK's user-content-filter store
-  under `$XDG_DATA_HOME/bowser/webkit/blocking` (filter identifier
-  `bowser-blocking`); they are recompiled only when the compiled plan actually
+  under `$XDG_DATA_HOME/altrum/webkit/blocking` (filter identifier
+  `altrum-blocking`); they are recompiled only when the compiled plan actually
   changes.
 - **Presets and categories.** Four categories: analytics and trackers (38
   bundled hosts), advertising (41 hosts), vendor telemetry (21 hosts) and
@@ -1094,7 +1098,7 @@ denied, and nothing claims more protection than it delivers.
   are in effect." — a configured switch is never shown as protection that is
   not active.
 - **No blocked counts.** WebKitGTK's content blocker does not report how many
-  requests it blocked per site, so Bowser shows no blocked counters rather
+  requests it blocked per site, so Altrum shows no blocked counters rather
   than estimates.
 - **Trade-offs and limits.** `standard` can break sites whose sign-in, video
   or comment widgets are embedded from a blocked host; `strict` adds social
@@ -1109,11 +1113,11 @@ denied, and nothing claims more protection than it delivers.
   third-party or licensed filter list was downloaded, imported or bundled,
   there is no list update mechanism, and the lists are not comprehensive.
   WebKitGTK does not report how many requests a content blocker stopped, so
-  Bowser shows no blocked count.
+  Altrum shows no blocked count.
 
 ## Privacy signals and connection controls
 
-| Setting (`[privacy]`) | What Bowser does | Honest status |
+| Setting (`[privacy]`) | What Altrum does | Honest status |
 |---|---|---|
 | `gpc` (default `true` in every preset) | Injects a script at document start setting `navigator.globalPrivacyControl = true` on site pages. | A JavaScript-level signal. WebKitGTK has no API to add a `Sec-GPC` HTTP header, so sites that only read the header do not see it, and a site may ignore either. Not a guarantee. |
 | `dnt` (default `false`; `true` in Strict and Maximum) | The same script sets `navigator.doNotTrack = "1"` and `window.doNotTrack = "1"`. | Same limits: no `DNT` HTTP header is sent; a signal, not a guarantee. |
@@ -1135,7 +1139,7 @@ load normally with a warning; the keys are ignored and not written on the
 next save. Settings → Privacy shows a read-only "engine limits" block
 instead of switches that would do nothing.
 
-Not offered, because WebKitGTK 2.54 exposes no API Bowser can use to
+Not offered, because WebKitGTK 2.54 exposes no API Altrum can use to
 enforce them (and they are not shown as toggles): a default referrer policy,
 DNS-over-HTTPS or other encrypted-DNS controls (WebKitGTK uses the system
 resolver), speculative-loading or prefetch controls, automatic website
@@ -1408,8 +1412,8 @@ off (`artwork.enabled = false`), pick `static`, freeze it with
 
 ## Configuration
 
-Bowser's configuration is `$XDG_CONFIG_HOME/bowser/config.toml` (usually
-`~/.config/bowser/config.toml`), created on first run with every option and
+Altrum's configuration is `$XDG_CONFIG_HOME/altrum/config.toml` (usually
+`~/.config/altrum/config.toml`), created on first run with every option and
 comments. There are two ways to change it: the
 [settings page](#settings-page) (`browser://settings/`), which validates each
 value, applies it to the running browser and saves the file atomically; or
@@ -1419,9 +1423,9 @@ edits). The block below is exactly what a first run writes (it is generated from
 settings page.
 
 ```toml
-# Bowser configuration
-# Location: $XDG_CONFIG_HOME/bowser/config.toml (usually ~/.config/bowser/config.toml)
-# Restart Bowser after editing. Unknown keys are ignored; invalid values are
+# Altrum configuration
+# Location: $XDG_CONFIG_HOME/altrum/config.toml (usually ~/.config/altrum/config.toml)
+# Restart Altrum after editing. Unknown keys are ignored; invalid values are
 # reported inside the new-tab page and replaced with defaults.
 
 [theme]
@@ -1490,7 +1494,7 @@ reduced_motion = "pause"
 amplitude_pct = 34
 # Horizon position from the top of the stage, 20..80 percent.
 horizon_pct = 63
-# Pick a random animated mode each time Bowser starts (Static is never chosen).
+# Pick a random animated mode each time Altrum starts (Static is never chosen).
 shuffle_on_launch = false
 # Mode-specific parameters live in [artwork.params], keyed "<mode>.<param>".
 # Every mode and its parameters are validated on load and on update.
@@ -1502,7 +1506,7 @@ default_engine = "DuckDuckGo"
 suggestions = "local"
 
 # Templates must be http(s) URLs containing {query}. Suggestions are always
-# generated locally; Bowser does not contact a remote suggestion service.
+# generated locally; Altrum does not contact a remote suggestion service.
 [[search.engines]]
 name = "DuckDuckGo"
 template = "https://duckduckgo.com/?q={query}"
@@ -1550,7 +1554,7 @@ ask = true
 
 [consent]
 # Optional data sharing; every category is OFF by default and each is
-# independent. Bowser has no collection endpoint: enabling a category only
+# independent. Altrum has no collection endpoint: enabling a category only
 # records your preference locally and still transmits nothing.
 usage_stats = false
 performance_diagnostics = false
@@ -1561,7 +1565,7 @@ remote_suggestions = false
 
 [privacy]
 # Preset label: standard | strict | maximum | custom. It records which named
-# starting point was chosen; the individual values below are what Bowser
+# starting point was chosen; the individual values below are what Altrum
 # enforces. Changing any value on its own relabels the preset "custom".
 #   standard: block third-party cookies and cross-site tracking data, send
 #             Global Privacy Control, try HTTPS first, keep WebRTC on
@@ -1585,7 +1589,7 @@ dnt = false
 # false disables WebRTC entirely.
 webrtc = true
 # DNS prefetching and hyperlink auditing have no switches here: the matching
-# WebKitGTK settings are deprecated no-ops in the engine versions Bowser uses
+# WebKitGTK settings are deprecated no-ops in the engine versions Altrum uses
 # (DNS prefetching since 2.48, hyperlink auditing since 2.50; WebKitGTK always
 # enables auditing). Older files that still contain dns_prefetch or
 # hyperlink_auditing load normally; those keys are ignored and not rewritten.
@@ -1607,7 +1611,7 @@ block_media_keys = false
 block_other = false
 
 [content_blocking]
-# Local WebKitGTK content filtering with rules bundled in Bowser (no list
+# Local WebKitGTK content filtering with rules bundled in Altrum (no list
 # downloads). standard = trackers + ads + telemetry, strict = all categories,
 # custom = the individual switches below.
 enabled = true
@@ -1621,7 +1625,7 @@ exceptions = []
 ```
 
 **How the file is checked.** Invalid values in a hand-edited file never stop
-Bowser: each invalid value is replaced by its default (or, for
+Altrum: each invalid value is replaced by its default (or, for
 `[[search.engines]]`, skipped) and listed in a `config warnings (N)` banner on
 the new-tab page and the settings page. Loading never rewrites the file, so
 the invalid text stays on disk until something saves; the next save from the
@@ -1644,7 +1648,7 @@ explicit `custom` stays `custom`. Under `[content_blocking]` the named preset
 `standard` or `strict` decides the four category flags; flags listed next to
 a preset that differ from it are ignored with a warning and rewritten to the
 preset's values on the next save, while `custom` honours the individual
-flags. If the file cannot be parsed at all, Bowser starts with
+flags. If the file cannot be parsed at all, Altrum starts with
 the built-in defaults and says so; the file is left as it is until the next
 save. A save regenerates the file from the running configuration in a
 canonical commented form, so comments you added by hand are not preserved.
@@ -1656,7 +1660,7 @@ the save path.
 
 ## Session
 
-`$XDG_DATA_HOME/bowser/session.json` stores the open `http(s)` tabs (URL,
+`$XDG_DATA_HOME/altrum/session.json` stores the open `http(s)` tabs (URL,
 title, pinned state, zoom), the active tab and a format version (`1`).
 New-tab pages and non-web URLs are not stored, and credentials embedded in a
 URL (`http://user:pass@host/`) are stripped before saving.
@@ -1675,15 +1679,15 @@ URL (`http://user:pass@host/`) are stripped before saving.
   write therefore leaves either the previous complete `session.json` or the
   new complete one; a half-written session never appears under the real name.
   The new session is size-checked (8 MiB) before anything touches the disk.
-- **One writer per profile:** on startup Bowser takes a non-blocking advisory
-  lock (`flock`) on `$XDG_DATA_HOME/bowser/session.json.lock`. The lock file is
-  created `0600` and never deleted. A second Bowser started on the same
+- **One writer per profile:** on startup Altrum takes a non-blocking advisory
+  lock (`flock`) on `$XDG_DATA_HOME/altrum/session.json.lock`. The lock file is
+  created `0600` and never deleted. A second Altrum started on the same
   profile still reads the session and browses normally, but does not write,
   rename or move aside the session file (a notice says tabs in that window
   will not be saved); the first instance's session is untouched by the second
   window's tabs and by its exit. If the lock cannot be opened, that window
   likewise runs read-only with a notice. `flock` is advisory and aimed at
-  local filesystems: it protects against another Bowser, not against a
+  local filesystems: it protects against another Altrum, not against a
   non-cooperating program or a filesystem where `flock` is a no-op.
 - **What it tolerates:** the file is read with the 8 MiB limit first, then
   parsed to a raw JSON value so the `version` is inspected **before** any
@@ -1694,12 +1698,12 @@ URL (`http://user:pass@host/`) are stripped before saving.
   dropped record).
 - **Newer-version files are never touched:** if `version` is newer than 1
   (compared numerically, so a fractional version like `1.5` also counts),
-  Bowser shows a notice, starts with a fresh new-tab window, and disables all
+  Altrum shows a notice, starts with a fresh new-tab window, and disables all
   session writing for that run. The file is not renamed, not backed up and
   not rewritten — it stays byte-for-byte identical, including on close.
 - **Unusable files are moved aside, never overwritten or lost:** a truncated,
   malformed, oversized or non-object file is renamed to `session.json.invalid`
-  (bytes kept for inspection) and Bowser starts fresh with a notice. If that
+  (bytes kept for inspection) and Altrum starts fresh with a notice. If that
   name already exists, the next free name is used (`session.json.invalid.1`,
   `.invalid.2`, …); an earlier backup is never clobbered. If the rename itself
   fails, or another instance owns the profile, the file is left where it is
@@ -1714,17 +1718,17 @@ URL (`http://user:pass@host/`) are stripped before saving.
 
 ## Data and storage
 
-Everything Bowser persists for the profile lives under
-`$XDG_DATA_HOME/bowser/` (usually `~/.local/share/bowser/`), with the
+Everything Altrum persists for the profile lives under
+`$XDG_DATA_HOME/altrum/` (usually `~/.local/share/altrum/`), with the
 directory created `0700`. The configuration file is separate, at
-`$XDG_CONFIG_HOME/bowser/config.toml` (`0600` in a `0700` directory).
+`$XDG_CONFIG_HOME/altrum/config.toml` (`0600` in a `0700` directory).
 
 | Path | Contents | Mode |
 | --- | --- | --- |
-| `bowser.db` | history, bookmarks, download history (with its owning instance), permission decisions and the running-instance registry (SQLite, schema version 2) | `0600` |
+| `altrum.db` | history, bookmarks, download history (with its owning instance), permission decisions and the running-instance registry (SQLite, schema version 2) | `0600` |
 | `bookmarks.html` | last bookmark export in Netscape bookmark format, written only when you export | `0600` |
 | `session.json` | open tabs (see [Session](#session)); with `session.json.lock` and `session.json.invalid*` | `0600` |
-| `bowser.db.invalid*` | a database that could not be opened, kept for inspection | as it was |
+| `altrum.db.invalid*` | a database that could not be opened, kept for inspection | as it was |
 | `diagnostics/` | local diagnostic reports you generated (`diagnostic-<unix-seconds>.json`, at most 50), never transmitted | `0700` dir, files `0600` |
 | `exports/` | readable data exports you requested (`history-*.json`, `bookmarks-*.html`, `settings-*.toml`, `permissions-*.json`, `diagnostics-*.json`) | `0700` dir, files `0600` |
 | `webkit/chrome`, `webkit/sites` | cookies, cache, local storage and HSTS state per context, managed by WebKitGTK | `0700` |
@@ -1746,7 +1750,7 @@ What you *download* is written wherever you choose or configure, not here.
   real schema-v1 database holding history, a bookmark, a finished download
   and an in-flight row, and checks that every row survives. A file with
   version 0 that already contains tables (a foreign SQLite database that
-  happens to be at `bowser.db`) is not touched: persistence is disabled for
+  happens to be at `altrum.db`) is not touched: persistence is disabled for
   that run with a notice.
 - **Journal mode: rollback journal, not WAL.** The database runs with
   `journal_mode = DELETE` and `synchronous = FULL` (plus
@@ -1755,18 +1759,18 @@ What you *download* is written wherever you choose or configure, not here.
   `-wal`/`-shm` files are kept. WAL was tried first and abandoned after a
   live test showed silent data loss: GTK's native file chooser opens every
   file it lists, and listing the data directory (the starting folder of
-  bookmark import) makes the process close descriptors for `bowser.db*`.
+  bookmark import) makes the process close descriptors for `altrum.db*`.
   POSIX advisory locks are dropped when a process closes any descriptor for
   those files, so another SQLite connection closing at that moment could
-  checkpoint and delete the WAL file while Bowser kept writing into the
+  checkpoint and delete the WAL file while Altrum kept writing into the
   unlinked file — writes that reported success but never appeared in
-  `bowser.db`. In rollback-journal mode locks are held only for the duration
+  `altrum.db`. In rollback-journal mode locks are held only for the duration
   of a short transaction on the main thread, with no long-lived sidecar to
   lose. The regression test
   `store::tests::database_locks_survive_folder_listing_and_another_connection_closing`
   repeats that sequence and asserts the journal mode and that later writes
   are visible to an independent connection.
-- **Concurrent instances.** Several Bowser windows may use one profile at
+- **Concurrent instances.** Several Altrum windows may use one profile at
   the same time; both record history, bookmarks and downloads into the same
   database (the e2e suite checks two instances writing and `PRAGMA
   integrity_check` returning `ok`). The connection waits up to 3 s
@@ -1802,31 +1806,31 @@ What you *download* is written wherever you choose or configure, not here.
 - **Corrupt databases are moved aside, never destroyed.** On open the
   database is checked (`user_version`, `PRAGMA quick_check`, and the expected
   tables) before use. A file that is not a SQLite database, is corrupt, or
-  lacks the expected schema is renamed to `bowser.db.invalid` — with any
-  legacy `-wal`/`-shm` sidecars renamed to `bowser.db-wal.invalid` etc., and
+  lacks the expected schema is renamed to `altrum.db.invalid` — with any
+  legacy `-wal`/`-shm` sidecars renamed to `altrum.db-wal.invalid` etc., and
   with `.invalid.1`, `.invalid.2`, … if that name already exists. A fresh
   database is created and a notice names the backup. If the old file cannot
   be moved aside, no new database is created over it; persistence is disabled
   for that run instead.
-- **Newer databases are left byte-for-byte untouched.** A `bowser.db` whose
-  `user_version` is greater than this Bowser understands (for example
+- **Newer databases are left byte-for-byte untouched.** A `altrum.db` whose
+  `user_version` is greater than this Altrum understands (for example
   schema 99, written by a future version) is not renamed, not modified and
   gets no sidecars. The browser keeps working with persistence disabled for
   that session and shows a notice saying so. There is no automatic backup of
   a working database and no way to recover deleted rows.
-- **Other failures.** If `bowser.db` is not a regular file, the data
+- **Other failures.** If `altrum.db` is not a regular file, the data
   directory cannot be created, the file cannot be read, or the journal or
-  schema cannot be prepared, Bowser keeps working without persistence for
+  schema cannot be prepared, Altrum keeps working without persistence for
   that run and says why on the new-tab, settings and about pages; the
   database file is left where it is.
 - **Separate from WebKit's data.** Cookies, cache, local storage, HSTS and
   the compiled content-blocker store live under `webkit/`, managed by
-  WebKitGTK and never read or written by Bowser's store; the SQLite database,
-  session file, diagnostic reports and exports are managed by Bowser and
+  WebKitGTK and never read or written by Altrum's store; the SQLite database,
+  session file, diagnostic reports and exports are managed by Altrum and
   never opened by WebKit. Deleting `webkit/` resets normal-window site data
   (the compiled filter is rebuilt from the bundled rules on the next launch)
   without touching history, bookmarks, downloads or permission decisions;
-  deleting `bowser.db` resets history, bookmarks, download history and
+  deleting `altrum.db` resets history, bookmarks, download history and
   permission decisions without logging you out of sites.
 
 ## Memory, processes and crashes
@@ -1835,7 +1839,7 @@ What you *download* is written wherever you choose or configure, not here.
   WebKitWebProcess, in the separate `sites` data context and without an IPC
   handler (see "Trust and privacy model"). The chrome runs in the `chrome`
   WebKitWebProcess, and two WebKitNetworkProcesses exist (one per data
-  context). A [private window](#private-windows) is a separate Bowser process
+  context). A [private window](#private-windows) is a separate Altrum process
   with its own chrome, site and network processes, all of which exit when its
   window closes. A fresh new-tab window measured 510–545 MB total RSS on the test
   VM (main process ≈ 180 MB, chrome web process ≈ 225–230 MB, network
@@ -1843,7 +1847,7 @@ What you *download* is written wherever you choose or configure, not here.
   its web process. RSS counts shared library pages in every process, so the
   sum overstates unique physical memory.
 - **Background tabs** stay loaded: they use no measurable CPU (0 CPU ticks
-  over the sampled intervals) but keep their memory. Bowser does not suspend,
+  over the sampled intervals) but keep their memory. Altrum does not suspend,
   discard or auto-unload background tabs, so switching is instant and page
   state (forms, scroll position) is never lost behind your back; closing a
   tab is the way to release its memory.
@@ -1852,12 +1856,12 @@ What you *download* is written wherever you choose or configure, not here.
   → 528 MB as each web process exited. A crashed or closed page never affects
   the chrome process, the network processes or other tabs' processes.
 - **Page-process crashes.** If a site tab's web process dies (crash, memory
-  limit, killed externally), Bowser keeps the tab and its URL/title, clears
+  limit, killed externally), Altrum keeps the tab and its URL/title, clears
   the loading indicator, and shows `page process <reason> — press Ctrl+R to
   reload this tab` (reason: `crashed`, `ran out of memory`, `was terminated`,
   or `ended unexpectedly`). Pending find answers for that tab are discarded:
   an open find strip on that tab returns to `searching…` and re-runs the query
-  once the reloaded document finishes loading. **Bowser does not reload
+  once the reloaded document finishes loading. **Altrum does not reload
   automatically**; `Ctrl+R` starts a fresh web process and reloads the tab. A
   dead WebKitNetworkProcess is not handled beyond the affected loads showing
   the normal load-failed notice.
@@ -1870,7 +1874,7 @@ What you *download* is written wherever you choose or configure, not here.
 - **One privileged context.** The chrome (new-tab page, history, bookmarks,
   downloads, settings, about, overlays, toolbar) is a single WebView served
   from the embedded `browser://newtab/` origin, running in its own WebKit data
-  context (`$XDG_DATA_HOME/bowser/webkit/chrome`, mode `0700`). Every internal
+  context (`$XDG_DATA_HOME/altrum/webkit/chrome`, mode `0700`). Every internal
   page is a view of that one document — `browser://history/` and the others
   are never fetched over the network, and only the exact `browser://<page>`
   and `browser://<page>/` forms are accepted from the address bar or session
@@ -1911,16 +1915,16 @@ What you *download* is written wherever you choose or configure, not here.
   Download filenames are sanitised natively before they reach a path.
 - **Untrusted pages are separate WebViews in a separate WebKit context.** Every
   site tab gets its own WebView, created in a second WebKit data context
-  (`$XDG_DATA_HOME/bowser/webkit/sites`, mode `0700`) that has **no custom
+  (`$XDG_DATA_HOME/altrum/webkit/sites`, mode `0700`) that has **no custom
   protocol registered**, no IPC handler, a permission handler that only
   reports the request (origin and kind) to native code and waits for your
   prompt or stored decision, and a navigation policy that only allows
-  `http:`, `https:`, `about:blank` and `about:srcdoc`. Bowser injects no
+  `http:`, `https:`, `about:blank` and `about:srcdoc`. Altrum injects no
   scripts into site pages with one opt-in exception: when you enable the GPC
   or DNT signal, a small fixed script that only sets
   `navigator.globalPrivacyControl` / `navigator.doNotTrack` (and
   `window.doNotTrack`) is injected at document start — the only UserScript
-  Bowser installs. Cookies, cache, local storage and HSTS state for normal
+  Altrum installs. Cookies, cache, local storage and HSTS state for normal
   sites persist under `webkit/sites`; clearing that directory resets site
   data. Content-blocking rules are attached to each site WebView when it is
   created (and removed for hosts in the exception list); a private window
@@ -1930,11 +1934,11 @@ What you *download* is written wherever you choose or configure, not here.
   navigating to `browser:`, `data:` or `mailto:` (top-level or in a frame) is
   blocked by the navigation policy with a visible notice. `file:` link
   navigation and `javascript:` links produce no navigation decision in
-  WebKitGTK before Bowser's policy runs: `file:` is silently refused by the
+  WebKitGTK before Altrum's policy runs: `file:` is silently refused by the
   engine (nothing loads, no notice is shown) and `javascript:` links run in
   the page's own context, which has no IPC and no access to the chrome. Those
-  two outcomes are engine guarantees, not Bowser checks. `window.open()` of
-  any disallowed scheme is caught by Bowser's pop-up handling and reported;
+  two outcomes are engine guarantees, not Altrum checks. `window.open()` of
+  any disallowed scheme is caught by Altrum's pop-up handling and reported;
   see the pop-up rules below.
 - **Frames.** Because the policy runs for every frame navigation, a page
   cannot embed `browser://` or load `data:`/`mailto:`/`file:` subframes; a
@@ -1944,13 +1948,13 @@ What you *download* is written wherever you choose or configure, not here.
   that deliberately uses `data:` iframes for non-web content will have them
   blocked.
 - **Pop-ups.** `target=_blank` links and `window.open()` never create native
-  windows. For an allowed URL Bowser opens a new foreground tab (a fresh
+  windows. For an allowed URL Altrum opens a new foreground tab (a fresh
   WebView with no opener handle) and denies the engine pop-up. Requests are
   rate-limited per source tab: at most 3 per rolling second, with the rest
   blocked and reported in a notice; the overall 256-tab limit applies too.
   Pages that need the returned window handle will not work as designed.
 - **Permissions.** A WebKit permission request is never granted silently. In
-  a normal window Bowser's permission handler reports the requesting origin
+  a normal window Altrum's permission handler reports the requesting origin
   and kind to native code and holds the request until you answer the prompt
   (focus starts on `[deny]`) or a stored "always" decision applies; with no
   answer (tab or window closed) it is denied, and a page without a web origin
@@ -1959,9 +1963,9 @@ What you *download* is written wherever you choose or configure, not here.
   details; a probe page that is never answered sees audio capture rejected
   (`NotAllowedError`) and `Notification.requestPermission()` resolve to
   `"denied"`.
-- **TLS.** Certificate validation is WebKitGTK's. Bowser installs a TLS-error
+- **TLS.** Certificate validation is WebKitGTK's. Altrum installs a TLS-error
   hook that only reports the failure and returns `false`, so an invalid
-  certificate is never accepted, and Bowser has no override flag or UI. The
+  certificate is never accepted, and Altrum has no override flag or UI. The
   status label distinguishes `https?` (unvalidated), `tls` (validated after
   load) and `tls!` (TLS error; see the table above). A self-signed test host
   produced `tls!`, a `cert error for \`host\`: untrusted certificate
@@ -1969,24 +1973,24 @@ What you *download* is written wherever you choose or configure, not here.
   certificate" page; the real page never loaded.
   `openssl`/system certificate store settings still apply to WebKitGTK as they
   do to any GTK web view.
-- **No telemetry.** Bowser has no analytics, no remote suggestion endpoint and
+- **No telemetry.** Altrum has no analytics, no remote suggestion endpoint and
   makes no network requests of its own: omnibox suggestions, history, bookmark
   search, import/export, the settings page and the command palette are all
   local (the only "search" requests are the page load when you actually open
   a search result). No accounts, no sync, no cloud. The pages you open do, of
   course, make their own requests, and WebKitGTK may consult its normal site
   data under the directories above.
-- **What Bowser does and does not guarantee.** Bowser guarantees the
+- **What Altrum does and does not guarantee.** Altrum guarantees the
   separation described here: site WebViews cannot call the chrome IPC, cannot
   load `browser://`, cannot open native windows, and never receive a
   permission grant without an explicit answer (or a stored "always" decision
-  or a private-window answer). Bowser's content blocking, cookie policy,
-  GPC/DNT signals and site-data controls are implemented in Bowser's own code
+  or a private-window answer). Altrum's content blocking, cookie policy,
+  GPC/DNT signals and site-data controls are implemented in Altrum's own code
   using WebKitGTK's settings, and are documented together with their limits;
   they are not a claim to defeat tracking or fingerprinting. The engine
   itself (WebKitGTK's web-process sandbox, TLS implementation and JIT
-  hardening) is the distro's WebKitGTK; Bowser does not add its own sandbox
-  or certificate pinning. "No telemetry" refers to Bowser's own code and its
+  hardening) is the distro's WebKitGTK; Altrum does not add its own sandbox
+  or certificate pinning. "No telemetry" refers to Altrum's own code and its
   consent-gated categories — none of which has an endpoint — not to the sites
   you visit.
 
@@ -2040,7 +2044,7 @@ authorisation and credentials this workspace does not have.
 
 ## Limitations
 
-Bowser is early software and has real limits; the full list, with the numbers
+Altrum is early software and has real limits; the full list, with the numbers
 behind each item, is in [docs/LIMITATIONS.md](LIMITATIONS.md). In short:
 
 - **Linux (GTK 3 + WebKitGTK 4.1) only**, and **not Chromium**: sites that
@@ -2053,7 +2057,7 @@ behind each item, is in [docs/LIMITATIONS.md](LIMITATIONS.md). In short:
   standard, 118 in strict), not a full EasyList/EasyPrivacy engine — see
   [docs/TRACKING-PROTECTION.md](TRACKING-PROTECTION.md).
 - **Website permission prompts are conservative**: WebKitGTK does not tell
-  Bowser which origin asked for a sensitive permission, so requests from pages
+  Altrum which origin asked for a sensitive permission, so requests from pages
   that embed frames are denied outright, pending requests are capped and time
   out, and some request kinds are always denied — see
   [docs/SECURITY-AUDIT.md](SECURITY-AUDIT.md).

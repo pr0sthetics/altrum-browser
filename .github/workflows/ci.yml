@@ -54,7 +54,7 @@ jobs:
           bash -n tools/debian-version.sh
           bash tools/debian-version.sh --self-test
           python3 -m py_compile tests/e2e/server.py tools/memory_bench.py tools/stability_bench.py packaging/make_icons.py
-          desktop-file-validate packaging/bowser.desktop
+          desktop-file-validate packaging/altrum.desktop
           APP_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
           test -n "$(tools/debian-version.sh "$APP_VERSION")"
 
@@ -88,7 +88,7 @@ jobs:
         run: |
           unset DISPLAY
           export GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
-          export BOWSER_BIN="$PWD/target/release/bowser"
+          export ALTRUM_BIN="$PWD/target/release/altrum"
           dbus-run-session -- bash tests/e2e/run.sh
 
   package:
@@ -118,10 +118,10 @@ jobs:
           APP_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
           test -n "$APP_VERSION"
           DEB_VERSION="$(tools/debian-version.sh "$APP_VERSION")"
-          DEB="$(ls dist/bowser_*.deb)"
+          DEB="$(ls dist/altrum_*.deb)"
           test "$(dpkg-deb -f "$DEB" Version)" = "$DEB_VERSION"
-          test "$DEB" = "dist/bowser_${DEB_VERSION}_amd64.deb"
-          test -f "dist/bowser-${APP_VERSION}-linux-x86_64.tar.gz"
+          test "$DEB" = "dist/altrum_${DEB_VERSION}_amd64.deb"
+          test -f "dist/altrum-${APP_VERSION}-linux-x86_64.tar.gz"
           if [[ "$APP_VERSION" == *-* ]]; then
             dpkg --compare-versions "$DEB_VERSION" lt "${APP_VERSION%%-*}"
           fi
@@ -142,17 +142,17 @@ jobs:
         run: |
           (cd dist && sha256sum -c SHA256SUMS)
           cat dist/build-metadata.txt
-          DEB="$(ls dist/bowser_*.deb)"
+          DEB="$(ls dist/altrum_*.deb)"
           dpkg-deb --info "$DEB"
           dpkg-deb --contents "$DEB"
-          rm -rf /tmp/bowser-pkg-check && mkdir -p /tmp/bowser-pkg-check
-          dpkg-deb -x "$DEB" /tmp/bowser-pkg-check
-          test -x /tmp/bowser-pkg-check/usr/bin/bowser
-          if ldd /tmp/bowser-pkg-check/usr/bin/bowser | grep -q "not found"; then
-            ldd /tmp/bowser-pkg-check/usr/bin/bowser
+          rm -rf /tmp/altrum-pkg-check && mkdir -p /tmp/altrum-pkg-check
+          dpkg-deb -x "$DEB" /tmp/altrum-pkg-check
+          test -x /tmp/altrum-pkg-check/usr/bin/altrum
+          if ldd /tmp/altrum-pkg-check/usr/bin/altrum | grep -q "not found"; then
+            ldd /tmp/altrum-pkg-check/usr/bin/altrum
             exit 1
           fi
-          tar -tzf dist/bowser-*-linux-x86_64.tar.gz
+          tar -tzf dist/altrum-*-linux-x86_64.tar.gz
 
       - name: Check packaging reproducibility
         run: |
@@ -167,7 +167,7 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: bowser-packages
+          name: altrum-packages
           path: dist/
           if-no-files-found: error
 

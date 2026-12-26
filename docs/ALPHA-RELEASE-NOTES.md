@@ -1,6 +1,6 @@
-# Bowser 0.1.0-alpha.1 — release notes
+# Altrum Browser 0.1.0-alpha.1 — release notes
 
-Released 2026-12-25. This is the **first packaged alpha** of Bowser: a
+Private alpha. This is the **first packaged alpha** of Altrum Browser, a
 terminal-inspired, keyboard-first web browser for Linux, built on WebKitGTK
 4.1. It is experimental software for people who want to try it and report
 what breaks. It is **not** a hardened, anonymous or production-ready browser,
@@ -8,15 +8,15 @@ and it makes no such claim.
 
 ## What this release is
 
-- A Debian package: `bowser_0.1.0~alpha.1_amd64.deb` (Linux Mint 22.x,
+- A Debian package: `altrum_0.1.0~alpha.1_amd64.deb` (Linux Mint 22.x,
   Ubuntu 24.04+, Debian 13, x86_64).
-- A portable archive: `bowser-0.1.0-alpha.1-linux-x86_64.tar.gz`.
+- A portable archive: `altrum-0.1.0-alpha.1-linux-x86_64.tar.gz`.
 - `SHA256SUMS` and `build-metadata.txt` alongside them.
 - The packages are **not signed** and there is no published repository;
-  install with `apt install ./bowser_0.1.0~alpha.1_amd64.deb` or run the
+  install with `apt install ./altrum_0.1.0~alpha.1_amd64.deb` or run the
   extracted binary. See [INSTALL.md](INSTALL.md).
 
-Bowser uses the system's WebKitGTK 4.1 library. The engine is never bundled:
+Altrum uses the system's WebKitGTK 4.1 library. The engine is never bundled:
 its security fixes come from your distribution.
 
 ## What is new in this alpha (Phase 5)
@@ -36,12 +36,12 @@ its security fixes come from your distribution.
   page is granted anything, and a "lasting" decision that cannot be written
   to the database applies to that request only.
 - **Unknown permission types are denied.** There is no generic `other`
-  grant any more. Requests WebKitGTK reports under a class Bowser does not
+  grant any more. Requests WebKitGTK reports under a class Altrum does not
   name (install-missing-media-plugins, XR, generic requests) are rejected
   and never stored. Clipboard requests are their own kind.
 - **Embedded frames.** Permission requests from a page that contains any
   embedded frame or embedded element are denied, because WebKitGTK does not
-  expose which frame asked for most request types. Bowser will not attribute
+  expose which frame asked for most request types. Altrum will not attribute
   a frame's request to the top-level site. The trade-off is that a top-level
   page with any iframe (for example a page with an embedded video) cannot
   get geolocation, notifications or camera prompts in this alpha.
@@ -84,7 +84,7 @@ its security fixes come from your distribution.
   `http://router.lan`), only public hostnames.
 - A user-facing privacy policy: [PRIVACY-POLICY.md](PRIVACY-POLICY.md). It
   lists what is stored locally, what is sent to websites, search engines and
-  WebKitGTK's network activity, and says plainly what Bowser does not
+  WebKitGTK's network activity, and says plainly what Altrum does not
   collect.
 
 ### Interface
@@ -126,7 +126,7 @@ its security fixes come from your distribution.
   **it has not been run on a hosted runner** (there is no public repository
   yet).
 
-## What Bowser already did before this alpha
+## What Altrum already did before this alpha
 
 Tabs, omnibox with search, back/forward/reload, find in page, zoom,
 printing, session restore; local SQLite history, bookmarks with Netscape
@@ -166,10 +166,10 @@ The most important:
 - **No public repository, issue tracker or security contact.** No hosted CI
   run, no signed packages, no release key.
 - **Memory grows with open tabs.** Each loaded site tab gets its own WebKit
-  web process, and Bowser does not pool, suspend or discard tabs. Measured
+  web process, and Altrum does not pool, suspend or discard tabs. Measured
   with small local pages: an empty window is about 292 MB PSS (548 MB RSS,
   4 processes) and each extra site tab adds about 52 MB PSS (189 MB RSS).
-  Most of the memory is WebKitGTK, not Bowser's own process; no
+  Most of the memory is WebKitGTK, not Altrum's own process; no
   "lightweight" claim is made.
 - **Tracking protection** is a small curated list, not EasyList/EasyPrivacy.
   A downloaded-list integration is designed (licensing, conversion, update
@@ -178,7 +178,7 @@ The most important:
 - **GPC and DNT are JavaScript signals only**; WebKitGTK has no API for the
   `Sec-GPC` or `DNT` HTTP headers. Hyperlink auditing (`<a ping>`) is always
   enabled by WebKitGTK 2.50+ and cannot be switched off; the DNS-prefetch
-  setting is a deprecated no-op whose getter always reports `FALSE`. Bowser
+  setting is a deprecated no-op whose getter always reports `FALSE`. Altrum
   offers no switches for either and says so in Settings.
 - **Cookie blocking is about cookies**, not every kind of storage.
 - **Permission requests from pages with embedded frames are denied**, and
@@ -204,6 +204,8 @@ The most important:
   (Orca/AT-SPI) test was performed.
 
 ## How this release was checked
+
+These results describe the Bowser build before the rename.
 
 All checks below were run on the **final candidate** binary
 `target/release/bowser` (5,009,896 bytes, sha256 `b4f467db…`) or on the

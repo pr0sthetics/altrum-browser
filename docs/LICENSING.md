@@ -69,22 +69,22 @@ Notes behind the table:
 
 MPL-2.0 is the middle option the brief asks to evaluate. It matches an
 owner preference that "modifications to covered files stay publicly
-available when distributed" while letting someone link Bowser's files with
+available when distributed" while letting someone link Altrum's files with
 proprietary code:
 
-- **What it would require of Bowser:** each modified covered file needs a
+- **What it would require of Altrum:** each modified covered file needs a
   way to obtain its source under MPL-2.0 when a binary is distributed —
   publishing the repository, a source offer in the release, or a matching
   source archive next to the package — plus keeping the Exhibit A notice in
-  the files. The Bowser package already ships a source tarball next to the
+  the files. The Altrum package already ships a source tarball next to the
   `.deb`, and `dist/SHA256SUMS` ties them together, so the practical
   burden is small. New files could stay MPL-2.0 by default.
-- **What it would allow:** a company or individual could combine Bowser's
+- **What it would allow:** a company or individual could combine Altrum's
   files with proprietary code in a product and keep that other code closed,
-  as long as the Bowser files themselves stay MPL-2.0 and their source is
+  as long as the Altrum files themselves stay MPL-2.0 and their source is
   available.
-- **What it would not allow:** shipping an improved *Bowser* with the
-  improvements hidden. Anyone distributing a modified Bowser must publish
+- **What it would not allow:** shipping an improved *Altrum* with the
+  improvements hidden. Anyone distributing a modified Altrum must publish
   the modified files.
 - **Watch-outs:** the EasyList/EasyPrivacy route ([TRACKING-PROTECTION.md](TRACKING-PROTECTION.md)
   §2.1, §6) is GPLv3-or-later or CC BY-SA 3.0-or-later, not MPL; combining
@@ -93,10 +93,10 @@ proprietary code:
   It also does not remove the need to audit the crates' own licences
   ([DEPENDENCIES.md](DEPENDENCIES.md) §5).
 - **Bottom line:** MPL-2.0 is a reasonable candidate if the owner wants
-  file-level openness of Bowser itself without forcing downstream products
+  file-level openness of Altrum itself without forcing downstream products
   to be open. It is more paper-work than MIT or Apache-2.0 and does not
   satisfy an "everything must stay free" goal the way GPL-3.0 does. The
-  choice is the owner's; Bowser has not been relicensed or switched in any
+  choice is the owner's; Altrum has not been relicensed or switched in any
   metadata.
 
 ## 3. Consistency checklist — everywhere the licence must agree
@@ -116,7 +116,7 @@ final Phase 5.1 source tree.
 | L7 | Release notes and changelog (`docs/ALPHA-RELEASE-NOTES.md`, `CHANGELOG.md`, root `CHANGELOG.md`) | none mention a licence in effect | Release notes state the licence the artifacts are under; do not tag a release before `LICENSE` exists |
 | L8 | Third-party notices (`docs/DEPENDENCIES.md` §5, `docs/ARTWORK-REFERENCES.md`, a future `THIRD-PARTY-NOTICES`/`NOTICE`, `docs/TRACKING-PROTECTION.md` §6) | no notices file; crate licences not audited; artwork references recorded; EasyList route undecided | Add the required third-party notices for bundled code (SQLite is public domain, the crates, fonts if any) and for any approved filter list; document the filter-list licence route |
 | L9 | `docs/REPOSITORY.md` R1/R8/R9 and `docs/ALPHA-READINESS.md` owner decisions | listed as pending | Mark done with the decision date |
-| L10 | `packaging/bowser.desktop` | no licence field (correct) | nothing to change |
+| L10 | `packaging/altrum.desktop` | no licence field (correct) | nothing to change |
 | L11 | In-app About page | shows version and engine versions, no licence line | optional: show the licence name and holder once decided |
 
 ## 4. Identity and contact information still missing
@@ -127,8 +127,8 @@ the owner supplies them.
 
 | Item | Where it is used | Current placeholder / state |
 | --- | --- | --- |
-| Copyright holder (person or legal entity, with year) | `LICENSE`, `packaging/copyright`, README | "2026 Bowser contributors" in `packaging/copyright` (generic, owner has not named a holder) |
-| Maintainer name and e-mail | Debian `Maintainer:`, AppStream `developer_name`, `Cargo.toml` `authors` | `Bowser project (no published maintainer address yet) <maintainer@bowser.invalid>` in the control file — `.invalid` is a reserved, non-routable domain, deliberately |
+| Copyright holder (person or legal entity, with year) | `LICENSE`, `packaging/copyright`, README | "2026 Altrum contributors" in `packaging/copyright` (generic, owner has not named a holder) |
+| Maintainer name and e-mail | Debian `Maintainer:`, AppStream `developer_name`, `Cargo.toml` `authors` | `Altrum project (no published maintainer address yet) <maintainer@altrum.invalid>` in the control file — `.invalid` is a reserved, non-routable domain, deliberately |
 | Public contact address (bug reports, general questions) | README, CONTRIBUTING, SECURITY, AppStream `url`, `Cargo.toml` `repository` | none; no repository or issue tracker exists |
 | Private security-reporting channel | `SECURITY.md` "Reporting a vulnerability" | none published; the file says so and points to the source of the build |
 | Repository URL and release host | `Cargo.toml`, AppStream, README, release notes | none; no remote configured |

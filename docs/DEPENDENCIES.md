@@ -26,7 +26,7 @@ trees). The bundled SQLite amalgamation is compiled through
 rather than by the system library.
 
 There is **no HTTP client crate, no async runtime, no analytics, crash
-reporting or update crate** in the dependency list. Bowser's own network
+reporting or update crate** in the dependency list. Altrum's own network
 activity is limited to what WebKitGTK does on behalf of page loads.
 
 ## 2. Toolchain
@@ -71,10 +71,10 @@ repository is hosted, the recommendation is to add `cargo-audit` (or
 
 ## 4. WebKitGTK and the system stack
 
-Bowser does not bundle or patch a browser engine. Pages are rendered by
+Altrum does not bundle or patch a browser engine. Pages are rendered by
 the distribution's WebKitGTK 4.1 (`libwebkit2gtk-4.1-0`) and GTK 3; their
 security fixes arrive through the distribution's package updates, **not**
-through Bowser releases. A Bowser release can only be as secure as the
+through Altrum releases. A Altrum release can only be as secure as the
 WebKitGTK installed on the system.
 
 Versions on the development machine (`pkg-config --modversion`,
@@ -96,7 +96,7 @@ configuration for this alpha even if it compiles.
 
 What to tell users: install updates for `libwebkit2gtk-4.1-0` (and the
 GTK/GLib stack) through the distribution's normal update mechanism;
-updating Bowser alone does not update the engine. A future release should
+updating Altrum alone does not update the engine. A future release should
 show the running WebKitGTK version in Settings → About/Diagnostics and
 warn below a minimum.
 
@@ -146,12 +146,12 @@ sensitivity on a slower runner was not measured. The e2e job does not run
 ## 7. Phase 5 update (2026-12-25)
 
 - **No dependency was added, removed or upgraded in Phase 5.** The only
-  change to `Cargo.lock` is the `bowser` package's own version
+  change to `Cargo.lock` is the `altrum` package's own version
   (`0.1.0` → `0.1.0-alpha.1`). The crate list, versions and the manual
   RustSec result in §3 are unchanged; `cargo-audit`/`cargo-deny` were
   still not installed, and the scan was not repeated because nothing in the
   dependency set changed. Treat it as valid for the same lock file.
-- **No new runtime libraries.** `readelf -d target/release/bowser` lists
+- **No new runtime libraries.** `readelf -d target/release/altrum` lists
   the same direct `NEEDED` libraries as in Phase 4 (webkit2gtk-4.1, gtk-3,
   gdk-3, cairo, gdk_pixbuf, soup-3.0, gio, javascriptcoregtk-4.1, gobject,
   glib, dbus-1, gcc_s, m, libc). The highest glibc symbol version required is
@@ -186,7 +186,7 @@ sensitivity on a slower runner was not measured. The e2e job does not run
   public domain; the third-party crate licences recorded in §5 are
   unaffected. No third-party filter list is bundled or downloaded.
 - **Package maintainer field** is a placeholder
-  (`maintainer@bowser.invalid`) because no maintainer address has been
+  (`maintainer@altrum.invalid`) because no maintainer address has been
   published; it must be replaced before any public upload.
 
 ## 8. Phase 5.1 update (2026-12-25)
@@ -211,7 +211,7 @@ sensitivity on a slower runner was not measured. The e2e job does not run
   Both installations satisfy the package's `Depends` (`libc6 (>= 2.39)` and
   the WebKitGTK 4.1 / GTK 3 / libsoup 3 / glib / gcc-s1 names), `apt-get`
   resolved them without extra prompts and `ldd` reported no missing
-  libraries. On both, the installed `/usr/bin/bowser` opened its window and
+  libraries. On both, the installed `/usr/bin/altrum` opened its window and
   rendered a local fixture page ([INSTALL.md](INSTALL.md#install-results-phase-51)).
   Because the first real run on WebKitGTK 2.50.3 was a single fixture page,
   behaviour differences between 2.50.3 and 2.54.5 on real sites are **NOT
@@ -219,7 +219,7 @@ sensitivity on a slower runner was not measured. The e2e job does not run
   unprivileged test container (its own base packages fail to configure
   there), so its runtime stack was not exercised.
 - **Engine settings that changed status:** on WebKitGTK 2.48+ DNS
-  prefetching and on 2.50+ hyperlink auditing are deprecated no-ops. Bowser
+  prefetching and on 2.50+ hyperlink auditing are deprecated no-ops. Altrum
   0.1.0-alpha.1 no longer sets or exposes either, so the 2.50.3/2.54.5 span
   behaves the same for these two controls.
 - **Build/packaging tools:** unchanged (`dpkg-deb`, `tar`, `gzip`, `xz`,
@@ -243,7 +243,7 @@ sensitivity on a slower runner was not measured. The e2e job does not run
 - **Licensing status is unchanged:** `Cargo.toml` still says
   `license = "MIT"`, there is no `LICENSE` file, `packaging/copyright` still
   says `License: UNRESOLVED`, and the maintainer address is still the
-  placeholder `maintainer@bowser.invalid`. [LICENSING.md](LICENSING.md) now
+  placeholder `maintainer@altrum.invalid`. [LICENSING.md](LICENSING.md) now
   compares MIT, Apache-2.0, MPL-2.0 and GPL-3.0 and lists the files that
   must be made consistent once the owner decides. No third-party filter
   list is bundled or downloaded.

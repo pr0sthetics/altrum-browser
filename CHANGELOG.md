@@ -1,8 +1,13 @@
 # Changelog
 
-All notable changes to Bowser. Versions follow semantic versioning; this
+All notable changes to Altrum Browser. Versions follow semantic versioning; this
 project is in alpha and its data formats and features may change between
 releases.
+
+## Unreleased
+
+- Renamed Bowser to Altrum Browser. Run `altrum` for new and existing profiles.
+  Existing Bowser profiles stay in their original directories.
 
 ## [0.1.0-alpha.1] — 2026-12-25
 

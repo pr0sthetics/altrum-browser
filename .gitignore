@@ -23,11 +23,12 @@ Thumbs.db
 /tmp/
 
 # ---- Browser profiles, databases, session and diagnostics -----------------
-# Bowser's own runtime state ($XDG_*_HOME/bowser) if created inside the repo,
+# Altrum's own runtime state ($XDG_*_HOME/altrum) if created inside the repo,
 # plus database, rollback-journal and session artifacts wherever they appear.
 /.config/
 /.local/
 /.cache/
+/altrum-profile/
 /bowser-profile/
 /profiles/
 /webkit/
@@ -101,3 +102,4 @@ __pycache__/
 
 # Local Git metadata when the standard .git directory is read-only
 /.bowser-git/
+/.altrum-git/

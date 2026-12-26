@@ -416,7 +416,7 @@ fn to_js(value: &impl Serialize) -> String {
 pub fn push_state(view: &WebView, state: &UiState) {
     let json = to_js(state);
     let _ = view.evaluate_script(&format!(
-        "window.__bowserReceive && window.__bowserReceive({json});"
+        "window.__altrumReceive && window.__altrumReceive({json});"
     ));
 }
 
@@ -424,7 +424,7 @@ pub fn push_state(view: &WebView, state: &UiState) {
 pub fn send_event(view: &WebView, event: &UiEvent) {
     let json = to_js(event);
     let _ = view.evaluate_script(&format!(
-        "window.__bowserEvent && window.__bowserEvent({json});"
+        "window.__altrumEvent && window.__altrumEvent({json});"
     ));
 }
 

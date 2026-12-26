@@ -1,7 +1,7 @@
 # Privacy
 
-This document describes what Bowser stores, where it goes, what the
-optional data-sharing controls really do today, and what Bowser cannot see.
+This document describes what Altrum stores, where it goes, what the
+optional data-sharing controls really do today, and what Altrum cannot see.
 It reflects the Phase 5.1 code on 2026-12-25. Where a feature is only partial
 or depends on WebKitGTK, it says so. A shorter, non-technical version for
 users is [PRIVACY-POLICY.md](PRIVACY-POLICY.md).
@@ -27,13 +27,13 @@ The table lists every switch a preset covers. There are no switches for DNS
 prefetching or hyperlink auditing: WebKitGTK 2.48+ deprecates
 `enable-dns-prefetching` (the getter always reports `FALSE`) and WebKitGTK
 2.50+ deprecates `enable-hyperlink-auditing` and ignores it because auditing
-is always enabled. Bowser therefore does not offer controls the engine would
+is always enabled. Altrum therefore does not offer controls the engine would
 ignore (see §7); old config files that still contain `dns_prefetch` or
 `hyperlink_auditing` load normally, the keys are ignored and dropped on the
 next save.
 
 - **Existing profiles are not rewritten.** A `config.toml` written by an
-  older Bowser spells out its own values (`cookie_policy = "allow"`,
+  older Altrum spells out its own values (`cookie_policy = "allow"`,
   `gpc = false`, `https_first = false`, …); those values are read exactly
   as written. Loading a config never saves it and never changes a value.
 - **A preset name is kept only while every effective value matches it.**
@@ -68,10 +68,10 @@ next save.
    data-sharing category defaults to off and is independent of the others.
 3. **Declining costs you nothing.** Turning every optional category off, or
    leaving them off, does not remove or degrade any browser feature.
-4. **Bowser has no server.** The dependency list (`Cargo.toml`) contains no
-   HTTP client library; Bowser itself opens no analytics, telemetry, crash
+4. **Altrum has no server.** The dependency list (`Cargo.toml`) contains no
+   HTTP client library; Altrum itself opens no analytics, telemetry, crash
    or update connection. The only network traffic that originates from
-   Bowser is what you ask for: page loads, address-bar navigations and
+   Altrum is what you ask for: page loads, address-bar navigations and
    searches you submit (sent to the search engine you selected).
 5. **No dark patterns.** Optional categories are plain checkboxes with a
    description of what, why, where, whether it is implemented, whether it is
@@ -82,21 +82,21 @@ next save.
 
 Locations follow the XDG base-directory variables (`XDG_CONFIG_HOME`,
 `XDG_DATA_HOME`, `XDG_CACHE_HOME`) with the usual `~/.config`,
-`~/.local/share` and `~/.cache` fallbacks, under a `bowser/` directory.
+`~/.local/share` and `~/.cache` fallbacks, under a `altrum/` directory.
 
 | Data | Location | Notes |
 | --- | --- | --- |
-| Settings | `config/bowser/config.toml` | Created atomically on first launch with owner-only permissions; never rewritten on load |
-| History, bookmarks, download history, site permissions | `data/bowser/bowser.db` | SQLite, schema v2, `DELETE` journal, `synchronous=FULL`, `secure_delete=ON`, file mode 0600; `history.enabled` can stop history recording |
-| Session (open tabs, last closed tab) | `data/bowser/session.json` | http(s) URLs only, credentials stripped; never read or written by private windows; `behavior.restore_session` can switch it off |
-| Local diagnostic reports | `data/bowser/diagnostics/diagnostic-*.json` | Generated only when you ask; scrubbed; never transmitted; capped in number and size |
-| Cookies, caches, local storage, IndexedDB, service workers | `data/bowser/webkit/…` | Managed by WebKitGTK; the cookies and site-data controls and "clear on exit" apply to these |
-| Downloaded files | `~/Downloads` or `downloads.directory` | Never overwritten; destination is chosen by Bowser, not by the page |
-| Bookmarks export | `data/bowser/bookmarks.html` | Only when you export |
-| WebKit network cache | `cache/bowser/…` | Ordinary HTTP cache |
-| Sign-in / certificate database | Wherever WebKitGTK puts it for the profile | Not managed by Bowser |
+| Settings | `config/altrum/config.toml` | Created atomically on first launch with owner-only permissions; never rewritten on load |
+| History, bookmarks, download history, site permissions | `data/altrum/altrum.db` | SQLite, schema v2, `DELETE` journal, `synchronous=FULL`, `secure_delete=ON`, file mode 0600; `history.enabled` can stop history recording |
+| Session (open tabs, last closed tab) | `data/altrum/session.json` | http(s) URLs only, credentials stripped; never read or written by private windows; `behavior.restore_session` can switch it off |
+| Local diagnostic reports | `data/altrum/diagnostics/diagnostic-*.json` | Generated only when you ask; scrubbed; never transmitted; capped in number and size |
+| Cookies, caches, local storage, IndexedDB, service workers | `data/altrum/webkit/…` | Managed by WebKitGTK; the cookies and site-data controls and "clear on exit" apply to these |
+| Downloaded files | `~/Downloads` or `downloads.directory` | Never overwritten; destination is chosen by Altrum, not by the page |
+| Bookmarks export | `data/altrum/bookmarks.html` | Only when you export |
+| WebKit network cache | `cache/altrum/…` | Ordinary HTTP cache |
+| Sign-in / certificate database | Wherever WebKitGTK puts it for the profile | Not managed by Altrum |
 
-Private windows (`bowser --private`) are a separate process with
+Private windows (`altrum --private`) are a separate process with
 in-memory downloads and permission decisions, no history, bookmark, session
 or instance writes. Each site view runs in WebKit's ephemeral (incognito)
 context: no cookies, cache, storage or permission grants outlive the view,
@@ -111,22 +111,22 @@ UI uses, so you know what is and is not removed.
 
 | Control | Removes | Leaves |
 | --- | --- | --- |
-| Clear history (all / range) | `history` rows in `bowser.db` (and the matching visits) | Bookmarks, downloads, settings, cookies |
-| Clear downloads (finished) | Finished download records in the history list and `bowser.db` | The downloaded files on disk — delete those yourself |
+| Clear history (all / range) | `history` rows in `altrum.db` (and the matching visits) | Bookmarks, downloads, settings, cookies |
+| Clear downloads (finished) | Finished download records in the history list and `altrum.db` | The downloaded files on disk — delete those yourself |
 | Clear cookies and site data (all, or per site) | WebKit cookies, local storage, IndexedDB, caches, service workers for that scope | History, bookmarks, settings, permissions |
 | Revoke / clear permissions (all, per site, per kind) | Rows in the `permissions` table and the in-memory cache | Cookies and site data |
 | Clear session | `session.json` (next launch opens one new tab) | Everything else |
-| Delete diagnostic reports | `data/bowser/diagnostics/diagnostic-*.json` | Everything else |
+| Delete diagnostic reports | `data/altrum/diagnostics/diagnostic-*.json` | Everything else |
 | Reset settings | Replaces `config.toml` with the annotated defaults | History, bookmarks, cookies, permissions |
 | Clear on exit (optional) | Cookies, cache and website storage when the **last normal window** using the profile closes (other normal windows closing first never clear data still in use) | History, bookmarks, settings |
 
 Limits you should know about:
 
-- **Deleted is deleted from Bowser's records, not necessarily from the
+- **Deleted is deleted from Altrum's records, not necessarily from the
   disk.** `secure_delete=ON` overwrites deleted SQLite content in the
   database file, and cleared cookie/store files are removed, but copy-on-write
   filesystems, SSD wear-levelling, snapshots, backups and files you saved
-  elsewhere are outside Bowser's control. Bowser makes no forensic-erasure
+  elsewhere are outside Altrum's control. Altrum makes no forensic-erasure
   claim.
 - Removing rows does not shrink the database file on disk; the space is
   reused for new records.
@@ -151,7 +151,7 @@ categories, all stored as `false` in `[consent]` of `config.toml` by default:
 | Remote search suggestions | The address-bar text you type, sent to a suggestion service (the only category that would include a query) |
 
 **What enabling a category does today.** It records your preference. Nothing
-is transmitted, because Bowser ships no collection endpoint and names no
+is transmitted, because Altrum ships no collection endpoint and names no
 third party for any category. The UI says this on every row:
 
 - off: `stored locally: no · nothing is collected or transmitted`
@@ -166,7 +166,7 @@ dashboard's "outbound activity" log records a line with outcome
 as transmission.
 
 **Each row states** what would be involved, who would receive it ("No
-recipient: Bowser ships no collection service and names no third party for
+recipient: Altrum ships no collection service and names no third party for
 this category"), how long it would be kept ("Nothing is transmitted or
 retained remotely. Reports you generate stay in your local data folder
 until you delete them"), and its current state. The section header explains
@@ -189,7 +189,7 @@ with a warning.
 The diagnostics section can build a local report (performance snapshot,
 crash-reason summary where the engine provided one, configuration summary).
 Reports are scrubbed of URLs, queries, titles, file paths and page content
-before being written, are stored under `data/bowser/diagnostics/`, and are
+before being written, are stored under `data/altrum/diagnostics/`, and are
 never sent anywhere. You can view the list, inspect a file's size and time,
 and delete reports individually or all at once. No diagnostic file is
 created automatically in normal operation. Every text field is clamped and
@@ -199,44 +199,44 @@ control characters are stripped before writing; the list shows at most the
 ## 6. Outbound network log
 
 Settings → Privacy → *outbound activity* shows the last 200 entries of
-requests **Bowser itself** initiates: top-level navigations you trigger,
+requests **Altrum itself** initiates: top-level navigations you trigger,
 search queries you submit, and diagnostic actions. Each entry records the
-initiator (Bowser, a website, WebKitGTK, an external service, or a
+initiator (Altrum, a website, WebKitGTK, an external service, or a
 diagnostic), destination origin, purpose, a description of the data, and
 the outcome. The log is kept in memory only and cleared on exit.
 
 The log cannot see everything, and the UI says so in a fixed list:
 
 - WebKitGTK fetches every subresource a website requests (scripts, images,
-  frames, fonts, XHR/fetch, WebSocket, media). Bowser has no hook that lists
+  frames, fonts, XHR/fetch, WebSocket, media). Altrum has no hook that lists
   those requests, so they are not in the log. That is the website's traffic,
-  not Bowser's.
+  not Altrum's.
 - WebKitGTK's own background traffic (safe-browsing checks if the
   distribution enables them, OCSP/CRL certificate checks, media and
-  GStreamer plugins) is not visible to Bowser.
+  GStreamer plugins) is not visible to Altrum.
 - Website-generated requests can be limited with content blocking and
   cookie settings, not enumerated here.
 
-So: the log is a transparency record of Bowser's own actions, not a packet
+So: the log is a transparency record of Altrum's own actions, not a packet
 capture. For a complete view of your traffic use a network tool or proxy
-outside Bowser.
+outside Altrum.
 
 ## 7. Privacy features and their honest status
 
 | Feature | Default | What it really does |
 | --- | --- | --- |
-| Tracking protection (content blocking) | on, *standard* | Local WebKitGTK content-blocker rules from lists bundled with Bowser (trackers, ads, telemetry, social; standard/strict/custom, per-site exceptions). Curated lists, not EasyList-compatible — see `docs/TRACKING-PROTECTION.md` |
+| Tracking protection (content blocking) | on, *standard* | Local WebKitGTK content-blocker rules from lists bundled with Altrum (trackers, ads, telemetry, social; standard/strict/custom, per-site exceptions). Curated lists, not EasyList-compatible — see `docs/TRACKING-PROTECTION.md` |
 | Intelligent Tracking Prevention (ITP) | on | WebKitGTK's built-in cross-site tracking prevention; works with the cookie policy |
 | Cookie policy | **`block_third_party`** (Standard, Strict); `block_all` in Maximum | `allow` / `block_third_party` / `block_all` applied to the site context's cookie manager; affects cookies, not every kind of storage |
 | Clear on exit | off in Standard; **on in Strict and Maximum** | Clears cookies, cache and website storage when the last normal window using the profile closes. An earlier normal window closing does not clear (it leaves a pending request for the last one); if WebKitGTK reports a failed or incomplete clear the window stays open with a notice instead of exiting as though the data were gone. Private windows never count and always discard their own profile |
 | Global Privacy Control (GPC) | **on** (all presets) | Sets `navigator.globalPrivacyControl = true` in every frame at document start. A **signal** a site may honour; not an HTTP header, and it cannot force a site to stop collecting |
 | Do Not Track (DNT) | off in Standard; **on in Strict and Maximum**; independent of GPC | Sets `navigator.doNotTrack = "1"` and `window.doNotTrack = "1"`. Also a JS-level signal only; not an HTTP header |
-| Link auditing (`ping`) | **no control; engine always enables it** | WebKitGTK 2.50+ deprecates `enable-hyperlink-auditing`: the setter does nothing and auditing is always enabled. A real click on a `<a ping>` link sent its `POST` to the ping URL in testing on WebKitGTK 2.54.5 even when an older Bowser config asked for auditing to be off. Bowser removed the switch and says so in Settings → Privacy → engine limits |
-| DNS prefetching | **no control** | WebKitGTK 2.48+ deprecates `enable-dns-prefetching`; it does nothing and the getter always reports `FALSE`. Bowser offers no switch and makes no claim either way about prefetching |
+| Link auditing (`ping`) | **no control; engine always enables it** | WebKitGTK 2.50+ deprecates `enable-hyperlink-auditing`: the setter does nothing and auditing is always enabled. A real click on a `<a ping>` link sent its `POST` to the ping URL in testing on WebKitGTK 2.54.5 even when an older Altrum config asked for auditing to be off. Altrum removed the switch and says so in Settings → Privacy → engine limits |
+| DNS prefetching | **no control** | WebKitGTK 2.48+ deprecates `enable-dns-prefetching`; it does nothing and the getter always reports `FALSE`. Altrum offers no switch and makes no claim either way about prefetching |
 
 | WebRTC | on in Standard; **off in Strict and Maximum** | WebKit WebRTC enabled as WebKitGTK ships it; turning it off removes WebRTC's non-proxied paths but breaks video-call sites. It does not expose a "hide local IP" control |
 | HTTPS-first | **on** (all presets) | Rewrites typed or omnibox-opened `http://` addresses to `https://` first; if the HTTPS connection fails the original `http://` address is tried once. Certificate errors are never bypassed or downgraded. Loopback, private, link-local, CGNAT and single-label local hosts are not upgraded |
-| Referrer | WebKitGTK default for web pages | Bowser sets `referrer-policy: no-referrer` on its own `browser://` responses only and offers no global referrer control, because WebKitGTK has no setting for it |
+| Referrer | WebKitGTK default for web pages | Altrum sets `referrer-policy: no-referrer` on its own `browser://` responses only and offers no global referrer control, because WebKitGTK has no setting for it |
 | Search suggestions | off (consent category) | Local; no remote suggestion endpoint exists |
 | Private window | — | Separate process, ephemeral WebKit context per view, in-memory downloads; no history/session writes; not anonymity |
 
@@ -269,7 +269,7 @@ Verified in the development environment on 2026-12-25:
 Not verified / known gaps:
 
 - Real GPC/DNT **HTTP headers** are not sent (WebKitGTK cannot add them as
-  headers from Bowser's integration); only the JS signals are set.
+  headers from Altrum's integration); only the JS signals are set.
 - GPC/DNT set via injected script can be observed by the page and is not
   available to a document whose Content Security Policy blocks the script
   world WebKitGTK uses for user scripts — in practice WebKitGTK's
@@ -279,7 +279,7 @@ Not verified / known gaps:
   not exhaustively tested against real sites.
 - Real disk-full, filesystem snapshot and forensic behaviour were not
   tested.
-- The outbound log covers Bowser-initiated actions only, as described in
+- The outbound log covers Altrum-initiated actions only, as described in
   §6.
 
 ## 9. Phase 5.1 verification note (final candidate)
@@ -306,12 +306,12 @@ it are ignored with a warning and normalised in memory. Screenshots:
 
 **Two controls that did nothing are gone.** On WebKitGTK 2.54.5 the
 hyperlink-auditing and DNS-prefetching engine settings are deprecated
-no-ops; auditing is always on. Bowser no longer shows switches for them,
+no-ops; auditing is always on. Altrum no longer shows switches for them,
 and Settings → Privacy → engine limits says so in one read-only line. Old
 `privacy.hyperlink_auditing` / `privacy.dns_prefetch` keys load without
 error, produce a warning and are dropped the next time the file is saved.
 A real `<a ping>` click on WebKitGTK 2.54.5 still sent `POST /ping?tag=audit`
-to the ping URL, so Bowser makes no claim of blocking it; no script-level
+to the ping URL, so Altrum makes no claim of blocking it; no script-level
 workaround was added. DNS prefetching is neither claimed nor controlled.
 
 **Clear on exit is decided by the last normal window.** With two normal

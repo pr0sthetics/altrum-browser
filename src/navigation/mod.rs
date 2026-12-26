@@ -22,7 +22,7 @@ impl std::fmt::Display for NavError {
         match self {
             NavError::Empty => write!(f, "nothing to open"),
             NavError::BlockedScheme(scheme) => {
-                write!(f, "the `{scheme}:` scheme is not allowed in Bowser")
+                write!(f, "the `{scheme}:` scheme is not allowed in Altrum")
             }
             NavError::InvalidUrl(reason) => write!(f, "invalid address: {reason}"),
             NavError::InvalidSearchTemplate => {
@@ -264,7 +264,7 @@ pub fn domain_of(url: &str) -> String {
 ///
 /// Loopback, private, link-local, carrier-grade-NAT, unique-local and other
 /// local-network hosts are deliberately left on `http:`: they almost never
-/// serve a certificate Bowser can verify, so an https attempt would only add
+/// serve a certificate Altrum can verify, so an https attempt would only add
 /// a round trip and a misleading failure before falling back. Single-label
 /// host names (intranet names, router names) are treated the same way.
 /// Everything else -- public host names with a dot and public IP literals --
@@ -332,7 +332,7 @@ pub fn https_first_applies(url: &str) -> bool {
 pub enum Security {
     #[default]
     Unknown,
-    /// Bowser's own embedded UI origin (`browser://newtab`).
+    /// Altrum's own embedded UI origin (`browser://newtab`).
     Local,
     /// `about:blank`.
     Blank,
@@ -506,7 +506,7 @@ mod tests {
     #[test]
     fn single_word_and_question_are_searches() {
         assert!(matches!(
-            resolve("bowser", &search()).unwrap(),
+            resolve("altrum", &search()).unwrap(),
             Resolved::Search { .. }
         ));
         assert!(matches!(

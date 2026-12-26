@@ -304,7 +304,7 @@ mod tests {
 
     fn temp_dir(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "bowser-downloads-{tag}-{}-{}",
+            "altrum-downloads-{tag}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -427,8 +427,8 @@ mod tests {
         assert_eq!(expand_dir("relative/dir"), None);
         assert_eq!(expand_dir("/tmp/a/../b"), None);
         assert_eq!(
-            expand_dir("/tmp/bowser-downloads"),
-            Some(PathBuf::from("/tmp/bowser-downloads"))
+            expand_dir("/tmp/altrum-downloads"),
+            Some(PathBuf::from("/tmp/altrum-downloads"))
         );
         if let Some(home) = home_dir() {
             assert_eq!(expand_dir("~/"), Some(home.clone()));

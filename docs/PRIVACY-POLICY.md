@@ -1,30 +1,30 @@
-# Bowser privacy policy (alpha)
+# Altrum privacy policy (alpha)
 
-Applies to Bowser 0.1.0-alpha.1. Bowser is a free, local desktop browser for
+Applies to Altrum 0.1.0-alpha.1. Altrum is a free, local desktop browser for
 Linux built on GTK 3 and WebKitGTK. This page is written for people who use
-Bowser; the longer technical notes are in [PRIVACY.md](PRIVACY.md).
+Altrum; the longer technical notes are in [PRIVACY.md](PRIVACY.md).
 
 ## The short version
 
-- Bowser has **no account system, no telemetry endpoint, no analytics and no
-  ads**. There is no Bowser server to send anything to.
+- Altrum has **no account system, no telemetry endpoint, no analytics and no
+  ads**. There is no Altrum server to send anything to.
 - The **optional data-sharing switches** in Settings all start off, and
   turning one on stores a preference only: this alpha has no code that
   transmits anything for them.
 - Your **history, bookmarks, settings, permissions, session and downloaded
   files** are stored on your own computer.
-- Like every web browser, Bowser **does send data to the sites you visit
-  and to your DNS resolver** — that is what browsing is. Bowser does not
+- Like every web browser, Altrum **does send data to the sites you visit
+  and to your DNS resolver** — that is what browsing is. Altrum does not
   hide your IP address and is not an anonymity tool (it is not Tor, and it
   has no proxy or VPN).
 - Diagnostics are **created only when you ask for them**, and stay on your
   computer.
 
-## 1. What Bowser itself collects
+## 1. What Altrum itself collects
 
-Nothing. Bowser has no server, no analytics SDK, no crash-reporting service
+Nothing. Altrum has no server, no analytics SDK, no crash-reporting service
 and no update check. Its dependency list contains no HTTP client library;
-the only network connections that come from Bowser are the page loads,
+the only network connections that come from Altrum are the page loads,
 address-bar navigations and searches you ask for.
 
 Settings → Privacy contains six optional data-sharing categories (usage
@@ -38,7 +38,7 @@ every enabled row.
 ## 2. Data that leaves your computer when you browse
 
 These are ordinary web requests. They come from the page you opened and the
-web engine, not from Bowser's own reporting.
+web engine, not from Altrum's own reporting.
 
 | Destination | What is sent | When |
 | --- | --- | --- |
@@ -57,39 +57,44 @@ Things worth knowing about those requests:
   leaves Do Not Track off; Strict and Maximum turn both on. They are
   JavaScript-level signals (`navigator.globalPrivacyControl`,
   `navigator.doNotTrack`) that a site may honor or ignore. WebKitGTK does
-  not let Bowser add `Sec-GPC` or `DNT` HTTP headers, so servers that only
+  not let Altrum add `Sec-GPC` or `DNT` HTTP headers, so servers that only
   read headers will not see them.
 - **HTTPS-first.** An `http://` address you open is tried over HTTPS first.
-  If the HTTPS connection fails, Bowser tries the original `http://` address
+  If the HTTPS connection fails, Altrum tries the original `http://` address
   once; a certificate error is never bypassed. Local and private network
   addresses are not upgraded.
 - **WebRTC.** On by default because video calls need it. It can be turned
   off, at the cost of video-call sites not working.
 - **Hyperlink auditing ("ping") and DNS prefetching cannot be switched
-  off by Bowser.** WebKitGTK 2.50 and newer always enables link auditing
+  off by Altrum.** WebKitGTK 2.50 and newer always enables link auditing
   (clicking a link with a `ping` attribute sends its report), and its
   DNS-prefetch setting is a deprecated no-op. Settings → Privacy states
   these engine limits instead of showing switches that do nothing.
-- **Content blocking** uses a small rule list built into Bowser. No filter
+- **Content blocking** uses a small rule list built into Altrum. No filter
   list is downloaded, no request is checked against a remote reputation
-  service, and Bowser does not report blocked requests to anyone. New
+  service, and Altrum does not report blocked requests to anyone. New
   profiles use the Standard set (trackers, ads, telemetry); Strict adds
   social widgets. It is not a comprehensive tracker blocker and does not
   hide page elements.
 - **Engine background traffic.** WebKitGTK may contact the network on its
   own for things like certificate validity (OCSP/CRL) checks, and the
   distribution's build may enable other engine features with their own
-  network behavior. Bowser cannot see or log those requests.
+  network behavior. Altrum cannot see or log those requests.
 
 ## 3. Data stored on your computer
 
+The table uses new installation defaults. If you have only a Bowser profile,
+Altrum uses the existing `bowser` directories and `bowser.db` in place.
+If both profiles exist, Altrum uses its own. Open `browser://about` to
+check your paths before deleting any files.
+
 | What | Where (default) | How it is protected |
 | --- | --- | --- |
-| Settings | `~/.config/bowser/config.toml` | Owner-only file permissions; written atomically; editing it never rewrites it on load |
-| History, bookmarks, download history, site permissions | `~/.local/share/bowser/bowser.db` | SQLite database with owner-only permissions, full-sync commits and secure delete |
-| Open tabs and last closed tab | `~/.local/share/bowser/session.json` | Only http(s) addresses, credentials stripped |
-| Diagnostics you create | `~/.local/share/bowser/diagnostics/` | Scrubbed of addresses, queries, titles, paths and page content; never sent |
-| Cookies, caches, local storage, IndexedDB, service workers | `~/.local/share/bowser/webkit/` and `~/.cache/bowser/` | Managed by WebKitGTK |
+| Settings | `~/.config/altrum/config.toml` | Owner-only file permissions; written atomically; editing it never rewrites it on load |
+| History, bookmarks, download history, site permissions | `~/.local/share/altrum/altrum.db` | SQLite database with owner-only permissions, full-sync commits and secure delete |
+| Open tabs and last closed tab | `~/.local/share/altrum/session.json` | Only http(s) addresses, credentials stripped |
+| Diagnostics you create | `~/.local/share/altrum/diagnostics/` | Scrubbed of addresses, queries, titles, paths and page content; never sent |
+| Cookies, caches, local storage, IndexedDB, service workers | `~/.local/share/altrum/webkit/` and `~/.cache/altrum/` | Managed by WebKitGTK |
 | Downloaded files | `~/Downloads` or a directory you choose | Never overwritten without asking in the save dialog; the page cannot pick the path |
 | Exports and reports you request | Folders shown in Settings → Advanced | Only when you press the button |
 
@@ -104,7 +109,7 @@ operator or your DNS resolver, and they are not anonymity.
 
 Suggestions in the address bar are generated locally from your history,
 bookmarks and open tabs; no text is sent while you type. When you submit a
-search, the query goes to the search engine shown in settings. Bowser
+search, the query goes to the search engine shown in settings. Altrum
 records the visit in local history unless history is turned off or the
 window is private.
 
@@ -115,13 +120,13 @@ are built only when you press the button that creates them. They are
 scrubbed before writing and stay in your local data folder until you delete
 them. Data exports (bookmarks, history, permissions, downloads, settings)
 are written to the folder named in Settings → Advanced, again only on
-request. Nothing is uploaded automatically, and Bowser has no upload
+request. Nothing is uploaded automatically, and Altrum has no upload
 feature.
 
 ## 6. What this policy does not promise
 
-Bowser does not claim that "nothing ever leaves your device": browsing
-cannot work without talking to websites and resolvers. Bowser does not
+Altrum does not claim that "nothing ever leaves your device": browsing
+cannot work without talking to websites and resolvers. Altrum does not
 stop a website from collecting what you type into its forms, what you click
 or what your browser reveals about itself, and it does not make you
 anonymous. Features that are incomplete are described as incomplete in
@@ -137,7 +142,7 @@ anonymous. Features that are incomplete are described as incomplete in
   stays open and tells you.
 - Turn history recording off or limit its retention.
 - Delete this policy's local data by removing the files above, or by using
-  the in-app controls; uninstalling Bowser does not delete them for you.
+  the in-app controls; uninstalling Altrum does not delete them for you.
 
 ## 8. Changes and contact
 

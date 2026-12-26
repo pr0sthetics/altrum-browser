@@ -3,14 +3,14 @@
 //! Consent is decided in one place for the whole browser. Every optional
 //! category defaults to **off**, lives in [consent] in config.toml, and
 //! is checked through [authorize] before anything could be transmitted.
-//! Bowser has no collection endpoint of any kind: enabling a category records
+//! Altrum has no collection endpoint of any kind: enabling a category records
 //! your preference locally, and [authorize] still answers that transmission
 //! is unavailable. Nothing is invented, buffered or sent silently.
 //!
-//! The network log covers requests Bowser itself initiates (top-level
+//! The network log covers requests Altrum itself initiates (top-level
 //! navigations, submitted searches, diagnostic attempts). WebKitGTK does not
 //! expose subresources or its internal requests, so those are documented as
-//! outside Bowser's visibility rather than claimed as monitored.
+//! outside Altrum's visibility rather than claimed as monitored.
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
@@ -84,10 +84,10 @@ impl Category {
                 "Timing and resource figures (frame rate, startup time, memory use). No page content, URLs or queries."
             }
             Category::CrashReports => {
-                "A scrubbed report when a web process ends unexpectedly: Bowser version, engine version and reason category. No page content, URLs, form data or files."
+                "A scrubbed report when a web process ends unexpectedly: Altrum version, engine version and reason category. No page content, URLs, form data or files."
             }
             Category::ErrorReports => {
-                "Technical error details for browser faults: Bowser version, engine version and error category. No URLs, queries, page content or credentials."
+                "Technical error details for browser faults: Altrum version, engine version and error category. No URLs, queries, page content or credentials."
             }
             Category::FeatureUsage => {
                 "Which features are switched on (for example content blocking or private windows), never what you do with them."
@@ -99,7 +99,7 @@ impl Category {
     }
 
     pub fn recipient(self) -> &'static str {
-        "No recipient: Bowser ships no collection service and names no third party for this category."
+        "No recipient: Altrum ships no collection service and names no third party for this category."
     }
 
     pub fn retention(self) -> &'static str {
@@ -115,11 +115,11 @@ impl Category {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Authorization {
     /// Allowed to transmit to a real endpoint (never returned today: no
-    /// category has an endpoint in Bowser).
+    /// category has an endpoint in Altrum).
     Allowed,
     /// The category is switched off in [consent]; nothing may be sent.
     Disabled,
-    /// The category is on, but Bowser has no service to transmit to. The
+    /// The category is on, but Altrum has no service to transmit to. The
     /// preference is recorded; nothing leaves the device.
     TransmissionUnavailable,
 }
@@ -154,7 +154,7 @@ pub fn is_enabled(config: &ConsentConfig, category: Category) -> bool {
 /// The single authorisation gate. Any future transmission must call this
 /// immediately before sending; there are no scattered consent checks.
 ///
-/// Bowser currently has no collection endpoint for any category, so this
+/// Altrum currently has no collection endpoint for any category, so this
 /// always refuses transmission. Disabled categories are reported as
 /// Disabled; enabled ones as TransmissionUnavailable.
 pub fn authorize(config: &ConsentConfig, category: Category) -> Authorization {
@@ -216,7 +216,8 @@ pub fn category_states(config: &ConsentConfig) -> Vec<CategoryState> {
 pub struct DiagnosticReport {
     pub format: u32,
     pub generated_at: i64,
-    pub bowser_version: String,
+    #[serde(alias = "bowserVersion")]
+    pub altrum_version: String,
     pub engine: String,
     pub os: String,
     pub theme: String,
@@ -248,7 +249,7 @@ impl DiagnosticReport {
     /// or an unbounded value onto disk.
     pub fn sanitized(mut self) -> Self {
         self.format = DIAGNOSTIC_FORMAT;
-        self.bowser_version = clean_text(&self.bowser_version, 32);
+        self.altrum_version = clean_text(&self.altrum_version, 32);
         self.engine = clean_text(&self.engine, 64);
         self.os = clean_text(&self.os, 64);
         self.theme = clean_text(&self.theme, 32);
@@ -278,7 +279,7 @@ pub struct DiagnosticFile {
     pub summary: Option<String>,
 }
 
-/// True for a plain report file name created by Bowser (no path parts).
+/// True for a plain report file name created by Altrum (no path parts).
 pub fn valid_diagnostic_name(name: &str) -> bool {
     name.starts_with(DIAGNOSTIC_PREFIX)
         && name.ends_with(".json")
@@ -341,8 +342,8 @@ pub fn list_diagnostics() -> Vec<DiagnosticFile> {
             .and_then(|text| serde_json::from_str::<DiagnosticReport>(&text).ok());
         let summary = parsed.as_ref().map(|report| {
             format!(
-                "Bowser {} - {} - theme {} - artwork {} - {} tab(s)",
-                report.bowser_version,
+                "Altrum {} - {} - theme {} - artwork {} - {} tab(s)",
+                report.altrum_version,
                 report.engine,
                 report.theme,
                 report.artwork_mode,
@@ -382,7 +383,7 @@ pub fn delete_diagnostic(name: &str) -> Result<bool, String> {
 // Outbound network transparency log
 // ---------------------------------------------------------------------------
 
-/// Who initiated a request Bowser knows about.
+/// Who initiated a request Altrum knows about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Initiator {
     Browser,
@@ -417,7 +418,7 @@ pub struct NetworkEntry {
     pub outcome: String,
 }
 
-/// Bounded in-memory log of requests Bowser itself initiates.
+/// Bounded in-memory log of requests Altrum itself initiates.
 ///
 /// Entries are deliberately limited to the destination origin (scheme, host,
 /// port) and a data category; full URLs and queries are never stored here.
@@ -509,15 +510,15 @@ impl NetworkLog {
         });
     }
 
-    /// Static rows describing request classes Bowser cannot observe. Shown
+    /// Static rows describing request classes Altrum cannot observe. Shown
     /// separately in the dashboard so the log never implies complete
     /// monitoring.
     pub fn visibility_notes() -> &'static [&'static str] {
         &[
-            "WebKitGTK fetches every subresource a website requests (scripts, images, frames, fonts, XHR/fetch, WebSocket, media). Bowser has no hook that lists those requests, so they are not in this log.",
-            "WebKitGTK's own background traffic (safe-browsing checks if a distribution enables them, OCSP/CRL certificate checks, media and GStreamer plugins) is not visible to Bowser.",
-            "Website-generated requests are not initiated by Bowser; enable content blocking and restrict cookies to limit them.",
-            "Nothing in this log is transmitted anywhere. It is kept in memory only and cleared when Bowser exits.",
+            "WebKitGTK fetches every subresource a website requests (scripts, images, frames, fonts, XHR/fetch, WebSocket, media). Altrum has no hook that lists those requests, so they are not in this log.",
+            "WebKitGTK's own background traffic (safe-browsing checks if a distribution enables them, OCSP/CRL certificate checks, media and GStreamer plugins) is not visible to Altrum.",
+            "Website-generated requests are not initiated by Altrum; enable content blocking and restrict cookies to limit them.",
+            "Nothing in this log is transmitted anywhere. It is kept in memory only and cleared when Altrum exits.",
         ]
     }
 }
@@ -613,7 +614,7 @@ mod tests {
         let report = DiagnosticReport {
             format: 99,
             generated_at: 1_700_000_000,
-            bowser_version: "0.3.0".into(),
+            altrum_version: "0.3.0".into(),
             engine: "WebKitGTK 2.54.5".into(),
             os: "Linux".into(),
             theme: "carbon".into(),
@@ -635,6 +636,12 @@ mod tests {
         assert_eq!(report.tabs_open, 1024);
         assert_eq!(report.note.chars().count(), 200);
         let json = serde_json::to_string(&report).unwrap();
+        assert!(json.contains("altrumVersion"));
+        let legacy = json.replace("altrumVersion", "bowserVersion");
+        assert_eq!(
+            serde_json::from_str::<DiagnosticReport>(&legacy).unwrap(),
+            report
+        );
         for forbidden in [
             "http://", "https://", "url", "query", "title", "cookie", "path",
         ] {

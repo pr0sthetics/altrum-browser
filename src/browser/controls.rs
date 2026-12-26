@@ -26,14 +26,14 @@ use wry::{WebView, WebViewExtUnix as _};
 
 use crate::app::{AppEvent, EventSink};
 
-/// Every permission kind Bowser can ask about and remember, with the label
+/// Every permission kind Altrum can ask about and remember, with the label
 /// shown in the prompt. WebKitGTK request classes that are not in this list
 /// (for example "install missing media plugins" or XR sessions) map to the
-/// pseudo-kind "other" and are denied outright: Bowser never asks about them
+/// pseudo-kind "other" and are denied outright: Altrum never asks about them
 /// and never stores a decision for them, so no generic grant can come to
 /// cover an unrelated class that WebKitGTK adds later. "clipboard" is a
 /// distinct kind identified by its GObject class name because the
-/// webkit2gtk bindings Bowser builds against do not wrap that class.
+/// webkit2gtk bindings Altrum builds against do not wrap that class.
 pub const PERMISSION_KINDS: [(&str, &str); 8] = [
     ("camera", "Use your camera"),
     ("microphone", "Use your microphone"),
@@ -54,7 +54,7 @@ pub fn permission_label(kind: &str) -> &'static str {
         .unwrap_or("Use a browser feature")
 }
 
-/// True when kind is one Bowser knows (used to validate stored decisions).
+/// True when kind is one Altrum knows (used to validate stored decisions).
 pub fn known_permission_kind(kind: &str) -> bool {
     PERMISSION_KINDS.iter().any(|(id, _)| *id == kind)
 }
@@ -229,9 +229,9 @@ fn request_class_name(request: &PermissionRequest) -> String {
     request.type_().name().to_string()
 }
 
-/// Map a WebKitGTK permission request to Bowser's kind ids, primary kind
+/// Map a WebKitGTK permission request to Altrum's kind ids, primary kind
 /// first (a combined camera + microphone request lists camera first). Any
-/// class Bowser does not support maps to "other".
+/// class Altrum does not support maps to "other".
 fn permission_kinds(request: &PermissionRequest) -> Vec<String> {
     if let Some(media) = request.dynamic_cast_ref::<UserMediaPermissionRequest>() {
         let mut kinds = Vec::new();
@@ -258,7 +258,7 @@ fn permission_kinds(request: &PermissionRequest) -> Vec<String> {
         "media_keys"
     } else if request_class_name(request) == "WebKitClipboardPermissionRequest" {
         // Present in WebKitGTK 2.46+ but not wrapped by the webkit2gtk crate
-        // version Bowser builds against. It is a real, distinct permission
+        // version Altrum builds against. It is a real, distinct permission
         // (reading the system clipboard), so it gets its own kind and its
         // own stored decisions instead of falling into a generic bucket.
         "clipboard"
@@ -286,7 +286,7 @@ pub fn request_origin(widget: &webkit2gtk::WebView) -> Option<String> {
 
 /// Isolated script world used for the frame-tree probe. Running there keeps
 /// page scripts from replacing the DOM accessors the probe relies on.
-const FRAME_PROBE_WORLD: &str = "bowser-permission-probe";
+const FRAME_PROBE_WORLD: &str = "altrum-permission-probe";
 
 /// Reports how many child browsing contexts and embedded elements the
 /// committed top-level document has. The permission handler only treats a
@@ -310,7 +310,7 @@ const FRAME_PROBE_CLEAN: &str = "frames=0;nodes=0";
 /// PendingPermissions::resolve. A page without a web origin is denied
 /// immediately. Before anything is shown, the committed document is probed
 /// for embedded frames in an isolated script world: WebKitGTK attributes a
-/// frame request to the top-level view and Bowser cannot tell which frame
+/// frame request to the top-level view and Altrum cannot tell which frame
 /// really asked, so any embedded frame or an unreadable frame layout means
 /// the requesting origin cannot be identified reliably and the request is
 /// denied. The probe is asynchronous, so the request is bound to the
@@ -327,7 +327,7 @@ pub fn install_permission_handler(
 ) {
     widget.connect_permission_request(move |widget, request| {
         // Storage-access requests are made by embedded cross-site frames
-        // asking to use their first-party cookies. Bowser never grants that,
+        // asking to use their first-party cookies. Altrum never grants that,
         // so it is denied outright instead of occupying a pending slot.
         if let Some(access) = request.dynamic_cast_ref::<WebsiteDataAccessPermissionRequest>() {
             let requester = access
@@ -364,7 +364,7 @@ pub fn install_permission_handler(
                     origin,
                     kinds,
                     reason: format!(
-                        "unsupported permission type ({class}); Bowser does not grant it"
+                        "unsupported permission type ({class}); Altrum does not grant it"
                     ),
                 });
             }
@@ -500,8 +500,8 @@ pub fn apply_site_privacy(view: &WebView, privacy: &SitePrivacy) {
     settings.set_enable_webrtc(privacy.webrtc);
     // Deliberately not set here: `enable-dns-prefetching` (deprecated 2.48)
     // and `enable-hyperlink-auditing` (deprecated 2.50) are no-ops in
-    // WebKitGTK, so Bowser does not expose switches for them. See
-    // docs/LIMITATIONS.md, "Engine settings Bowser cannot control".
+    // WebKitGTK, so Altrum does not expose switches for them. See
+    // docs/LIMITATIONS.md, "Engine settings Altrum cannot control".
 }
 
 /// JavaScript installed at document start that exposes the Global Privacy
@@ -609,7 +609,7 @@ pub fn fetch_website_data(manager: &WebsiteDataManager, sink: EventSink) {
                 sink.send(AppEvent::WebsiteDataListed(listed));
             }
             Err(error) => {
-                eprintln!("bowser: could not list website data: {error}");
+                eprintln!("altrum: could not list website data: {error}");
                 sink.send(AppEvent::WebsiteDataListed(Vec::new()));
             }
         },
@@ -706,7 +706,7 @@ pub fn remove_site_data(manager: &WebsiteDataManager, host: &str, sink: EventSin
 }
 
 /// Compiled content-blocker rules, shared by every site view's user content
-/// manager. The filter JSON ships with Bowser; only WebKitGTK's compiled
+/// manager. The filter JSON ships with Altrum; only WebKitGTK's compiled
 /// bytecode is cached in the profile directory.
 #[derive(Clone)]
 pub struct ContentFilter {

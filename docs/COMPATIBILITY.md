@@ -1,5 +1,8 @@
 # Compatibility and reliability — Phases 4 and 5
 
+> Historical record from before the rename to **Altrum Browser**. The original
+> Bowser names, paths and measurements identify the builds that were tested.
+
 Date: 2026-12-25. Environment: development VM (Debian testing/unstable
 userland, 4 CPU cores, no GPU acceleration, nested Xephyr `:98` at
 1400×1000 with no window manager, Bowser window 1280×820), release binary

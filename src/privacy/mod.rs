@@ -22,7 +22,7 @@ pub fn is_trusted_ui_url(raw: &str) -> bool {
 }
 
 /// Navigation policy for site WebViews. Anything that is not a normal web
-/// page (or the harmless `about:blank`) is refused, including Bowser's own
+/// page (or the harmless `about:blank`) is refused, including Altrum's own
 /// custom scheme and local files.
 pub fn is_allowed_site_url(raw: &str) -> bool {
     let Ok(url) = url::Url::parse(raw) else {

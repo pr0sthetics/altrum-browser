@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Bowser end-to-end checks against local fixtures only (no external network).
+# Altrum end-to-end checks against local fixtures only (no external network).
 #
-# Requirements: an executable bowser binary (release or debug; override with
-# BOWSER_BIN), python3, openssl, xdotool, and an X11 display. If DISPLAY is
+# Requirements: an executable altrum binary (release or debug; override with
+# ALTRUM_BIN), python3, openssl, xdotool, and an X11 display. If DISPLAY is
 # unset and Xvfb is installed, a private Xvfb server is started; without a
 # window manager keyboard focus falls back to `xdotool windowfocus`. xclip is
 # used for typing URLs when present (xdotool type otherwise).
@@ -17,19 +17,19 @@ set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-BIN="${BOWSER_BIN:-$ROOT/target/release/bowser}"
-[ -x "$BIN" ] || BIN="$ROOT/target/debug/bowser"
+BIN="${ALTRUM_BIN:-$ROOT/target/release/altrum}"
+[ -x "$BIN" ] || BIN="$ROOT/target/debug/altrum"
 XD="${XDOTOOL:-xdotool}"
 
 for tool in python3 openssl "$XD"; do
     command -v "$tool" >/dev/null 2>&1 || { echo "missing required tool: $tool" >&2; exit 2; }
 done
 if [ ! -x "$BIN" ]; then
-    echo "bowser binary not found: $BIN (build it or set BOWSER_BIN)" >&2
+    echo "altrum binary not found: $BIN (build it or set ALTRUM_BIN)" >&2
     exit 2
 fi
 
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/bowser-e2e.XXXXXX")"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/altrum-e2e.XXXXXX")"
 REPORT="$TMP/report.txt"
 : > "$REPORT"
 mkdir -p "$TMP/config" "$TMP/data" "$TMP/home"
@@ -115,7 +115,7 @@ HTTP_PORT="$(sed -n 's/^http=//p' "$TMP/ready")"
 HTTPS_PORT="$(sed -n 's/^https=//p' "$TMP/ready")"
 BASE="http://127.0.0.1:$HTTP_PORT"
 SECURE="https://127.0.0.1:$HTTPS_PORT"
-SESSION="$TMP/data/bowser/session.json"
+SESSION="$TMP/data/altrum/session.json"
 
 # --- reporting helpers -----------------------------------------------------
 PASS=0
@@ -140,7 +140,7 @@ wait_for() {
 }
 
 # --- window helpers --------------------------------------------------------
-windows() { "$XD" search --onlyvisible --class '^Bowser$' 2>/dev/null | sort -n; }
+windows() { "$XD" search --onlyvisible --class '^Altrum$' 2>/dev/null | sort -n; }
 # Real browser windows only: tao/wry also maps a tiny helper toplevel.
 big_windows() {
     local w size
@@ -221,14 +221,14 @@ goto() {
     "$XD" key --clearmodifiers Return
 }
 
-# launch <label>: starts bowser with this test's XDG dirs; sets LAUNCHED_PID
+# launch <label>: starts altrum with this test's XDG dirs; sets LAUNCHED_PID
 # and NEW_WIN (the browser window whose _NET_WM_PID is that PID).
 launch() {
     # Not setsid: the direct child PID is what xdotool matches with --pid, so
-    # an unrelated (e.g. leftover) Bowser window on the same display can never
+    # an unrelated (e.g. leftover) Altrum window on the same display can never
     # be mistaken for this instance.
     XDG_CONFIG_HOME="$TMP/config" XDG_DATA_HOME="$TMP/data" HOME="$TMP/home" \
-        XDG_SESSION_TYPE=x11 "$BIN" > "$TMP/bowser-$1.log" 2>&1 < /dev/null &
+        XDG_SESSION_TYPE=x11 "$BIN" > "$TMP/altrum-$1.log" 2>&1 < /dev/null &
     local pid=$!
     PIDS+=("$pid")
     LAUNCHED_PID="$pid"
@@ -237,8 +237,8 @@ launch() {
         echo "  [debug] launch $1 pid=$pid win=$NEW_WIN wm_pid=$("$XD" getwindowpid "$NEW_WIN" 2>/dev/null) title=[$(title_of "$NEW_WIN")] all=[$(windows | tr '\n' ' ')]" >&2
     fi
     if [ -z "$NEW_WIN" ]; then
-        echo "bowser ($1) did not map a window" >&2
-        cat "$TMP/bowser-$1.log" >&2
+        echo "altrum ($1) did not map a window" >&2
+        cat "$TMP/altrum-$1.log" >&2
         if [ -n "$XVFB_PID" ] && command -v xwininfo >/dev/null; then
             xwininfo -root -tree >&2
             for w in $(windows); do
@@ -304,7 +304,7 @@ settle_session() {
 }
 report_has() { grep -q "^$1" "$REPORT"; }
 
-echo "bowser: $BIN"
+echo "altrum: $BIN"
 echo "fixtures: http=$HTTP_PORT https=$HTTPS_PORT (self-signed)"
 
 # ===========================================================================
@@ -320,7 +320,7 @@ ok "instance 1 window maps"
 
 # 1. Navigation follows a 302 redirect and shows the committed page title.
 goto "$W1" "$BASE/redirect"
-check "redirect: 302 target commits with its title" wait_for 10 title_is "$W1" "Bowser Redirect Target — bowser"
+check "redirect: 302 target commits with its title" wait_for 10 title_is "$W1" "Altrum Redirect Target — altrum"
 check "redirect: session records the final URL after debounce" wait_for 6 sess_eq active "$BASE/target.html"
 
 # 2. A site page cannot reach the privileged chrome (IPC, custom protocol,
@@ -338,7 +338,7 @@ done
 #    and never a native window.
 WINDOWS_BEFORE="$(win_count)"
 goto "$W1" "$BASE/popups"
-check "popups: page loads before the click" wait_for 10 title_is "$W1" "Bowser Popup Flood — bowser"
+check "popups: page loads before the click" wait_for 10 title_is "$W1" "Altrum Popup Flood — altrum"
 # Real click inside the page (the button fills the site viewport).
 focus "$W1"
 "$XD" mousemove --window "$W1" 640 480 >/dev/null 2>&1 || "$XD" mousemove 640 520
@@ -363,34 +363,34 @@ check "popups: closing them leaves chrome + one site web process" wait_for 8 tes
 #    bypassed, and the page document never commits.
 goto "$W1" "$SECURE/secure.html"
 sleep 3
-check "tls: self-signed page never commits" bash -c '! "$0" getwindowname "$1" 2>/dev/null | grep -q "Bowser Secure Fixture"' "$XD" "$W1"
+check "tls: self-signed page never commits" bash -c '! "$0" getwindowname "$1" 2>/dev/null | grep -q "Altrum Secure Fixture"' "$XD" "$W1"
 check "tls: failed https URL is what the session remembers" wait_for 8 python3 -c '
 import json,sys
-s=json.load(open(sys.argv[1])); a=s["tabs"][s["active"]]; sys.exit(0 if a["url"]==sys.argv[2] and "Bowser Secure Fixture" not in (a.get("title") or "") else 1)
+s=json.load(open(sys.argv[1])); a=s["tabs"][s["active"]]; sys.exit(0 if a["url"]==sys.argv[2] and "Altrum Secure Fixture" not in (a.get("title") or "") else 1)
 ' "$SESSION" "$SECURE/secure.html"
 check "tls: chrome web process still alive after handshake failure" test "$(webprocs "$P1")" -eq 2
 
 # 5. Crash handling: killing the site web process keeps the tab and URL, does
 #    not auto-reload, and Ctrl+R recovers with a fresh web process.
 goto "$W1" "$BASE/target.html"
-check "crash: page loaded before kill" wait_for 10 title_is "$W1" "Bowser Redirect Target — bowser"
+check "crash: page loaded before kill" wait_for 10 title_is "$W1" "Altrum Redirect Target — altrum"
 check "crash: two web processes (chrome + site) before kill" wait_for 5 test "$(webprocs "$P1")" -eq 2
 SITE_PROC="$(pgrep -P "$P1" -f WebKitWebProcess | sort -n | tail -1)"
 kill -9 "$SITE_PROC" 2>/dev/null
 check "crash: dead site web process is noticed" wait_for 5 test "$(webprocs "$P1")" -eq 1
 sleep 1.5
 check "crash: no automatic reload (still one web process)" test "$(webprocs "$P1")" -eq 1
-check "crash: tab title and URL are kept" title_is "$W1" "Bowser Redirect Target — bowser"
+check "crash: tab title and URL are kept" title_is "$W1" "Altrum Redirect Target — altrum"
 press "$W1" ctrl+r
 check "crash: Ctrl+R starts a new site web process" wait_for 8 test "$(webprocs "$P1")" -eq 2
-check "crash: reloaded page keeps its title" wait_for 8 title_is "$W1" "Bowser Redirect Target — bowser"
+check "crash: reloaded page keeps its title" wait_for 8 title_is "$W1" "Altrum Redirect Target — altrum"
 
 # 6. Session file properties.
 check "session: version 1" test "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$SESSION")" = "1"
 check "session: owner-only file permissions (600)" test "$(stat -c '%a' "$SESSION")" = "600"
-check "session: owner-only directory permissions (700)" test "$(stat -c '%a' "$TMP/data/bowser")" = "700"
-check "session: no temp files left behind" bash -c '! ls "$0"/bowser/session.json.tmp.* >/dev/null 2>&1' "$TMP/data"
-check "session: lock file exists while running" test -f "$TMP/data/bowser/session.json.lock"
+check "session: owner-only directory permissions (700)" test "$(stat -c '%a' "$TMP/data/altrum")" = "700"
+check "session: no temp files left behind" bash -c '! ls "$0"/altrum/session.json.tmp.* >/dev/null 2>&1' "$TMP/data"
+check "session: lock file exists while running" test -f "$TMP/data/altrum/session.json.lock"
 
 # ===========================================================================
 # Instance 2: restoration of the saved session
@@ -405,7 +405,7 @@ if ! launch two; then
 fi
 W2="$NEW_WIN"
 P2="$LAUNCHED_PID"
-check "restore: window title comes from the restored tab" wait_for 10 title_is "$W2" "Bowser Redirect Target — bowser"
+check "restore: window title comes from the restored tab" wait_for 10 title_is "$W2" "Altrum Redirect Target — altrum"
 check "restore: restored session still has the same active URL" sess_eq active "$BASE/target.html"
 # Let the restorer finish its own debounced save (page title etc.) before
 # using the file as the reference the read-only instance must not change.
@@ -424,10 +424,10 @@ ok "instance 3: second window maps while first is running"
 if [ -n "${E2E_DEBUG:-}" ]; then
     echo "  [debug] P2=$P2 W2=$W2 wm_pid=$("$XD" getwindowpid "$W2" 2>/dev/null) title=[$(title_of "$W2")]" >&2
     echo "  [debug] P3=$P3 W3=$W3 wm_pid=$("$XD" getwindowpid "$W3" 2>/dev/null) title=[$(title_of "$W3")]" >&2
-    if flock -n "$TMP/data/bowser/session.json.lock" -c true 2>/dev/null; then echo "  [debug] lock: FREE" >&2; else echo "  [debug] lock: HELD" >&2; fi
+    if flock -n "$TMP/data/altrum/session.json.lock" -c true 2>/dev/null; then echo "  [debug] lock: FREE" >&2; else echo "  [debug] lock: HELD" >&2; fi
 fi
 goto "$W3" "$BASE/find.html"
-check "concurrent: second instance browses normally" wait_for 8 title_is "$W3" "Bowser Find Fixture — bowser"
+check "concurrent: second instance browses normally" wait_for 8 title_is "$W3" "Altrum Find Fixture — altrum"
 # Give a (wrongly writable) second instance ample time to pass its 2 s save
 # debounce, then check the file still belongs to the lock holder. Byte
 # equality is not used because the holder itself may legitimately rewrite
@@ -449,7 +449,7 @@ check "concurrent: lock holder's tab survives its shutdown" sess_eq active "$BAS
 check "concurrent: nothing from the read-only instance was saved on exit" bash -c '! grep -q "find.html" "$0"' "$SESSION"
 
 # ===========================================================================
-# Instance 4: a session written by a newer Bowser is left untouched
+# Instance 4: a session written by a newer Altrum is left untouched
 # ===========================================================================
 FUTURE='{"version": 99, "tabs": [{"url": "https://example.invalid/"}]}'
 printf '%s' "$FUTURE" > "$SESSION"
@@ -459,9 +459,9 @@ if ! launch four; then
 fi
 W4="$NEW_WIN"
 P4="$LAUNCHED_PID"
-check "newer session: starts with a fresh new-tab window" wait_for 8 title_is "$W4" "bowser"
+check "newer session: starts with a fresh new-tab window" wait_for 8 title_is "$W4" "altrum"
 goto "$W4" "$BASE/target.html"
-check "newer session: browsing still works in the fresh window" wait_for 10 title_is "$W4" "Bowser Redirect Target — bowser"
+check "newer session: browsing still works in the fresh window" wait_for 10 title_is "$W4" "Altrum Redirect Target — altrum"
 sleep 3.5
 check "newer session: incompatible file is byte-for-byte untouched" test "$(cat "$SESSION")" = "$FUTURE"
 check "newer session: no backup rename of the incompatible file" test ! -e "$SESSION.invalid"
@@ -481,8 +481,8 @@ if ! launch five; then
 fi
 W5="$NEW_WIN"
 P5="$LAUNCHED_PID"
-check "malformed session: starts with a fresh new-tab window" wait_for 8 title_is "$W5" "bowser"
-check "malformed session: first bad file moved to session.json.invalid" wait_for 6 bash -c 'grep -q "truncated" "$0/bowser/session.json.invalid"' "$TMP/data"
+check "malformed session: starts with a fresh new-tab window" wait_for 8 title_is "$W5" "altrum"
+check "malformed session: first bad file moved to session.json.invalid" wait_for 6 bash -c 'grep -q "truncated" "$0/altrum/session.json.invalid"' "$TMP/data"
 check "malformed session: .invalid keeps the exact bad bytes" test "$(cat "$SESSION.invalid" 2>/dev/null)" = "$BAD1"
 kill -TERM "$P5" 2>/dev/null
 wait_for 5 bash -c '! kill -0 "$0" 2>/dev/null' "$P5"
@@ -496,8 +496,8 @@ if ! launch six; then
 fi
 W6="$NEW_WIN"
 P6="$LAUNCHED_PID"
-check "malformed session again: fresh new-tab window" wait_for 8 title_is "$W6" "bowser"
-check "malformed session again: second bad file moved to session.json.invalid.1" wait_for 6 bash -c 'grep -q "#2" "$0/bowser/session.json.invalid.1"' "$TMP/data"
+check "malformed session again: fresh new-tab window" wait_for 8 title_is "$W6" "altrum"
+check "malformed session again: second bad file moved to session.json.invalid.1" wait_for 6 bash -c 'grep -q "#2" "$0/altrum/session.json.invalid.1"' "$TMP/data"
 check "malformed session again: existing session.json.invalid is preserved" test "$(cat "$SESSION.invalid" 2>/dev/null)" = "$BAD1"
 kill -TERM "$P6" 2>/dev/null
 wait_for 5 bash -c '! kill -0 "$0" 2>/dev/null' "$P6"
@@ -509,21 +509,21 @@ wait_for 5 bash -c '! kill -0 "$0" 2>/dev/null' "$P6"
 launch_at() {
     local root="$1" label="$2" pid
     XDG_CONFIG_HOME="$root/config" XDG_DATA_HOME="$root/data" HOME="$root/home" \
-        XDG_SESSION_TYPE=x11 "$BIN" > "$root/bowser-$label.log" 2>&1 < /dev/null &
+        XDG_SESSION_TYPE=x11 "$BIN" > "$root/altrum-$label.log" 2>&1 < /dev/null &
     pid=$!
     PIDS+=("$pid")
     LAUNCHED_PID="$pid"
     NEW_WIN="$(window_of_pid "$pid")"
     if [ -z "$NEW_WIN" ]; then
-        echo "bowser ($label) did not map a window" >&2
-        cat "$root/bowser-$label.log" >&2
+        echo "altrum ($label) did not map a window" >&2
+        cat "$root/altrum-$label.log" >&2
         return 1
     fi
     focus "$NEW_WIN"
     sleep 1.8
 }
 
-stop_bowser() {
+stop_altrum() {
     kill -TERM "$1" 2>/dev/null
     wait_for 6 bash -c '! kill -0 "$0" 2>/dev/null' "$1"
     sleep 0.5
@@ -626,11 +626,11 @@ P2CONF="$P2ROOT/config"
 P2DATA="$P2ROOT/data"
 P2HOME="$P2ROOT/home"
 P2DL="$P2ROOT/dl"
-P2APPDATA="$P2DATA/bowser"
-P2DB="$P2APPDATA/bowser.db"
-P2CFG="$P2CONF/bowser/config.toml"
+P2APPDATA="$P2DATA/altrum"
+P2DB="$P2APPDATA/altrum.db"
+P2CFG="$P2CONF/altrum/config.toml"
 P2EXPORT="$P2APPDATA/bookmarks.html"
-mkdir -p "$P2CONF/bowser" "$P2DATA" "$P2HOME"
+mkdir -p "$P2CONF/altrum" "$P2DATA" "$P2HOME"
 
 # ===========================================================================
 # Phase 2, instance A: fresh database, history, internal pages, bookmarks,
@@ -642,7 +642,7 @@ if ! launch_at "$P2ROOT" p2a; then
 fi
 WA="$NEW_WIN"
 PA="$LAUNCHED_PID"
-check "p2a: launch shows the new-tab page" wait_for 6 title_is "$WA" "bowser"
+check "p2a: launch shows the new-tab page" wait_for 6 title_is "$WA" "altrum"
 check "store: database created in the data directory" wait_for 10 test -f "$P2DB"
 check "store: schema version is user_version 2" test "$(sqlite_val "$P2DB" 'PRAGMA user_version')" = "2"
 check "store: tables are bookmarks, downloads, history, instances, meta and permissions" test \
@@ -654,23 +654,23 @@ check "store: data directory is owner-only (700)" test "$(stat -c '%a' "$P2APPDA
 # History: a direct visit, a 302 redirect to the same page, a second page,
 # the same page with credentials in the URL, and a failed HTTPS navigation.
 goto "$WA" "$BASE/target.html"
-check "history: target page commits" wait_for 10 title_is "$WA" "Bowser Redirect Target — bowser"
+check "history: target page commits" wait_for 10 title_is "$WA" "Altrum Redirect Target — altrum"
 sleep 0.8
 goto "$WA" "$BASE/redirect"
-check "history: redirect target commits" wait_for 10 title_is "$WA" "Bowser Redirect Target — bowser"
+check "history: redirect target commits" wait_for 10 title_is "$WA" "Altrum Redirect Target — altrum"
 sleep 1.2
 goto "$WA" "$BASE/find.html"
-check "history: second page commits" wait_for 10 title_is "$WA" "Bowser Find Fixture — bowser"
+check "history: second page commits" wait_for 10 title_is "$WA" "Altrum Find Fixture — altrum"
 sleep 0.8
 goto "$WA" "http://alice:secret@127.0.0.1:$HTTP_PORT/target.html"
-check "history: URL with credentials still loads" wait_for 10 title_is "$WA" "Bowser Redirect Target — bowser"
+check "history: URL with credentials still loads" wait_for 10 title_is "$WA" "Altrum Redirect Target — altrum"
 sleep 1.0
 goto "$WA" "$SECURE/secure.html"
 sleep 2.5
 check "history: visits merge into one row with visit count 3" wait_for 10 sqlite_is "$P2DB" "SELECT visit_count FROM history WHERE url = '$BASE/target.html'" \
         "3"
 check "history: second row keeps its page title" test \
-    "$(sqlite_val "$P2DB" "SELECT title FROM history WHERE url = '$BASE/find.html'")" = "Bowser Find Fixture"
+    "$(sqlite_val "$P2DB" "SELECT title FROM history WHERE url = '$BASE/find.html'")" = "Altrum Find Fixture"
 check "history: failed TLS page is not recorded (exactly 2 rows)" wait_for 6 sqlite_is "$P2DB" 'SELECT count(*) FROM history' \
         "2"
 check "history: no https, internal or empty-title rows" test \
@@ -679,21 +679,21 @@ check "history: credentials never reach the database" bash -c '! cat "$0" "$0-wa
 
 # Internal pages through their keyboard shortcuts and addresses.
 press "$WA" ctrl+h
-check "internal pages: Ctrl+H opens history" wait_for 6 title_is "$WA" "history — bowser"
+check "internal pages: Ctrl+H opens history" wait_for 6 title_is "$WA" "history — altrum"
 press "$WA" ctrl+shift+o
-check "internal pages: Ctrl+Shift+O opens bookmarks" wait_for 6 title_is "$WA" "bookmarks — bowser"
+check "internal pages: Ctrl+Shift+O opens bookmarks" wait_for 6 title_is "$WA" "bookmarks — altrum"
 press "$WA" ctrl+j
-check "internal pages: Ctrl+J opens downloads" wait_for 6 title_is "$WA" "downloads — bowser"
+check "internal pages: Ctrl+J opens downloads" wait_for 6 title_is "$WA" "downloads — altrum"
 goto "$WA" "browser://settings"
-check "internal pages: browser://settings opens settings" wait_for 6 title_is "$WA" "settings — bowser"
+check "internal pages: browser://settings opens settings" wait_for 6 title_is "$WA" "settings — altrum"
 goto "$WA" "browser://about"
-check "internal pages: browser://about opens about" wait_for 6 title_is "$WA" "about — bowser"
+check "internal pages: browser://about opens about" wait_for 6 title_is "$WA" "about — altrum"
 
 # Bookmarks: Ctrl+D opens the editor pre-filled from the active page. The
 # title field is focused with its text selected; Tab moves url -> folder ->
 # tags, Enter submits.
 goto "$WA" "$BASE/target.html"
-check "bookmarks: back on a site page for bookmarking" wait_for 10 title_is "$WA" "Bowser Redirect Target — bowser"
+check "bookmarks: back on a site page for bookmarking" wait_for 10 title_is "$WA" "Altrum Redirect Target — altrum"
 press "$WA" ctrl+d
 sleep 0.7
 "$XD" type --clearmodifiers --delay 20 -- "E2E Bookmark"
@@ -722,7 +722,7 @@ sleep 0.2
 check "bookmarks: editing updates the title and keeps the single row" wait_for 8 sqlite_is "$P2DB" "SELECT count(*) || '|' || title || '|' || folder || '|' || tags FROM bookmarks" \
         "1|E2E Bookmark Edited|Work/Docs|fixture test"
 
-# Export through the command palette to $XDG_DATA_HOME/bowser/bookmarks.html.
+# Export through the command palette to $XDG_DATA_HOME/altrum/bookmarks.html.
 palette_run "$WA" "export bookmarks"
 sleep 0.6
 check "bookmarks: palette export writes bookmarks.html" wait_for 6 test -f "$P2EXPORT"
@@ -798,7 +798,7 @@ check "palette: destructive entry needs a second Enter (history kept after armin
 sleep 0.6
 check "palette: clear all history empties the history table after confirmation" wait_for 8 sqlite_is "$P2DB" 'SELECT count(*) FROM history' \
         "0"
-stop_bowser "$PA"
+stop_altrum "$PA"
 
 # ===========================================================================
 # Phase 2, instance B: pre-written config (invalid value, keybinding
@@ -831,18 +831,18 @@ WB="$NEW_WIN"
 PB="$LAUNCHED_PID"
 check "config: loading does not rewrite the file (invalid size 99 still on disk)" bash -c 'grep -qx "size = 99" "$0"' "$P2CFG"
 press "$WB" F2
-check "keybindings: F2 reaches About Bowser from config.toml" wait_for 6 title_is "$WB" "about — bowser"
+check "keybindings: F2 reaches About Altrum from config.toml" wait_for 6 title_is "$WB" "about — altrum"
 press "$WB" ctrl+h
 sleep 0.9
-check "keybindings: Ctrl+H is released after history was rebound to F3" title_is "$WB" "about — bowser"
+check "keybindings: Ctrl+H is released after history was rebound to F3" title_is "$WB" "about — altrum"
 press "$WB" F3
-check "keybindings: F3 (configured alternative) opens history" wait_for 6 title_is "$WB" "history — bowser"
+check "keybindings: F3 (configured alternative) opens history" wait_for 6 title_is "$WB" "history — altrum"
 press "$WB" F2
-check "keybindings: F2 returns to About" wait_for 6 title_is "$WB" "about — bowser"
+check "keybindings: F2 returns to About" wait_for 6 title_is "$WB" "about — altrum"
 goto "$WB" "$BASE/target.html"
-check "keybindings: site page loaded for the conflict check" wait_for 10 title_is "$WB" "Bowser Redirect Target — bowser"
+check "keybindings: site page loaded for the conflict check" wait_for 10 title_is "$WB" "Altrum Redirect Target — altrum"
 press "$WB" ctrl+d
-check "keybindings: bookmarks bound to Ctrl+D wins over the default bookmark action" wait_for 6 title_is "$WB" "bookmarks — bowser"
+check "keybindings: bookmarks bound to Ctrl+D wins over the default bookmark action" wait_for 6 title_is "$WB" "bookmarks — altrum"
 check "keybindings: conflicting default action did not create or edit a bookmark (still 3)" test \
     "$(sqlite_val "$P2DB" 'SELECT count(*) FROM bookmarks')" = "3"
 
@@ -884,7 +884,7 @@ check "downloads: partial file is removed after a broken transfer" test ! -e "$P
 goto "$WB" "$BASE/download/slow"
 sleep 1.2
 press "$WB" ctrl+j
-check "downloads: Ctrl+J shows the downloads page while a transfer runs" wait_for 6 title_is "$WB" "downloads — bowser"
+check "downloads: Ctrl+J shows the downloads page while a transfer runs" wait_for 6 title_is "$WB" "downloads — altrum"
 sleep 0.6
 # Download rows are newest first, so the running transfer is the first row;
 # its [cancel] control is the only button on the row (the next two columns
@@ -897,12 +897,12 @@ check "downloads: no transfer is left active and five rows remain" test \
     "$(sqlite_val "$P2DB" "SELECT count(*) || '|' || sum(state = 'downloading') FROM downloads")" = "5|0"
 check "downloads: the download directory holds only the three finished files" test \
     "$(ls -1 "$P2DL" | sort | tr '\n' '|')" = "escape.sh|report final (1).txt|report final.txt|"
-stop_bowser "$PB"
+stop_altrum "$PB"
 
 # ===========================================================================
 # Phase 2, instance C: a corrupt database is kept as .invalid and replaced
 # ===========================================================================
-rm -f "$P2DB" "$P2DB-wal" "$P2DB-shm" "$P2DB.invalid"* "$P2DATA/bowser/session.json"
+rm -f "$P2DB" "$P2DB-wal" "$P2DB-shm" "$P2DB.invalid"* "$P2DATA/altrum/session.json"
 printf 'this is not a SQLite database: corrupt fixture bytes\n' > "$P2DB"
 CORRUPT_SHA="$(sha256sum "$P2DB" | cut -d' ' -f1)"
 if ! launch_at "$P2ROOT" p2c; then
@@ -911,18 +911,18 @@ if ! launch_at "$P2ROOT" p2c; then
 fi
 WC="$NEW_WIN"
 PC="$LAUNCHED_PID"
-check "corrupt database: the bad file is moved to bowser.db.invalid" wait_for 10 test -f "$P2DB.invalid"
+check "corrupt database: the bad file is moved to altrum.db.invalid" wait_for 10 test -f "$P2DB.invalid"
 check "corrupt database: .invalid keeps the exact original bytes" test "$(sha256sum "$P2DB.invalid" | cut -d' ' -f1)" = "$CORRUPT_SHA"
 check "corrupt database: a fresh valid database takes its place" wait_for 8 sqlite_is "$P2DB" 'PRAGMA user_version' "2"
 check "corrupt database: fresh database has the full schema" test \
     "$(sqlite_val "$P2DB" "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('history','bookmarks','downloads','instances','meta','permissions')")" = "6"
-check "corrupt database: recovery starts on the new-tab page" title_is "$WC" "bowser"
+check "corrupt database: recovery starts on the new-tab page" title_is "$WC" "altrum"
 goto "$WC" "$BASE/target.html"
-check "corrupt database: browsing works on the recovered profile" wait_for 10 title_is "$WC" "Bowser Redirect Target — bowser"
+check "corrupt database: browsing works on the recovered profile" wait_for 10 title_is "$WC" "Altrum Redirect Target — altrum"
 check "corrupt database: new history is recorded in the fresh database" wait_for 8 sqlite_is "$P2DB" "SELECT count(*) FROM history WHERE url = '$BASE/target.html'" \
         "1"
 check "corrupt database: fresh database file is owner-only (600)" test "$(stat -c '%a' "$P2DB")" = "600"
-stop_bowser "$PC"
+stop_altrum "$PC"
 
 # Checkpoint instance C's database into one file for the next checks.
 python3 - "$P2DB" <<'PY'
@@ -934,15 +934,15 @@ PY
 cp "$P2DB" "$P2DB.keep"
 
 # ===========================================================================
-# Phase 2, instance D: a database from a newer Bowser is left untouched
+# Phase 2, instance D: a database from a newer Altrum is left untouched
 # ===========================================================================
-rm -f "$P2DB" "$P2DB-wal" "$P2DB-shm" "$P2DATA/bowser/session.json"
+rm -f "$P2DB" "$P2DB-wal" "$P2DB-shm" "$P2DATA/altrum/session.json"
 python3 - "$P2DB" <<'PY'
 import sqlite3, sys
 con = sqlite3.connect(sys.argv[1])
 con.execute("PRAGMA user_version = 99")
 con.execute("CREATE TABLE future_data (id INTEGER PRIMARY KEY, value TEXT)")
-con.execute("INSERT INTO future_data (value) VALUES ('written by a newer Bowser')")
+con.execute("INSERT INTO future_data (value) VALUES ('written by a newer Altrum')")
 con.commit()
 con.close()
 PY
@@ -953,20 +953,20 @@ if ! launch_at "$P2ROOT" p2d; then
 fi
 WD="$NEW_WIN"
 PD="$LAUNCHED_PID"
-check "newer database: browser starts on the new-tab page" wait_for 6 title_is "$WD" "bowser"
+check "newer database: browser starts on the new-tab page" wait_for 6 title_is "$WD" "altrum"
 goto "$WD" "$BASE/target.html"
-check "newer database: browsing still works without persistence" wait_for 10 title_is "$WD" "Bowser Redirect Target — bowser"
+check "newer database: browsing still works without persistence" wait_for 10 title_is "$WD" "Altrum Redirect Target — altrum"
 sleep 1.0
 check "newer database: incompatible file is byte-for-byte untouched" test "$(sha256sum "$P2DB" | cut -d' ' -f1)" = "$FUTURE_SHA"
 check "newer database: no backup rename is made next to it" test ! -e "$P2DB.invalid.1"
 check "newer database: the old corrupt backup is still intact" test "$(sha256sum "$P2DB.invalid" | cut -d' ' -f1)" = "$CORRUPT_SHA"
-stop_bowser "$PD"
+stop_altrum "$PD"
 check "newer database: still untouched after the window is gone" test "$(sha256sum "$P2DB" | cut -d' ' -f1)" = "$FUTURE_SHA"
 
 # ===========================================================================
 # Phase 2, instance E: history retention pruning and disabled recording
 # ===========================================================================
-rm -f "$P2DB" "$P2DB-wal" "$P2DB-shm" "$P2DATA/bowser/session.json"
+rm -f "$P2DB" "$P2DB-wal" "$P2DB-shm" "$P2DATA/altrum/session.json"
 cp "$P2DB.keep" "$P2DB"
 python3 - "$P2CFG" <<'PY'
 import re, sys
@@ -991,16 +991,16 @@ check "retention: startup removes the row older than retention_days" wait_for 8 
 check "retention: the fresh row is kept" test \
     "$(sqlite_val "$P2DB" "SELECT count(*) FROM history WHERE url = '$BASE/target.html'")" = "1"
 goto "$WE" "$BASE/find.html"
-check "history disabled: browsing still works" wait_for 10 title_is "$WE" "Bowser Find Fixture — bowser"
+check "history disabled: browsing still works" wait_for 10 title_is "$WE" "Altrum Find Fixture — altrum"
 sleep 1.0
 check "history disabled: the new visit is not recorded (still 1 row)" test \
     "$(sqlite_val "$P2DB" "SELECT count(*) || '|' || sum(url = '$BASE/find.html') FROM history")" = "1|0"
-stop_bowser "$PE"
+stop_altrum "$PE"
 
 # ===========================================================================
 # Phase 2, instances F and G: two instances share the database
 # ===========================================================================
-rm -f "$P2DATA/bowser/session.json" "$P2DB-wal" "$P2DB-shm"
+rm -f "$P2DATA/altrum/session.json" "$P2DB-wal" "$P2DB-shm"
 python3 - "$P2CFG" <<'PY'
 import re, sys
 path = sys.argv[1]
@@ -1023,26 +1023,26 @@ WG="$NEW_WIN"
 PG="$LAUNCHED_PID"
 check "shared store: both instances have windows" test -n "$WF" -a -n "$WG"
 goto "$WF" "$BASE/find.html?f=1"
-check "shared store: first instance browses its page" wait_for 10 title_is "$WF" "Bowser Find Fixture — bowser"
+check "shared store: first instance browses its page" wait_for 10 title_is "$WF" "Altrum Find Fixture — altrum"
 goto "$WG" "$BASE/target.html?g=1"
-check "shared store: second instance browses its page" wait_for 10 title_is "$WG" "Bowser Redirect Target — bowser"
+check "shared store: second instance browses its page" wait_for 10 title_is "$WG" "Altrum Redirect Target — altrum"
 check "shared store: both instances record history into the same database" wait_for 10 sqlite_is "$P2DB" "SELECT sum(url LIKE '%find.html?f=1%') || '|' || sum(url LIKE '%target.html?g=1%') FROM history" \
         "1|1"
 check "shared store: the database passes an integrity check" test "$(sqlite_val "$P2DB" 'PRAGMA integrity_check')" = "ok"
 check "shared store: only the session-lock holder writes the session file" bash -c '
     grep -q "find.html?f=1" "$0" && ! grep -q "target.html?g=1" "$0"' "$P2APPDATA/session.json"
-stop_bowser "$PG"
-stop_bowser "$PF"
+stop_altrum "$PG"
+stop_altrum "$PF"
 
 # ===========================================================================
 # Phase 2, instance H: omnibox combines search, history and bookmarks locally
 # (a local search engine template keeps every request on 127.0.0.1)
 # ===========================================================================
 P3ROOT="$TMP/p3"
-P3APPDATA="$P3ROOT/data/bowser"
-P3DB="$P3APPDATA/bowser.db"
-mkdir -p "$P3ROOT/config/bowser" "$P3ROOT/data" "$P3ROOT/home"
-cat > "$P3ROOT/config/bowser/config.toml" <<EOF
+P3APPDATA="$P3ROOT/data/altrum"
+P3DB="$P3APPDATA/altrum.db"
+mkdir -p "$P3ROOT/config/altrum" "$P3ROOT/data" "$P3ROOT/home"
+cat > "$P3ROOT/config/altrum/config.toml" <<EOF
 [search]
 default_engine = "Local"
 
@@ -1053,14 +1053,14 @@ template = "$BASE/search?q={query}"
 [history]
 retention_days = 0
 EOF
-chmod 600 "$P3ROOT/config/bowser/config.toml"
+chmod 600 "$P3ROOT/config/altrum/config.toml"
 if ! launch_at "$P3ROOT" p3; then
     bad "p3: instance H window maps"
     exit 1
 fi
 WH="$NEW_WIN"
 PH="$LAUNCHED_PID"
-check "omnibox: fresh profile starts on the new-tab page" wait_for 6 title_is "$WH" "bowser"
+check "omnibox: fresh profile starts on the new-tab page" wait_for 6 title_is "$WH" "altrum"
 
 # Search: the first suggestion is the local search engine result.
 press "$WH" ctrl+l
@@ -1068,17 +1068,17 @@ sleep 0.3
 "$XD" type --clearmodifiers --delay 20 -- "cobalt wren"
 sleep 1.0
 "$XD" key --clearmodifiers Return
-check "omnibox: typed search terms use the configured local engine" wait_for 10 title_is "$WH" "Bowser Search Fixture — bowser"
-check "omnibox: the search is recorded like any other committed page" wait_for 8 sqlite_is "$P3DB" "SELECT count(*) FROM history WHERE url LIKE '$BASE/search?q=cobalt%' AND title = 'Bowser Search Fixture'" \
+check "omnibox: typed search terms use the configured local engine" wait_for 10 title_is "$WH" "Altrum Search Fixture — altrum"
+check "omnibox: the search is recorded like any other committed page" wait_for 8 sqlite_is "$P3DB" "SELECT count(*) FROM history WHERE url LIKE '$BASE/search?q=cobalt%' AND title = 'Altrum Search Fixture'" \
         "1"
 
 # Populate history and one bookmark, then close the site tab so that the
 # open-tabs group cannot shadow the history/bookmark suggestions.
 goto "$WH" "$BASE/find.html"
-check "omnibox: setup visit of find.html" wait_for 10 title_is "$WH" "Bowser Find Fixture — bowser"
+check "omnibox: setup visit of find.html" wait_for 10 title_is "$WH" "Altrum Find Fixture — altrum"
 sleep 0.8
 goto "$WH" "$BASE/target.html"
-check "omnibox: setup visit of target.html" wait_for 10 title_is "$WH" "Bowser Redirect Target — bowser"
+check "omnibox: setup visit of target.html" wait_for 10 title_is "$WH" "Altrum Redirect Target — altrum"
 sleep 0.8
 press "$WH" ctrl+d
 sleep 0.7
@@ -1096,11 +1096,11 @@ check "omnibox: setup bookmark saved" wait_for 8 sqlite_is "$P3DB" "SELECT count
         "1"
 press "$WH" ctrl+w
 sleep 0.8
-if ! title_is "$WH" "bowser"; then
+if ! title_is "$WH" "altrum"; then
     press "$WH" ctrl+t
     sleep 0.8
 fi
-check "omnibox: closing the site tab returns to the new-tab page" wait_for 6 title_is "$WH" "bowser"
+check "omnibox: closing the site tab returns to the new-tab page" wait_for 6 title_is "$WH" "altrum"
 
 # History suggestion: [search, history] -> ArrowDown picks the history row.
 press "$WH" ctrl+l
@@ -1110,10 +1110,10 @@ sleep 1.0
 "$XD" key --clearmodifiers Down
 sleep 0.2
 "$XD" key --clearmodifiers Return
-check "omnibox: ArrowDown selects the local history suggestion" wait_for 10 title_is "$WH" "Bowser Find Fixture — bowser"
+check "omnibox: ArrowDown selects the local history suggestion" wait_for 10 title_is "$WH" "Altrum Find Fixture — altrum"
 press "$WH" ctrl+w
 sleep 0.8
-if ! title_is "$WH" "bowser"; then press "$WH" ctrl+t; sleep 0.8; fi
+if ! title_is "$WH" "altrum"; then press "$WH" ctrl+t; sleep 0.8; fi
 
 # Bookmark suggestion: [search, bookmark] -> ArrowDown picks the bookmark.
 press "$WH" ctrl+l
@@ -1123,7 +1123,7 @@ sleep 1.0
 "$XD" key --clearmodifiers Down
 sleep 0.2
 "$XD" key --clearmodifiers Return
-check "omnibox: ArrowDown selects the bookmark suggestion and opens its URL" wait_for 10 title_is "$WH" "Bowser Redirect Target — bowser"
+check "omnibox: ArrowDown selects the bookmark suggestion and opens its URL" wait_for 10 title_is "$WH" "Altrum Redirect Target — altrum"
 
 # Direct address: the first suggestion opens exactly the URL typed.
 press "$WH" ctrl+l
@@ -1131,21 +1131,21 @@ sleep 0.3
 "$XD" type --clearmodifiers --delay 15 -- "$BASE/find.html"
 sleep 0.9
 "$XD" key --clearmodifiers Return
-check "omnibox: a typed address opens directly from the first suggestion" wait_for 10 title_is "$WH" "Bowser Find Fixture — bowser"
+check "omnibox: a typed address opens directly from the first suggestion" wait_for 10 title_is "$WH" "Altrum Find Fixture — altrum"
 press "$WH" ctrl+l
 sleep 0.3
 "$XD" type --clearmodifiers --delay 20 -- "do not open this"
 sleep 0.4
 "$XD" key --clearmodifiers Escape
 sleep 0.5
-check "omnibox: Escape closes without navigating" title_is "$WH" "Bowser Find Fixture — bowser"
+check "omnibox: Escape closes without navigating" title_is "$WH" "Altrum Find Fixture — altrum"
 press "$WH" ctrl+w
 sleep 0.8
-if ! title_is "$WH" "bowser"; then press "$WH" ctrl+t; sleep 0.8; fi
-check "omnibox: ready on the new-tab page for the final check" wait_for 6 title_is "$WH" "bowser"
+if ! title_is "$WH" "altrum"; then press "$WH" ctrl+t; sleep 0.8; fi
+check "omnibox: ready on the new-tab page for the final check" wait_for 6 title_is "$WH" "altrum"
 goto "$WH" "$BASE/redirect"
-check "omnibox: redirect still commits with its target title" wait_for 10 title_is "$WH" "Bowser Redirect Target — bowser"
-stop_bowser "$PH"
+check "omnibox: redirect still commits with its target title" wait_for 10 title_is "$WH" "Altrum Redirect Target — altrum"
+stop_altrum "$PH"
 
 
 # ===========================================================================
@@ -1161,7 +1161,7 @@ report_is() { [ "$(grep -xc "$1" "$REPORT" 2>/dev/null || true)" = "$2" ]; }
 # permission requests and popups).
 click_site() { focus "$1"; "$XD" click 1; sleep 0.5; }
 # new_private <from-win>: press Ctrl+Shift+N in <from-win> and print the id
-# of the newly mapped window titled "... bowser — private" once its chrome
+# of the newly mapped window titled "... altrum — private" once its chrome
 # has loaded. Prints nothing when no such window appears.
 new_private() {
     local from="$1" before after pw
@@ -1173,7 +1173,7 @@ new_private() {
         for pw in $after; do
             case " $before " in *" $pw "*) continue ;; esac
             case "$(title_of "$pw")" in
-                *"bowser — private")
+                *"altrum — private")
                     sleep 1.8
                     focus "$pw"
                     printf '%s\n' "$pw"
@@ -1187,12 +1187,12 @@ new_private() {
 }
 
 P4ROOT="$TMP/p4"
-P4CONF="$P4ROOT/config/bowser"
+P4CONF="$P4ROOT/config/altrum"
 P4DATA="$P4ROOT/data"
 P4HOME="$P4ROOT/home"
 P4DL="$P4ROOT/dl"
-P4APPDATA="$P4DATA/bowser"
-P4DB="$P4APPDATA/bowser.db"
+P4APPDATA="$P4DATA/altrum"
+P4DB="$P4APPDATA/altrum.db"
 P4CFG="$P4CONF/config.toml"
 P4SESSION="$P4APPDATA/session.json"
 mkdir -p "$P4CONF" "$P4DATA" "$P4HOME" "$P4DL"
@@ -1236,7 +1236,7 @@ if ! launch_at "$P4ROOT" p4a; then
 fi
 WP="$NEW_WIN"
 PP="$LAUNCHED_PID"
-check "p3: first launch shows the new-tab page" wait_for 6 title_is "$WP" "bowser"
+check "p3: first launch shows the new-tab page" wait_for 6 title_is "$WP" "altrum"
 check "store: a fresh database is schema version 2 with the new tables" wait_for 10 sqlite_is "$P4DB" \
     "SELECT (SELECT user_version FROM pragma_user_version) || '|' || (SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('bookmarks','downloads','history','instances','meta','permissions'))" \
     "2|6"
@@ -1271,7 +1271,7 @@ check "artwork: mode-specific parameter survives the rewrite" bash -c 'grep -qx 
 # button. The overlay focuses [deny] when it opens; Tab moves to [always
 # deny], Shift+Tab to [always allow].
 goto "$WP" "$BASE/perm-notify.html"
-check "permissions: notification fixture loads" wait_for 10 title_is "$WP" "Bowser Notify Fixture — bowser"
+check "permissions: notification fixture loads" wait_for 10 title_is "$WP" "Altrum Notify Fixture — altrum"
 click_site "$WP"
 sleep 1.0
 "$XD" key --clearmodifiers Escape
@@ -1279,7 +1279,7 @@ check "permissions: Escape denies a fresh request (default deny)" wait_for 8 rep
 check "permissions: a one-off denial stores no decision" test "$(sqlite_val "$P4DB" 'SELECT count(*) FROM permissions')" = "0"
 
 goto "$WP" "$BASE/perm-notify.html?flow=allow"
-check "permissions: fixture reloads for the always-allow flow" wait_for 10 title_is "$WP" "Bowser Notify Fixture — bowser"
+check "permissions: fixture reloads for the always-allow flow" wait_for 10 title_is "$WP" "Altrum Notify Fixture — altrum"
 sleep 0.3
 click_site "$WP"
 sleep 1.0
@@ -1299,7 +1299,7 @@ check "permissions: a stored allow grants the next request without a prompt" wai
 # The same permission on another origin (localhost vs 127.0.0.1) is a
 # separate decision.
 goto "$WP" "http://localhost:$HTTP_PORT/perm-notify.html"
-check "permissions: second-origin fixture loads on localhost" wait_for 10 title_is "$WP" "Bowser Notify Fixture — bowser"
+check "permissions: second-origin fixture loads on localhost" wait_for 10 title_is "$WP" "Altrum Notify Fixture — altrum"
 sleep 0.3
 click_site "$WP"
 sleep 1.0
@@ -1327,13 +1327,13 @@ else
     ok "private: Ctrl+Shift+N opens a second window"
     PWPID="$("$XD" getwindowpid "$PW" 2>/dev/null || true)"
     [ -n "$PWPID" ] && PIDS+=("$PWPID")
-    check "private: the private window is titled as such" wait_for 6 title_is "$PW" "bowser — private"
+    check "private: the private window is titled as such" wait_for 6 title_is "$PW" "altrum — private"
     check "private: it runs in its own process, not the normal one" test -n "$PWPID" -a "$PWPID" != "$PP"
     focus "$PW"
     check "private: the private process does not register as a persistent instance" wait_for 6 sqlite_is "$P4DB" "SELECT count(*) || '|' || max(pid = $PP) FROM instances" "1|1"
 
     goto "$PW" "$BASE/target.html?private=1"
-    check "private: site pages load in the private window" wait_for 10 title_is "$PW" "Bowser Redirect Target — bowser — private"
+    check "private: site pages load in the private window" wait_for 10 title_is "$PW" "Altrum Redirect Target — altrum — private"
     sleep 0.6
     goto "$PW" "$BASE/cookie.html?tag=pc1"
     check "private: a cookie set in the private window is new (pc1=set)" wait_for 8 report_grep "cookie-pc1=set"
@@ -1343,7 +1343,7 @@ else
     # Normal window: its own page still gets a history row and the session
     # file records the normal tab; nothing from the private window may appear.
     goto "$WP" "$BASE/find.html?normal=1"
-    check "normal window: browsing still works while a private window is open" wait_for 10 title_is "$WP" "Bowser Find Fixture — bowser"
+    check "normal window: browsing still works while a private window is open" wait_for 10 title_is "$WP" "Altrum Find Fixture — altrum"
     check "normal window: the visit is recorded in history" wait_for 8 sqlite_is "$P4DB" "SELECT count(*) FROM history WHERE url = '$BASE/find.html?normal=1'" "1"
     check "session: the normal window saves its own tab" wait_for 8 grep -q 'find.html?normal=1' "$P4SESSION"
 
@@ -1357,7 +1357,7 @@ else
     "$XD" key --clearmodifiers Down
     sleep 0.25
     "$XD" key --clearmodifiers Return
-    check "private: omnibox does not suggest normal history (the query is searched)" wait_for 10 title_is "$PW" "Bowser Search Fixture — bowser — private"
+    check "private: omnibox does not suggest normal history (the query is searched)" wait_for 10 title_is "$PW" "Altrum Search Fixture — altrum — private"
 
     # Private download: saved to disk like a normal one, never in the DB.
     goto "$PW" "$BASE/download/report?n=priv"
@@ -1404,11 +1404,11 @@ press "$WP" ctrl+shift+Tab
 sleep 0.6
 press "$WP" ctrl+w
 sleep 0.8
-if ! title_is "$WP" "bowser"; then
+if ! title_is "$WP" "altrum"; then
     press "$WP" ctrl+t
     sleep 0.8
 fi
-check "p4a: back on the new-tab page (the session keeps no site tab)" wait_for 6 title_is "$WP" "bowser"
+check "p4a: back on the new-tab page (the session keeps no site tab)" wait_for 6 title_is "$WP" "altrum"
 palette_run "$WP" "close window"
 check "p4a: closing the window via the palette ends the process" wait_for 10 bash -c '! kill -0 "$0" 2>/dev/null' "$PP"
 check "p4a: a clean exit unregisters the instance" wait_for 6 sqlite_is "$P4DB" 'SELECT count(*) FROM instances' "0"
@@ -1429,7 +1429,7 @@ if ! launch_at "$P4ROOT" p4b; then
 fi
 WP2="$NEW_WIN"
 PB2="$LAUNCHED_PID"
-check "p4b: relaunch starts on the new-tab page" wait_for 6 title_is "$WP2" "bowser"
+check "p4b: relaunch starts on the new-tab page" wait_for 6 title_is "$WP2" "altrum"
 check "permissions: stored decisions survive a restart" wait_for 8 sqlite_is "$P4DB" \
     "SELECT group_concat(origin || '|' || kind || '|' || decision, ',') FROM (SELECT * FROM permissions ORDER BY origin, kind)" \
     "$BASE|notifications|allow,http://localhost:$HTTP_PORT|notifications|deny"
@@ -1437,7 +1437,7 @@ check "permissions: stored decisions survive a restart" wait_for 8 sqlite_is "$P
 # A global category block denies without asking, even where the origin was
 # stored as always-allow.
 goto "$WP2" "$BASE/perm-notify.html"
-check "permissions: notify fixture loads after relaunch" wait_for 10 title_is "$WP2" "Bowser Notify Fixture — bowser"
+check "permissions: notify fixture loads after relaunch" wait_for 10 title_is "$WP2" "Altrum Notify Fixture — altrum"
 sleep 0.3
 click_site "$WP2"
 sleep 0.8
@@ -1517,14 +1517,14 @@ check "recovery: the dead instance row is cleaned up and the new one registered"
     "SELECT count(*) || '|' || max(pid = $PD4) FROM instances" "1|1"
 check "recovery: finished downloads are untouched by the orphan sweep" test \
     "$(sqlite_val "$P4DB" "SELECT count(*) || '|' || sum(state = 'completed') FROM downloads WHERE url LIKE '%download/medium%'")" = "4|3"
-stop_bowser "$PD4"
+stop_altrum "$PD4"
 
 # --- migration: a schema v1 database is upgraded in place ------------------
 P5ROOT="$TMP/p5"
-P5APPDATA="$P5ROOT/data/bowser"
-P5DB="$P5APPDATA/bowser.db"
-P5CFG="$P5ROOT/config/bowser/config.toml"
-mkdir -p "$P5ROOT/config/bowser" "$P5ROOT/data" "$P5ROOT/home"
+P5APPDATA="$P5ROOT/data/altrum"
+P5DB="$P5APPDATA/altrum.db"
+P5CFG="$P5ROOT/config/altrum/config.toml"
+mkdir -p "$P5ROOT/config/altrum" "$P5ROOT/data" "$P5ROOT/home"
 python3 - "$P5DB" <<'PY'
 import os, sqlite3, sys, time
 os.makedirs(os.path.dirname(sys.argv[1]), exist_ok=True)
@@ -1654,7 +1654,7 @@ check "defaults: content blocking starts on the standard preset" bash -c '
     f="$0"
     grep -qx "enabled = true" "$f" && grep -qx "preset = \"standard\"" "$f" && grep -qx "block_social = false" "$f" &&
     grep -qx "exceptions = \[\]" "$f"' "$P5CFG"
-stop_bowser "$P5"
+stop_altrum "$P5"
 
 # ===========================================================================
 # Phase 5.1: privacy config compatibility, preset consistency, and
@@ -1666,8 +1666,8 @@ check "p51: the saved config no longer carries the two removed engine switches" 
 # keys are accepted and ignored, the file is not rewritten on load (no
 # warning badge is raised for them), and the next real save drops them.
 O1ROOT="$TMP/o1"
-O1CFG="$O1ROOT/config/bowser/config.toml"
-mkdir -p "$O1ROOT/config/bowser" "$O1ROOT/data" "$O1ROOT/home"
+O1CFG="$O1ROOT/config/altrum/config.toml"
+mkdir -p "$O1ROOT/config/altrum" "$O1ROOT/data" "$O1ROOT/home"
 cat > "$O1CFG" <<'TOML'
 [privacy]
 dns_prefetch = true
@@ -1702,8 +1702,8 @@ check "p51: the deprecated-keys instance closes cleanly" wait_for 10 bash -c '! 
 # on load, the effective values are kept, and the next save labels the preset
 # custom instead of pretending the file still matches strict.
 O2ROOT="$TMP/o2"
-O2CFG="$O2ROOT/config/bowser/config.toml"
-mkdir -p "$O2ROOT/config/bowser" "$O2ROOT/data" "$O2ROOT/home"
+O2CFG="$O2ROOT/config/altrum/config.toml"
+mkdir -p "$O2ROOT/config/altrum" "$O2ROOT/data" "$O2ROOT/home"
 cat > "$O2CFG" <<'TOML'
 [privacy]
 preset = "strict"
@@ -1743,8 +1743,8 @@ check "p51: the mismatching-preset instance closes cleanly" wait_for 10 bash -c 
 # the explicit values (none beyond the name) are kept. Nothing is rewritten
 # on load; the saved file spells the effective values out under custom.
 O3ROOT="$TMP/o3"
-O3CFG="$O3ROOT/config/bowser/config.toml"
-mkdir -p "$O3ROOT/config/bowser" "$O3ROOT/data" "$O3ROOT/home"
+O3CFG="$O3ROOT/config/altrum/config.toml"
+mkdir -p "$O3ROOT/config/altrum" "$O3ROOT/data" "$O3ROOT/home"
 printf '[privacy]\npreset = "strict"\n' > "$O3CFG"
 chmod 600 "$O3CFG"
 O3SUM="$(sha256sum "$O3CFG" | cut -d' ' -f1)"
@@ -1770,19 +1770,19 @@ palette_run "$WO3" "close window"
 check "p51: the partial-config instance closes cleanly" wait_for 10 bash -c '! kill -0 "$0" 2>/dev/null' "$PO3"
 
 # --- clear-on-exit across instances on one profile ---------------------------
-# Two normal windows share a profile whose clear_on_exit is on. Each Bowser
+# Two normal windows share a profile whose clear_on_exit is on. Each Altrum
 # process has its own WebKit network process and cookie jar, and the jar is
-# written to data/bowser/webkit/sites/cookies (a Netscape-style text file).
+# written to data/altrum/webkit/sites/cookies (a Netscape-style text file).
 # Closing the first window must NOT clear data the second is still using;
 # only the last normal window clears, then removes the pending marker. A
 # fresh launch must find the cookie gone. Session restore is off in these
 # profiles so the relaunch does not reopen a saved site tab that would set a
 # cookie again before the check.
 MIROOT="$TMP/mi"
-MICFG="$MIROOT/config/bowser/config.toml"
-MIPEND="$MIROOT/data/bowser/clear-on-exit.pending"
-MICCOOKIES="$MIROOT/data/bowser/webkit/sites/cookies"
-mkdir -p "$MIROOT/config/bowser" "$MIROOT/data" "$MIROOT/home"
+MICFG="$MIROOT/config/altrum/config.toml"
+MIPEND="$MIROOT/data/altrum/clear-on-exit.pending"
+MICCOOKIES="$MIROOT/data/altrum/webkit/sites/cookies"
+mkdir -p "$MIROOT/config/altrum" "$MIROOT/data" "$MIROOT/home"
 cat > "$MICFG" <<'TOML'
 [behavior]
 restore_session = false
@@ -1813,7 +1813,7 @@ PMI2="$LAUNCHED_PID"
 check "p51: both instances run the custom config with clear-on-exit on" bash -c 'grep -qx "clear_on_exit = true" "$0" && grep -qx "preset = \"custom\"" "$0"' "$MICFG"
 goto "$WMI1" "$BASE/cookie.html?tag=mi1"
 check "p51: the first instance sets the test cookie (mi1=set)" wait_for 10 report_grep "cookie-mi1=set"
-check "p51: the cookie reached the profile's on-disk cookie store" wait_for 10 grep -q bowser_e2e "$MICCOOKIES"
+check "p51: the cookie reached the profile's on-disk cookie store" wait_for 10 grep -q altrum_e2e "$MICCOOKIES"
 goto "$WMI2" "$BASE/cookie.html?tag=mi2"
 goto "$WMI2" "$BASE/cookie.html?tag=mi2b"
 check "p51: the second normal instance keeps its own cookie while it runs (mi2b=had)" wait_for 10 report_grep "cookie-mi2b=had"
@@ -1821,36 +1821,36 @@ palette_run "$WMI1" "close window"
 check "p51: the first window closes normally while another normal window is open" wait_for 10 bash -c '! kill -0 "$0" 2>/dev/null' "$PMI1"
 check "p51: the closing non-last window left a pending clear-on-exit marker" wait_for 6 test -f "$MIPEND"
 sleep 1.5
-check "p51: closing the first window left the on-disk cookie store for the window still using it" grep -q bowser_e2e "$MICCOOKIES"
+check "p51: closing the first window left the on-disk cookie store for the window still using it" grep -q altrum_e2e "$MICCOOKIES"
 goto "$WMI2" "$BASE/cookie.html?tag=mi3"
 check "p51: the second window still has its cookie after the first closed (mi3=had)" wait_for 10 report_grep "cookie-mi3=had"
-check "p51: the on-disk cookie store is still present while the last window runs" grep -q bowser_e2e "$MICCOOKIES"
+check "p51: the on-disk cookie store is still present while the last window runs" grep -q altrum_e2e "$MICCOOKIES"
 palette_run "$WMI2" "close window"
 check "p51: the last normal window clears and only then exits" wait_for 15 bash -c '! kill -0 "$0" 2>/dev/null' "$PMI2"
 check "p51: the pending marker is removed after the successful clear" wait_for 6 bash -c '! [ -e "$0" ]' "$MIPEND"
-check "p51: the last window's clear removed the cookie from the on-disk store" wait_for 6 bash -c '! grep -q bowser_e2e "$0" 2>/dev/null' "$MICCOOKIES"
+check "p51: the last window's clear removed the cookie from the on-disk store" wait_for 6 bash -c '! grep -q altrum_e2e "$0" 2>/dev/null' "$MICCOOKIES"
 if ! launch_at "$MIROOT" mi3; then
     bad "p51: relaunch after the last window closed maps"
     exit 1
 fi
 WMI3="$NEW_WIN"
 PMI3="$LAUNCHED_PID"
-check "p51: a relaunch with session restore off starts on the new-tab page" wait_for 6 title_is "$WMI3" "bowser"
+check "p51: a relaunch with session restore off starts on the new-tab page" wait_for 6 title_is "$WMI3" "altrum"
 goto "$WMI3" "$BASE/cookie.html?tag=mi4"
 check "p51: after the last window closed the old cookie is gone (mi4=set)" wait_for 10 report_grep "cookie-mi4=set"
 palette_run "$WMI3" "close window"
 check "p51: the follow-up instance clears on exit and closes" wait_for 15 bash -c '! kill -0 "$0" 2>/dev/null' "$PMI3"
 check "p51: no pending marker is left behind" wait_for 6 bash -c '! [ -e "$0" ]' "$MIPEND"
-check "p51: the follow-up clear removed the cookie from the on-disk store" wait_for 6 bash -c '! grep -q bowser_e2e "$0" 2>/dev/null' "$MICCOOKIES"
+check "p51: the follow-up clear removed the cookie from the on-disk store" wait_for 6 bash -c '! grep -q altrum_e2e "$0" 2>/dev/null' "$MICCOOKIES"
 
 # --- the pending request is honoured even when the window that closes last
 # has clear-on-exit off (it was started after the first window), and a close
 # that cannot record its request stays open instead of exiting silently ------
 MI2ROOT="$TMP/mi2"
-MI2CFG="$MI2ROOT/config/bowser/config.toml"
-MI2PEND="$MI2ROOT/data/bowser/clear-on-exit.pending"
-MI2COOKIES="$MI2ROOT/data/bowser/webkit/sites/cookies"
-mkdir -p "$MI2ROOT/config/bowser" "$MI2ROOT/data" "$MI2ROOT/home"
+MI2CFG="$MI2ROOT/config/altrum/config.toml"
+MI2PEND="$MI2ROOT/data/altrum/clear-on-exit.pending"
+MI2COOKIES="$MI2ROOT/data/altrum/webkit/sites/cookies"
+mkdir -p "$MI2ROOT/config/altrum" "$MI2ROOT/data" "$MI2ROOT/home"
 cat > "$MI2CFG" <<'TOML'
 [behavior]
 restore_session = false
@@ -1884,7 +1884,7 @@ WMB="$NEW_WIN"
 PMB="$LAUNCHED_PID"
 goto "$WMA" "$BASE/cookie.html?tag=mb1"
 check "p51: the first mixed-config instance sets the cookie (mb1=set)" wait_for 10 report_grep "cookie-mb1=set"
-check "p51: that cookie reached the profile's on-disk cookie store" wait_for 10 grep -q bowser_e2e "$MI2COOKIES"
+check "p51: that cookie reached the profile's on-disk cookie store" wait_for 10 grep -q altrum_e2e "$MI2COOKIES"
 # Make the pending marker impossible to write: a non-empty directory in its
 # place makes the atomic rename fail. Closing must keep the window open.
 mkdir -p "$MI2PEND/blocker"
@@ -1896,15 +1896,15 @@ palette_run "$WMA" "close window"
 check "p51: after the marker can be written the first window exits without clearing" wait_for 10 bash -c '! kill -0 "$0" 2>/dev/null' "$PMA"
 check "p51: the first window recorded the pending clear request" wait_for 6 test -f "$MI2PEND"
 sleep 1.0
-check "p51: the first window's exit without clearing left the on-disk cookie store alone" grep -q bowser_e2e "$MI2COOKIES"
+check "p51: the first window's exit without clearing left the on-disk cookie store alone" grep -q altrum_e2e "$MI2COOKIES"
 goto "$WMB" "$BASE/cookie.html?tag=mb2"
 goto "$WMB" "$BASE/cookie.html?tag=mb2b"
 check "p51: the second (clear-on-exit off) window keeps its own cookie while it runs (mb2b=had)" wait_for 10 report_grep "cookie-mb2b=had"
-check "p51: the on-disk cookie store is still present while that window runs" grep -q bowser_e2e "$MI2COOKIES"
+check "p51: the on-disk cookie store is still present while that window runs" grep -q altrum_e2e "$MI2COOKIES"
 palette_run "$WMB" "close window"
 check "p51: the last window honours the pending request even with its own clear-on-exit off, then exits" wait_for 15 bash -c '! kill -0 "$0" 2>/dev/null' "$PMB"
 check "p51: the pending marker is removed after that clear" wait_for 6 bash -c '! [ -e "$0" ]' "$MI2PEND"
-check "p51: the pending clear removed the cookie from the on-disk store" wait_for 6 bash -c '! grep -q bowser_e2e "$0" 2>/dev/null' "$MI2COOKIES"
+check "p51: the pending clear removed the cookie from the on-disk store" wait_for 6 bash -c '! grep -q altrum_e2e "$0" 2>/dev/null' "$MI2COOKIES"
 if ! launch_at "$MI2ROOT" mc; then
     bad "p51: relaunch after the pending clear maps"
     exit 1
@@ -1924,8 +1924,8 @@ count_report() { grep -xc "$1" "$REPORT" 2>/dev/null || true; }
 # --- artwork controls: valid new fields and per-mode parameters survive a
 # save; invalid values are rejected by Rust validation and repaired ----------
 Q1ROOT="$TMP/q1"
-Q1CFG="$Q1ROOT/config/bowser/config.toml"
-mkdir -p "$Q1ROOT/config/bowser" "$Q1ROOT/data" "$Q1ROOT/home"
+Q1CFG="$Q1ROOT/config/altrum/config.toml"
+mkdir -p "$Q1ROOT/config/altrum" "$Q1ROOT/data" "$Q1ROOT/home"
 cat > "$Q1CFG" <<'EOF'
 [artwork]
 enabled = true
@@ -1969,8 +1969,8 @@ palette_run "$WQ1" "close window"
 check "p31: the artwork control instance closes cleanly" wait_for 10 bash -c '! kill -0 "$0" 2>/dev/null' "$PQ1"
 
 Q2ROOT="$TMP/q2"
-Q2CFG="$Q2ROOT/config/bowser/config.toml"
-mkdir -p "$Q2ROOT/config/bowser" "$Q2ROOT/data" "$Q2ROOT/home"
+Q2CFG="$Q2ROOT/config/altrum/config.toml"
+mkdir -p "$Q2ROOT/config/altrum" "$Q2ROOT/data" "$Q2ROOT/home"
 cat > "$Q2CFG" <<'EOF'
 [artwork]
 enabled = true
@@ -2008,8 +2008,8 @@ check "p31: the invalid-config instance closes cleanly" wait_for 10 bash -c '! k
 # --- shuffle on launch: a saved Static placeholder becomes a random animated
 # mode as soon as the window's first state arrives --------------------------
 Q3ROOT="$TMP/q3"
-Q3CFG="$Q3ROOT/config/bowser/config.toml"
-mkdir -p "$Q3ROOT/config/bowser" "$Q3ROOT/data" "$Q3ROOT/home"
+Q3CFG="$Q3ROOT/config/altrum/config.toml"
+mkdir -p "$Q3ROOT/config/altrum" "$Q3ROOT/data" "$Q3ROOT/home"
 cat > "$Q3CFG" <<'EOF'
 [artwork]
 enabled = true
@@ -2041,11 +2041,11 @@ check "p31: the shuffle instance closes cleanly" wait_for 10 bash -c '! kill -0 
 art_mode_runs() {
     local mode="$1"
     local root="$TMP/q6/$mode" pid win
-    mkdir -p "$root/config/bowser" "$root/data" "$root/home"
-    printf '[artwork]\nenabled = true\nmode = "%s"\n' "$mode" > "$root/config/bowser/config.toml"
-    chmod 600 "$root/config/bowser/config.toml"
+    mkdir -p "$root/config/altrum" "$root/data" "$root/home"
+    printf '[artwork]\nenabled = true\nmode = "%s"\n' "$mode" > "$root/config/altrum/config.toml"
+    chmod 600 "$root/config/altrum/config.toml"
     XDG_CONFIG_HOME="$root/config" XDG_DATA_HOME="$root/data" HOME="$root/home" \
-        XDG_SESSION_TYPE=x11 "$BIN" > "$root/bowser.log" 2>&1 < /dev/null &
+        XDG_SESSION_TYPE=x11 "$BIN" > "$root/altrum.log" 2>&1 < /dev/null &
     pid=$!
     win="$(window_of_pid "$pid")"
     if [ -z "$win" ]; then
@@ -2056,12 +2056,12 @@ art_mode_runs() {
     sleep 2.4
     if ! kill -0 "$pid" 2>/dev/null; then
         echo "$mode: exited early" >&2
-        cat "$root/bowser.log" >&2
+        cat "$root/altrum.log" >&2
         return 1
     fi
-    if grep -qiE 'panicked|fatal' "$root/bowser.log"; then
+    if grep -qiE 'panicked|fatal' "$root/altrum.log"; then
         echo "$mode: panic in log" >&2
-        cat "$root/bowser.log" >&2
+        cat "$root/altrum.log" >&2
         kill -KILL "$pid" 2>/dev/null
         return 1
     fi
@@ -2078,8 +2078,8 @@ done
 # --- permissions across instances: a decision revoked (or stored) by another
 # instance is honoured by a running instance on its very next request ------
 Q4ROOT="$TMP/q4"
-Q4DB="$Q4ROOT/data/bowser/bowser.db"
-mkdir -p "$Q4ROOT/config/bowser" "$Q4ROOT/data" "$Q4ROOT/home"
+Q4DB="$Q4ROOT/data/altrum/altrum.db"
+mkdir -p "$Q4ROOT/config/altrum" "$Q4ROOT/data" "$Q4ROOT/home"
 G0="$(count_report 'notify=granted')"
 D0="$(count_report 'notify=denied')"
 if ! launch_at "$Q4ROOT" q4a; then
@@ -2088,9 +2088,9 @@ if ! launch_at "$Q4ROOT" q4a; then
 fi
 WA="$NEW_WIN"
 PA="$LAUNCHED_PID"
-check "p31: the first permissions instance starts on the new-tab page" wait_for 6 title_is "$WA" "bowser"
+check "p31: the first permissions instance starts on the new-tab page" wait_for 6 title_is "$WA" "altrum"
 goto "$WA" "$BASE/perm-notify.html?flow=p31-allow"
-check "p31: notify fixture loads in the first instance" wait_for 10 title_is "$WA" "Bowser Notify Fixture — bowser"
+check "p31: notify fixture loads in the first instance" wait_for 10 title_is "$WA" "Altrum Notify Fixture — altrum"
 sleep 0.3
 click_site "$WA"
 sleep 1.0
@@ -2112,7 +2112,7 @@ check "p31: the second instance registers alongside the first" wait_for 8 sqlite
 # Another instance revokes the stored allow while the first one keeps running.
 sqlite_exec "$Q4DB" "DELETE FROM permissions WHERE origin = '$BASE' AND kind = 'notifications'"
 goto "$WA" "$BASE/perm-notify.html?flow=p31-revoked"
-check "p31: fixture reloads after the decision was revoked elsewhere" wait_for 10 title_is "$WA" "Bowser Notify Fixture — bowser"
+check "p31: fixture reloads after the decision was revoked elsewhere" wait_for 10 title_is "$WA" "Altrum Notify Fixture — altrum"
 sleep 0.3
 click_site "$WA"
 sleep 1.3
@@ -2124,7 +2124,7 @@ check "p31: the one-off denial stores no decision" test "$(sqlite_val "$Q4DB" 'S
 # And the other direction: an allow stored elsewhere is picked up at once.
 sqlite_exec "$Q4DB" "INSERT INTO permissions (origin, kind, decision, updated_at) VALUES ('$BASE', 'notifications', 'allow', $(date +%s))"
 goto "$WA" "$BASE/perm-notify.html?flow=p31-restored"
-check "p31: fixture reloads after an allow was stored elsewhere" wait_for 10 title_is "$WA" "Bowser Notify Fixture — bowser"
+check "p31: fixture reloads after an allow was stored elsewhere" wait_for 10 title_is "$WA" "Altrum Notify Fixture — altrum"
 sleep 0.3
 click_site "$WA"
 check "p31: an allow stored by another instance is honoured without a restart or a prompt" wait_for 8 report_is 'notify=granted' "$((G0 + 2))"
@@ -2138,18 +2138,18 @@ check "p31: the temporary allow is removed before the withdrawn-prompt check" te
 # An unanswered prompt is withdrawn when the page navigates away: nothing is
 # stored, and the next request raises its own prompt that answers normally.
 goto "$WA" "$BASE/perm-notify.html?flow=p31-stale"
-check "p31: fixture loads for the withdrawn-prompt check" wait_for 10 title_is "$WA" "Bowser Notify Fixture — bowser"
+check "p31: fixture loads for the withdrawn-prompt check" wait_for 10 title_is "$WA" "Altrum Notify Fixture — altrum"
 sleep 0.3
 click_site "$WA"
 sleep 1.3
 check "p31: an unanswered request neither grants nor denies by itself" bash -c '[ "$(grep -xc "notify=granted" "$1")" = "$2" ] && [ "$(grep -xc "notify=denied" "$1")" = "$3" ]' _ "$REPORT" "$((G0 + 2))" "$((D0 + 1))"
 goto "$WA" "$BASE/target.html"
-check "p31: navigating away while the prompt is open loads the other page" wait_for 10 title_is "$WA" "Bowser Redirect Target — bowser"
+check "p31: navigating away while the prompt is open loads the other page" wait_for 10 title_is "$WA" "Altrum Redirect Target — altrum"
 sleep 1.0
 check "p31: the withdrawn request leaves no grant or denial behind" bash -c '[ "$(grep -xc "notify=granted" "$1")" = "$2" ] && [ "$(grep -xc "notify=denied" "$1")" = "$3" ]' _ "$REPORT" "$((G0 + 2))" "$((D0 + 1))"
 check "p31: the withdrawn prompt stored no permission" test "$(sqlite_val "$Q4DB" 'SELECT count(*) FROM permissions')" = "0"
 goto "$WA" "$BASE/perm-notify.html?flow=p31-stale2"
-check "p31: fixture reloads for a second unanswered request" wait_for 10 title_is "$WA" "Bowser Notify Fixture — bowser"
+check "p31: fixture reloads for a second unanswered request" wait_for 10 title_is "$WA" "Altrum Notify Fixture — altrum"
 sleep 0.3
 click_site "$WA"
 sleep 1.3
@@ -2166,19 +2166,19 @@ check "p31: the second permissions instance closes cleanly" wait_for 10 bash -c 
 # outright: WebKitGTK attributes it to the top-level view, so the origin
 # cannot be pinned down and no prompt may be shown --------------------------
 Q5ROOT="$TMP/q7"
-Q5DB="$Q5ROOT/data/bowser/bowser.db"
-mkdir -p "$Q5ROOT/config/bowser" "$Q5ROOT/data" "$Q5ROOT/home"
+Q5DB="$Q5ROOT/data/altrum/altrum.db"
+mkdir -p "$Q5ROOT/config/altrum" "$Q5ROOT/data" "$Q5ROOT/home"
 if ! launch_at "$Q5ROOT" q7; then
     bad "p31: embedded-frame instance maps with a fresh profile"
     exit 1
 fi
 WQ5="$NEW_WIN"
 PQ5="$LAUNCHED_PID"
-check "p31: the embedded-frame instance starts on the new-tab page" wait_for 6 title_is "$WQ5" "bowser"
+check "p31: the embedded-frame instance starts on the new-tab page" wait_for 6 title_is "$WQ5" "altrum"
 G5="$(count_report 'notify=granted')"
 D5="$(count_report 'notify=denied')"
 goto "$WQ5" "$BASE/perm-iframe.html"
-check "p31: the embedded-frame notify fixture loads" wait_for 10 title_is "$WQ5" "Bowser Iframe Notify Fixture — bowser"
+check "p31: the embedded-frame notify fixture loads" wait_for 10 title_is "$WQ5" "Altrum Iframe Notify Fixture — altrum"
 sleep 0.5
 click_site "$WQ5"
 check "p31: a request from a page with an embedded frame is denied automatically" wait_for 8 report_is 'notify=denied' "$((D5 + 1))"
@@ -2194,22 +2194,22 @@ check "p31: the embedded-frame instance closes cleanly" wait_for 10 bash -c '! k
 # performance settings round-trip.
 # ===========================================================================
 Q6ROOT="$TMP/q8"
-Q6DB="$Q6ROOT/data/bowser/bowser.db"
-mkdir -p "$Q6ROOT/config/bowser" "$Q6ROOT/data" "$Q6ROOT/home"
+Q6DB="$Q6ROOT/data/altrum/altrum.db"
+mkdir -p "$Q6ROOT/config/altrum" "$Q6ROOT/data" "$Q6ROOT/home"
 if ! launch_at "$Q6ROOT" q8; then
     bad "p4: permission-hardening instance maps with a fresh profile"
     exit 1
 fi
 WQ6="$NEW_WIN"
 PQ6="$LAUNCHED_PID"
-check "p4: the permission-hardening instance starts on the new-tab page" wait_for 6 title_is "$WQ6" "bowser"
+check "p4: the permission-hardening instance starts on the new-tab page" wait_for 6 title_is "$WQ6" "altrum"
 
 # --- a request from a cross-origin frame that itself embeds another frame is
 # refused without any prompt and stores nothing ------------------------------
 GF0="$(count_report 'geo-frame=denied-1')"
 GG0="$(count_report 'geo-frame=granted')"
 goto "$WQ6" "$BASE/perm-cross.html"
-check "p4: cross-origin nested-frame fixture loads" wait_for 10 title_is "$WQ6" "Bowser Cross Frame Fixture — bowser"
+check "p4: cross-origin nested-frame fixture loads" wait_for 10 title_is "$WQ6" "Altrum Cross Frame Fixture — altrum"
 sleep 0.6
 click_site "$WQ6"
 check "p4: a request from a cross-origin nested frame is denied without a prompt" wait_for 8 report_is 'geo-frame=denied-1' "$((GF0 + 1))"
@@ -2220,7 +2220,7 @@ check "p4: the multi-origin frame denial stored no permission" test "$(sqlite_va
 # an embedded frame: refused outright -----------------------------------------
 DA0="$(count_report 'dyn-add=denied')"
 goto "$WQ6" "$BASE/perm-dynamic.html?mode=add"
-check "p4: dynamic-frame fixture loads in add mode" wait_for 10 title_is "$WQ6" "Bowser Dynamic Frame Fixture — bowser"
+check "p4: dynamic-frame fixture loads in add mode" wait_for 10 title_is "$WQ6" "Altrum Dynamic Frame Fixture — altrum"
 sleep 0.5
 click_site "$WQ6"
 check "p4: a frame inserted right before the request triggers the automatic denial" wait_for 8 report_is 'dyn-add=denied' "$((DA0 + 1))"
@@ -2230,7 +2230,7 @@ check "p4: the inserted-frame denial stored no permission" test "$(sqlite_val "$
 # request waits for a prompt that Escape then denies --------------------------
 DR0="$(count_report 'dyn-remove=denied')"
 goto "$WQ6" "$BASE/perm-dynamic.html?mode=remove"
-check "p4: dynamic-frame fixture loads in remove mode" wait_for 10 title_is "$WQ6" "Bowser Dynamic Frame Fixture — bowser"
+check "p4: dynamic-frame fixture loads in remove mode" wait_for 10 title_is "$WQ6" "Altrum Dynamic Frame Fixture — altrum"
 sleep 0.5
 click_site "$WQ6"
 sleep 2.0
@@ -2244,7 +2244,7 @@ check "p4: the answered prompt stored no permission" test "$(sqlite_val "$Q6DB" 
 BZ0="$(count_report 'busy=denied')"
 BG0="$(count_report 'busy=granted')"
 goto "$WQ6" "$BASE/perm-busy.html"
-check "p4: busy-page fixture loads" wait_for 10 title_is "$WQ6" "Bowser Busy Page Fixture — bowser"
+check "p4: busy-page fixture loads" wait_for 10 title_is "$WQ6" "Altrum Busy Page Fixture — altrum"
 sleep 0.5
 click_site "$WQ6"
 check "p4: a request whose safety probe cannot be answered in time is denied at the deadline" wait_for 10 report_is 'busy=denied' "$((BZ0 + 1))"
@@ -2259,7 +2259,7 @@ check "p4: the window survives the stalled page and stays responsive" wait_for 8
 # prompt and every request ends denied, with nothing stored or granted -----
 SP0="$(count_report 'spam=denied')"
 goto "$WQ6" "$BASE/perm-spam.html"
-check "p4: request-flood fixture loads" wait_for 10 title_is "$WQ6" "Bowser Permission Spam Fixture — bowser"
+check "p4: request-flood fixture loads" wait_for 10 title_is "$WQ6" "Altrum Permission Spam Fixture — altrum"
 sleep 0.5
 click_site "$WQ6"
 sleep 1.5
@@ -2276,27 +2276,27 @@ check "p4: the flood never granted anything" test "$(count_report 'spam=granted'
 NV0="$(count_report 'dyn-nav=denied')"
 NG0="$(count_report 'dyn-nav=granted')"
 goto "$WQ6" "$BASE/perm-dynamic.html?mode=nav"
-check "p4: dynamic-frame fixture loads in nav mode" wait_for 10 title_is "$WQ6" "Bowser Dynamic Frame Fixture — bowser"
+check "p4: dynamic-frame fixture loads in nav mode" wait_for 10 title_is "$WQ6" "Altrum Dynamic Frame Fixture — altrum"
 sleep 0.5
 click_site "$WQ6"
-check "p4: the page navigates itself away while its prompt is pending" wait_for 10 title_is "$WQ6" "Bowser Redirect Target — bowser"
+check "p4: the page navigates itself away while its prompt is pending" wait_for 10 title_is "$WQ6" "Altrum Redirect Target — altrum"
 sleep 1.0
 check "p4: the abandoned request grants and denies nothing" bash -c '[ "$(grep -xc "dyn-nav=denied" "$1")" = "$2" ] && [ "$(grep -xc "dyn-nav=granted" "$1")" = "$3" ]' _ "$REPORT" "$NV0" "$NG0"
 check "p4: navigation while pending stored no permission" test "$(sqlite_val "$Q6DB" 'SELECT count(*) FROM permissions')" = "0"
 
 # --- closing the tab while its prompt is pending: the view is destroyed and
-# the pending request is denied by Bowser, so the closing page can see
+# the pending request is denied by Altrum, so the closing page can see
 # "denied" just before it goes away but never a grant; nothing is stored,
 # the window keeps working and the next prompt answers normally -------------
 press "$WQ6" ctrl+t
 sleep 0.8
 goto "$WQ6" "$BASE/perm-dynamic.html?mode=close"
-check "p4: dynamic-frame fixture loads in close mode on a second tab" wait_for 10 title_is "$WQ6" "Bowser Dynamic Frame Fixture — bowser"
+check "p4: dynamic-frame fixture loads in close mode on a second tab" wait_for 10 title_is "$WQ6" "Altrum Dynamic Frame Fixture — altrum"
 sleep 0.5
 click_site "$WQ6"
 sleep 1.6
 press "$WQ6" ctrl+w
-check "p4: closing the tab with a pending prompt returns to the other tab" wait_for 8 title_is "$WQ6" "Bowser Redirect Target — bowser"
+check "p4: closing the tab with a pending prompt returns to the other tab" wait_for 8 title_is "$WQ6" "Altrum Redirect Target — altrum"
 sleep 0.8
 check "p4: the closed tab's request is never granted (at most a denial from the closing page)" \
     bash -c '[ "$(grep -c "^dyn-close=granted" "$1")" = "0" ] && [ "$(grep -c "^dyn-close=" "$1")" = "$(grep -c "^dyn-close=denied" "$1")" ]' _ "$REPORT"
@@ -2304,7 +2304,7 @@ check "p4: closing the tab with a pending prompt stored no permission" test "$(s
 check "p4: the window is still alive after the tab with the pending prompt was closed" bash -c 'kill -0 "$0" 2>/dev/null' "$PQ6"
 ND0="$(count_report 'notify=denied')"
 goto "$WQ6" "$BASE/perm-notify.html?flow=p4-after-close"
-check "p4: notify fixture loads after the pending tab was closed" wait_for 10 title_is "$WQ6" "Bowser Notify Fixture — bowser"
+check "p4: notify fixture loads after the pending tab was closed" wait_for 10 title_is "$WQ6" "Altrum Notify Fixture — altrum"
 sleep 0.4
 click_site "$WQ6"
 sleep 1.5
@@ -2318,8 +2318,8 @@ check "p4: the permission-hardening instance closes cleanly" wait_for 10 bash -c
 # --- artwork performance preset and render scale survive loading without a
 # rewrite and a settings save; out-of-range stored values fall back ---------
 Q8ROOT="$TMP/q9"
-Q8CFG="$Q8ROOT/config/bowser/config.toml"
-mkdir -p "$Q8ROOT/config/bowser" "$Q8ROOT/data" "$Q8ROOT/home"
+Q8CFG="$Q8ROOT/config/altrum/config.toml"
+mkdir -p "$Q8ROOT/config/altrum" "$Q8ROOT/data" "$Q8ROOT/home"
 cat > "$Q8CFG" <<'EOF'
 [artwork]
 mode = "ocean"
@@ -2334,7 +2334,7 @@ if ! launch_at "$Q8ROOT" q9; then
 fi
 WQ8="$NEW_WIN"
 PQ8="$LAUNCHED_PID"
-check "p4: artwork performance config instance starts on the new-tab page" wait_for 8 title_is "$WQ8" "bowser"
+check "p4: artwork performance config instance starts on the new-tab page" wait_for 8 title_is "$WQ8" "altrum"
 check "p4: loading the artwork performance config does not rewrite the file" bash -c 'grep -qx "performance = \"custom\"" "$0" && grep -qx "render_scale = 0.6" "$0"' "$Q8CFG"
 palette_run "$WQ8" "theme: amber"
 check "p4: a settings save keeps the artwork performance preset and render scale" wait_for 8 bash -c 'grep -qx "performance = \"custom\"" "$0" && grep -qx "render_scale = 0.6" "$0" && grep -qx "fps = 10" "$0"' "$Q8CFG"
@@ -2342,8 +2342,8 @@ palette_run "$WQ8" "close window"
 check "p4: the artwork performance config instance closes cleanly" wait_for 10 bash -c '! kill -0 "$0" 2>/dev/null' "$PQ8"
 
 Q9ROOT="$TMP/q10"
-Q9CFG="$Q9ROOT/config/bowser/config.toml"
-mkdir -p "$Q9ROOT/config/bowser" "$Q9ROOT/data" "$Q9ROOT/home"
+Q9CFG="$Q9ROOT/config/altrum/config.toml"
+mkdir -p "$Q9ROOT/config/altrum" "$Q9ROOT/data" "$Q9ROOT/home"
 cat > "$Q9CFG" <<'EOF'
 [artwork]
 performance = "turbo"
@@ -2356,7 +2356,7 @@ if ! launch_at "$Q9ROOT" q10; then
 fi
 WQ9="$NEW_WIN"
 PQ9="$LAUNCHED_PID"
-check "p4: invalid artwork performance config instance starts on the new-tab page" wait_for 8 title_is "$WQ9" "bowser"
+check "p4: invalid artwork performance config instance starts on the new-tab page" wait_for 8 title_is "$WQ9" "altrum"
 palette_run "$WQ9" "theme: amber"
 check "p4: invalid performance values are repaired to the defaults on the next save" wait_for 8 bash -c 'grep -qx "performance = \"balanced\"" "$0" && grep -qx "render_scale = 1.0" "$0"' "$Q9CFG"
 palette_run "$WQ9" "close window"
@@ -2371,25 +2371,25 @@ check "p4: the invalid artwork performance config instance closes cleanly" wait_
 # used; once the database is readable again requests ask normally.
 # ===========================================================================
 P5ROOT="$TMP/q11"
-P5DB="$P5ROOT/data/bowser/bowser.db"
-mkdir -p "$P5ROOT/config/bowser" "$P5ROOT/data" "$P5ROOT/home"
+P5DB="$P5ROOT/data/altrum/altrum.db"
+mkdir -p "$P5ROOT/config/altrum" "$P5ROOT/data" "$P5ROOT/home"
 if ! launch_at "$P5ROOT" q11; then
     bad "p5: permission-lifecycle instance maps with a fresh profile"
     exit 1
 fi
 WP5="$NEW_WIN"
 PP5="$LAUNCHED_PID"
-check "p5: the permission-lifecycle instance starts on the new-tab page" wait_for 6 title_is "$WP5" "bowser"
+check "p5: the permission-lifecycle instance starts on the new-tab page" wait_for 6 title_is "$WP5" "altrum"
 
 # --- same-origin navigation before the frame probe finishes: the request
 # belonged to the document that navigated away, so nothing is stored, shown
 # or granted for the new page ------------------------------------------------
 NSG="$(count_report 'nav-same=granted')"
 goto "$WP5" "$BASE/perm-nav.html?to=same"
-check "p5: same-origin navigation fixture loads" wait_for 10 title_is "$WP5" "Bowser Permission Navigation Fixture — bowser"
+check "p5: same-origin navigation fixture loads" wait_for 10 title_is "$WP5" "Altrum Permission Navigation Fixture — altrum"
 sleep 0.4
 click_site "$WP5"
-check "p5: the page replaces itself with another same-origin page while the request is in flight" wait_for 10 title_is "$WP5" "Bowser Redirect Target — bowser"
+check "p5: the page replaces itself with another same-origin page while the request is in flight" wait_for 10 title_is "$WP5" "Altrum Redirect Target — altrum"
 sleep 1.6
 check "p5: the replaced document's request stored no permission" test "$(sqlite_val "$P5DB" 'SELECT count(*) FROM permissions')" = "0"
 check "p5: the replaced document's request was never granted" test "$(count_report 'nav-same=granted')" = "$NSG"
@@ -2398,7 +2398,7 @@ check "p5: the replaced document's request was never granted" test "$(count_repo
 # the new document: the stale request must not linger behind the new one ----
 NRG="$(count_report 'nav-reload=granted')"
 goto "$WP5" "$BASE/perm-nav.html?to=reload"
-check "p5: reload fixture loads" wait_for 10 title_is "$WP5" "Bowser Permission Navigation Fixture — bowser"
+check "p5: reload fixture loads" wait_for 10 title_is "$WP5" "Altrum Permission Navigation Fixture — altrum"
 sleep 0.4
 click_site "$WP5"
 sleep 1.8
@@ -2416,12 +2416,12 @@ check "p5: the answered prompt stored no permission" test "$(sqlite_val "$P5DB" 
 # --- the prompt is on screen and the page navigates itself away (same
 # origin) 900 ms later: the answer can no longer reach the new document -----
 goto "$WP5" "$BASE/perm-nav.html?to=delay"
-check "p5: delayed-navigation fixture loads" wait_for 10 title_is "$WP5" "Bowser Permission Navigation Fixture — bowser"
+check "p5: delayed-navigation fixture loads" wait_for 10 title_is "$WP5" "Altrum Permission Navigation Fixture — altrum"
 sleep 0.4
 NDG_BEFORE="$(count_report 'nav-delay=granted')"
 click_site "$WP5"
 sleep 1.2
-check "p5: the page navigates away while its prompt is on screen" wait_for 10 title_is "$WP5" "Bowser Redirect Target — bowser"
+check "p5: the page navigates away while its prompt is on screen" wait_for 10 title_is "$WP5" "Altrum Redirect Target — altrum"
 sleep 1.0
 check "p5: the abandoned prompt stored no permission" test "$(sqlite_val "$P5DB" 'SELECT count(*) FROM permissions')" = "0"
 check "p5: the abandoned prompt was never granted" test "$(count_report 'nav-delay=granted')" = "$NDG_BEFORE"
@@ -2434,12 +2434,12 @@ sqlite_exec "$P5DB" "INSERT INTO permissions (origin, kind, decision, updated_at
 LG="$(count_report 'notify=granted')"
 LD="$(count_report 'notify=denied')"
 goto "$WP5" "$BASE/perm-notify.html?flow=p5-warm"
-check "p5: notify fixture loads with a stored allow in the database" wait_for 10 title_is "$WP5" "Bowser Notify Fixture — bowser"
+check "p5: notify fixture loads with a stored allow in the database" wait_for 10 title_is "$WP5" "Altrum Notify Fixture — altrum"
 sleep 0.3
 click_site "$WP5"
 check "p5: the stored allow is used before the lock (this window now has it cached)" wait_for 8 report_is 'notify=granted' "$((LG + 1))"
 goto "$WP5" "$BASE/perm-notify.html?flow=p5-locked"
-check "p5: notify fixture reloads (this refresh still sees the stored allow)" wait_for 10 title_is "$WP5" "Bowser Notify Fixture — bowser"
+check "p5: notify fixture reloads (this refresh still sees the stored allow)" wait_for 10 title_is "$WP5" "Altrum Notify Fixture — altrum"
 sleep 0.3
 sqlite_exec "$P5DB" "DELETE FROM permissions"
 python3 - "$P5DB" > "$TMP/p5-lock.log" 2>&1 <<'PY' &

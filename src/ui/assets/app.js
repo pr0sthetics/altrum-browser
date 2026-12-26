@@ -1,7 +1,7 @@
-/* Bowser chrome UI.
+/* Altrum chrome UI.
  *
  * Native code is the single source of truth. This script renders snapshots
- * pushed through window.__bowserReceive, handles local UI state that never
+ * pushed through window.__altrumReceive, handles local UI state that never
  * leaves the chrome WebView (omnibox selection, palette filtering, menu focus,
  * ASCII artwork) and validates nothing: every command is re-checked natively.
  */
@@ -32,9 +32,9 @@
         window.ipc.postMessage(JSON.stringify(cmd));
         return true;
       }
-      console.error('bowser: native bridge is unavailable', cmd);
+      console.error('altrum: native bridge is unavailable', cmd);
     } catch (error) {
-      console.error('bowser: could not send command', error);
+      console.error('altrum: could not send command', error);
     }
     return false;
   }
@@ -1139,7 +1139,7 @@
     add('help', 'Keyboard help', key('help'), {
       command: action('help'),
     });
-    add('about', 'About Bowser', key('about'), {
+    add('about', 'About Altrum Browser', key('about'), {
       command: { cmd: 'open_internal', page: 'about' },
     });
     return items;
@@ -2323,11 +2323,11 @@
           optionLabels: { allow: 'Allow cookies', block_third_party: 'Block third-party cookies', block_all: 'Block all cookies' },
           help: 'Allow cookies: accept cookies from any site. Block third-party cookies (default): accept first-party cookies, refuse cookies set by a different site inside a page. Block all cookies: reject website cookies. Enforced by WebKitGTK for pages loaded after the change; session cookies already in memory can last until the window closes.' },
         { id: 'privacy.itp', path: 'privacy.itp', kind: 'bool', label: 'block cross-site tracking data (Intelligent Tracking Prevention)',
-          help: 'WebKitGTK\'s Intelligent Tracking Prevention limits storage and cross-site access for trackers it observes. It is enforced by the engine, not by Bowser, and does not stop every tracker.' },
+          help: 'WebKitGTK\'s Intelligent Tracking Prevention limits storage and cross-site access for trackers it observes. It is enforced by the engine, not by Altrum, and does not stop every tracker.' },
         { id: 'privacy.clearOnExit', path: 'privacy.clearOnExit', kind: 'bool', label: 'clear cookies, cache and website storage on exit (last normal window only)',
-          help: 'clears only when the last normal window using this profile closes normally. If another normal Bowser window is still open, closing this one does not clear data that window is using: it leaves a pending request and the last window clears before it exits. If WebKitGTK reports a failed clear, the window stays open with a notice and the request is kept for the next close. Private windows never count and already keep nothing persistent. History, bookmarks, downloaded files and saved passwords are not touched; clear them from Data management. A crash or kill cannot run it.' },
+          help: 'clears only when the last normal window using this profile closes normally. If another normal Altrum window is still open, closing this one does not clear data that window is using: it leaves a pending request and the last window clears before it exits. If WebKitGTK reports a failed clear, the window stays open with a notice and the request is kept for the next close. Private windows never count and already keep nothing persistent. History, bookmarks, downloaded files and saved passwords are not touched; clear them from Data management. A crash or kill cannot run it.' },
         { id: 'privacy.gpc', path: 'privacy.gpc', kind: 'bool', label: 'send the Global Privacy Control (GPC) signal (on in every preset; a request sites may ignore)',
-          help: 'GPC is exposed to page scripts as navigator.globalPrivacyControl. It blocks nothing by itself: a site that ignores it will keep tracking. It is a JavaScript-level signal only, because WebKitGTK does not let Bowser add a Sec-GPC HTTP header; servers that only read headers will not see it.' },
+          help: 'GPC is exposed to page scripts as navigator.globalPrivacyControl. It blocks nothing by itself: a site that ignores it will keep tracking. It is a JavaScript-level signal only, because WebKitGTK does not let Altrum add a Sec-GPC HTTP header; servers that only read headers will not see it.' },
         { id: 'privacy.dnt', path: 'privacy.dnt', kind: 'bool', label: 'send the Do Not Track (DNT) signal (separate from GPC; a request sites may ignore)',
           help: 'independent of GPC: turning it on never turns GPC off, and the reverse. Some sites treat DNT as a fingerprinting signal, which is why it is not enabled by default.' },
         { id: 'privacy.httpsFirst', path: 'privacy.httpsFirst', kind: 'bool', label: 'HTTPS-first navigation',
@@ -2881,11 +2881,11 @@
   function buildEngineLimits(fragment) {
     fragment.appendChild(el('div', 'dash-title', 'limits of this WebKitGTK build'));
     fragment.appendChild(el('div', 'dash-note',
-      'These network features are controlled by the browser engine and cannot be turned off by Bowser with the installed WebKitGTK (checked against 2.54.5). There are deliberately no switches for them here, because a switch the engine ignores would be misleading.'));
+      'These network features are controlled by the browser engine and cannot be turned off by Altrum with the installed WebKitGTK (checked against 2.54.5). There are deliberately no switches for them here, because a switch the engine ignores would be misleading.'));
     const list = el('div', 'dash-list');
     for (const [name, text] of [
-      ['hyperlink auditing (“ping” requests)', 'WebKitGTK 2.50 and newer always enables hyperlink auditing: clicking a link with a ping attribute sends the report even though the old enable-hyperlink-auditing setting still exists. That setting is deprecated and does nothing. Bowser cannot disable this from the engine, and does not inject script to fake a block because page script cannot be enforced reliably.'],
-      ['DNS prefetching', 'WebKitGTK 2.48 and newer deprecates the DNS prefetching setting; the setter does nothing and the getter always reports false. Bowser has no working control over it and makes no claim about what the engine, a page or the system resolver looks up before you click.'],
+      ['hyperlink auditing (“ping” requests)', 'WebKitGTK 2.50 and newer always enables hyperlink auditing: clicking a link with a ping attribute sends the report even though the old enable-hyperlink-auditing setting still exists. That setting is deprecated and does nothing. Altrum cannot disable this from the engine, and does not inject script to fake a block because page script cannot be enforced reliably.'],
+      ['DNS prefetching', 'WebKitGTK 2.48 and newer deprecates the DNS prefetching setting; the setter does nothing and the getter always reports false. Altrum has no working control over it and makes no claim about what the engine, a page or the system resolver looks up before you click.'],
     ]) {
       const row = el('div', 'dash-row');
       const main = el('div', 'dash-main');
@@ -2902,7 +2902,7 @@
   function buildNetworkLog(fragment, snap) {
     fragment.appendChild(el('div', 'dash-title', 'outbound network transparency'));
     fragment.appendChild(el('div', 'dash-note',
-      'Requests Bowser itself makes, recorded in memory for this session newest first. Page-initiated requests are made by WebKitGTK; websites can contact any host they choose and those requests are not all visible here. The log records origins, never full paths or search queries.'));
+      'Requests Altrum itself makes, recorded in memory for this session newest first. Page-initiated requests are made by WebKitGTK; websites can contact any host they choose and those requests are not all visible here. The log records origins, never full paths or search queries.'));
     const notes = Array.isArray(snap.networkNotes) ? snap.networkNotes : [];
     for (const note of notes) fragment.appendChild(el('div', 'dash-note', `· ${note}`));
     const entries = Array.isArray(snap.networkLog) ? snap.networkLog : [];
@@ -3126,7 +3126,7 @@
     fragment.appendChild(el('div', 'dash-sub', `status: ${state} · preset: ${blocking.preset || 'standard'}`));
     if (blocking.note) fragment.appendChild(el('div', 'dash-note', blocking.note));
     fragment.appendChild(el('div', 'dash-meta',
-      'Curated local host lists ship with Bowser: they name well-known analytics, ad, telemetry and social-widget hosts, are not a comprehensive filter list, and are never downloaded or updated from the network. WebKitGTK does not expose per-site blocked counts, so none are shown.'));
+      'Curated local host lists ship with Altrum: they name well-known analytics, ad, telemetry and social-widget hosts, are not a comprehensive filter list, and are never downloaded or updated from the network. WebKitGTK does not expose per-site blocked counts, so none are shown.'));
     const list = el('div', 'dash-list');
     for (const cat of cats) {
       const row = el('div', 'dash-row');
@@ -3421,7 +3421,7 @@
       case 'recovered':
         return 'a damaged database was set aside and a fresh one was created';
       case 'incompatible':
-        return 'database is from a newer Bowser — left untouched, nothing is saved this session';
+        return 'database is from a newer Altrum — left untouched, nothing is saved this session';
       case 'unavailable':
         return 'storage is unavailable this session — nothing is saved';
       default:
@@ -3437,12 +3437,12 @@
   function renderAboutPage(snap) {
     const fragment = document.createDocumentFragment();
     fragment.appendChild(el('div', 'about-lead',
-      `Bowser ${snap.version} — a terminal-inspired, keyboard-first browser for Linux. ` +
+      `Altrum Browser ${snap.version} — a terminal-inspired, keyboard-first browser for Linux. ` +
       'The browser chrome is a fixed local document; every web page runs in its own separate view that cannot reach browser data, internal pages or the browser command interface.'));
 
     const grid = el('dl', 'about-grid');
     const c = snap.config;
-    addInfo(grid, 'version', `Bowser ${snap.version}`);
+    addInfo(grid, 'version', `Altrum ${snap.version}`);
     addInfo(grid, 'engine', `${snap.engine.name} · ${snap.engine.backend}`);
     addInfo(grid, 'appearance', `theme ${c.theme.name} · font ${c.fontFamily} ${c.fontSize}px · density ${c.density}`);
     addInfo(grid, 'search', `${c.search.defaultEngine} · local suggestions only`);
@@ -3458,10 +3458,10 @@
 
     const notes = el('div', 'about-notes');
     const lines = [
-      'History, bookmarks, downloads, permissions and settings stay on this machine. There is no built-in telemetry, no advertising, no tracking, no account and no cloud sync. Every optional data-sharing and diagnostic category is off by default; Bowser has no transmission endpoint, so even enabled categories show “transmission unavailable” and nothing is sent. Local diagnostic reports stay on this machine until you export or delete them.',
+      'History, bookmarks, downloads, permissions and settings stay on this machine. There is no built-in telemetry, no advertising, no tracking, no account and no cloud sync. Every optional data-sharing and diagnostic category is off by default; Altrum has no transmission endpoint, so even enabled categories show “transmission unavailable” and nothing is sent. Local diagnostic reports stay on this machine until you export or delete them.',
       'Internal pages (new tab, history, bookmarks, downloads, settings, about) are drawn by the privileged chrome document. Web pages never receive access to browser data, internal pages or the browser command interface. Camera, microphone, geolocation, notification and other site permission requests are denied by default and only reach a page after you explicitly allow them for that origin.',
       'Downloads are saved to the destination you choose under sanitized, collision-free names. A completed download is opened only when you press [open]; nothing is executed automatically. WebKitGTK does not support pausing or resuming a download, so those controls are not offered.',
-      'Browser data lives under $XDG_CONFIG_HOME/bowser and $XDG_DATA_HOME/bowser; WebKit keeps its own cache and site storage separately.',
+      'The paths above show the active profile. Existing Bowser profiles keep their original directories.',
     ];
     for (const line of lines) notes.appendChild(el('p', '', line));
     fragment.appendChild(notes);
@@ -6994,7 +6994,7 @@
   // Native entry points
   // ---------------------------------------------------------------------
 
-  window.__bowserReceive = function receive(next) {
+  window.__altrumReceive = function receive(next) {
     if (!next || typeof next !== 'object') return;
     state.snapshot = next;
     applyConfig(next.config);
@@ -7045,7 +7045,7 @@
     syncArtTimer();
   };
 
-  window.__bowserEvent = function event(ev) {
+  window.__altrumEvent = function event(ev) {
     if (!ev || typeof ev !== 'object') return;
     switch (ev.type) {
       case 'focus_omnibox':

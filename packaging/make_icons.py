@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate Bowser's application icons (PNG) with Pillow.
+"""Generate Altrum's application icons (PNG) with Pillow.
 
 The mark is deliberately simple: a near-black rounded tile with the amber
-outline and accent colour of Bowser's default "carbon" palette and a
-monospace "B" followed by a block cursor. Run from the repository root:
+outline and accent colour of Altrum's default "carbon" palette and a
+monospace "A" followed by a block cursor. Run from the repository root:
     python3 packaging/make_icons.py
-Outputs packaging/icons/bowser-{64,128,256}.png.
+Outputs packaging/icons/altrum-{64,128,256}.png.
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -47,7 +47,7 @@ def render(size):
             break
     if font is None:
         font = ImageFont.load_default()
-    text = 'B'
+    text = 'A'
     box = d.textbbox((0, 0), text, font=font)
     tw, th = box[2] - box[0], box[3] - box[1]
     cursor_w = int(n * 0.085)
@@ -66,8 +66,8 @@ def render(size):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for size in (64, 128, 256):
-        render(size).save(OUT / ('bowser-%d.png' % size), optimize=True)
-        print('wrote', OUT / ('bowser-%d.png' % size))
+        render(size).save(OUT / ('altrum-%d.png' % size), optimize=True)
+        print('wrote', OUT / ('altrum-%d.png' % size))
 
 
 if __name__ == '__main__':

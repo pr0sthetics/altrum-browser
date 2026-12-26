@@ -1,5 +1,8 @@
 # Performance — Phases 4 and 5
 
+> Historical record from before the rename to **Altrum Browser**. The original
+> Bowser names, paths and measurements identify the builds that were tested.
+
 This document records how the artwork renderer and the surrounding browser
 were measured, what changed, what it bought, and where the costs still are.
 Every number below comes from a script run in the development environment on

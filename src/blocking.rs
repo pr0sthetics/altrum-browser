@@ -1,15 +1,15 @@
 //! Local content-blocking rules for WebKitGTK's content filter.
 //!
-//! Bowser bundles its own locally authored rule sets (no third-party list is
+//! Altrum bundles its own locally authored rule sets (no third-party list is
 //! copied or downloaded). The host lists name well-known analytics, ad,
 //! telemetry and social-widget endpoints; they are a curated starter set, not
 //! a comprehensive filter list, and they do not try to cover every tracker.
 //! Rules are compiled into the JSON format WebKitGTK's content filter store
 //! accepts and applied to site views with WebKit's native blocker. Nothing is
-//! fetched or updated at runtime: the rules ship with each Bowser release,
+//! fetched or updated at runtime: the rules ship with each Altrum release,
 //! there is no remote list subscription, and this module is transparent about
 //! what they contain. WebKitGTK does not report how many requests it blocked,
-//! so Bowser never shows a count.
+//! so Altrum never shows a count.
 
 use serde::Serialize;
 
@@ -462,7 +462,7 @@ pub fn status(config: &BlockingConfig) -> BlockingStatus {
         all_categories,
         exceptions: config.exceptions.clone(),
         blocked_count_available: false,
-        note: "Curated host lists bundled with Bowser: no list download, no automatic updates. This is not a comprehensive filter list. WebKitGTK does not report how many requests it blocked, so no blocked count is shown.",
+        note: "Curated host lists bundled with Altrum: no list download, no automatic updates. This is not a comprehensive filter list. WebKitGTK does not report how many requests it blocked, so no blocked count is shown.",
     }
 }
 

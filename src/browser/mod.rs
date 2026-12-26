@@ -63,7 +63,7 @@ mod canvas_impl {
 
     #[glib::object_subclass]
     impl ObjectSubclass for Canvas {
-        const NAME: &'static str = "BowserCanvas";
+        const NAME: &'static str = "AltrumCanvas";
         type Type = super::Canvas;
         type ParentType = gtk::Fixed;
     }
@@ -162,7 +162,7 @@ pub fn build_chrome(
 ) -> Result<WebView, String> {
     let nav_sink = sink.clone();
     let builder = WebViewBuilder::new_with_web_context(ctx)
-        .with_id("bowser-chrome")
+        .with_id("altrum-chrome")
         .with_bounds(rect(0, 0, width, height))
         .with_background_color(CHROME_BG)
         .with_focused(true)
@@ -471,7 +471,7 @@ fn install_load_and_security_hooks(widget: &webkit2gtk::WebView, tab_id: u64, si
 
     // Certificate failures: report them and return `false` so the load fails.
     // Returning `true` would mean "handled" and let a page load over an
-    // invalid certificate, which Bowser never does.
+    // invalid certificate, which Altrum never does.
     let tls_sink = sink.clone();
     widget.connect_load_failed_with_tls_errors(
         move |_webview, failing_uri, _certificate, flags| {
@@ -786,7 +786,7 @@ pub struct DownloadBridge {
     /// downloads still work (with live progress) without persistence.
     next_local_id: Rc<Cell<i64>>,
     /// Instance id recorded as the owner of new download rows, so another
-    /// Bowser starting on the same profile never marks our active downloads
+    /// Altrum starting on the same profile never marks our active downloads
     /// interrupted.
     owner: Rc<RefCell<String>>,
     /// Non-persistent download records (negative ids), newest last.
@@ -916,7 +916,7 @@ impl DownloadBridge {
         // context gets the handler exactly once even though private views
         // each bring their own ephemeral context (and a context's pointer
         // may be reused after it is freed).
-        static KEY: &[u8] = b"bowser-download-hook\0";
+        static KEY: &[u8] = b"altrum-download-hook\0";
         let raw: *mut webkit2gtk::ffi::WebKitWebContext = ctx.to_glib_none().0;
         let object = raw as *mut gtk::glib::gobject_ffi::GObject;
         unsafe {
@@ -1004,7 +1004,7 @@ impl DownloadBridge {
             Some(store) => match store.insert_download_owned(&new, &owner) {
                 Ok(id) => Some(id),
                 Err(error) => {
-                    eprintln!("bowser: could not record download: {error}");
+                    eprintln!("altrum: could not record download: {error}");
                     None
                 }
             },
@@ -1180,7 +1180,7 @@ impl DownloadBridge {
         if id > 0 {
             if let Some(store) = &self.store {
                 if let Err(error) = store.set_download_destination(id, &saved_name, &path_text) {
-                    eprintln!("bowser: could not record download destination: {error}");
+                    eprintln!("altrum: could not record download destination: {error}");
                 }
             }
         } else {
@@ -1364,7 +1364,7 @@ impl DownloadBridge {
                     reason,
                     finished_at,
                 ) {
-                    eprintln!("bowser: could not record finished download: {error}");
+                    eprintln!("altrum: could not record finished download: {error}");
                 }
                 let _ = store.prune_downloads(MAX_DOWNLOAD_ROWS);
             }
@@ -1399,7 +1399,7 @@ impl DownloadBridge {
 }
 
 /// Open `path` with the system's default handler. Only called from an
-/// explicit user command for a completed download; Bowser itself never
+/// explicit user command for a completed download; Altrum itself never
 /// launches a downloaded file.
 pub fn open_path(path: &str) -> Result<(), String> {
     let uri = gtk::glib::filename_to_uri(path, None).map_err(|error| error.to_string())?;

@@ -4,12 +4,12 @@
 //!
 //! History search needs case-insensitive substring matching across several
 //! terms ordered by recency over tens of thousands of rows, plus atomic
-//! multi-row imports and safe concurrent access from several Bowser
+//! multi-row imports and safe concurrent access from several Altrum
 //! instances. A bundled SQLite (via `rusqlite`) gives indexed queries,
 //! transactions, rollback-journal durability and cross-process locking in a
 //! single well-audited dependency, with no server to run. The database file
 //! lives at
-//! `$XDG_DATA_HOME/bowser/bowser.db` inside the owner-only app data directory.
+//! `$XDG_DATA_HOME/altrum/altrum.db` inside the owner-only app data directory.
 //!
 //! # Schema and compatibility
 //!
@@ -127,7 +127,7 @@ pub enum StoreStatus {
     /// The old file was unusable; it was kept as a backup and a fresh
     /// database was created. The message names the backup path.
     Recovered(String),
-    /// The file belongs to a newer Bowser; it was left untouched and no
+    /// The file belongs to a newer Altrum; it was left untouched and no
     /// database is available this run.
     Incompatible(String),
     /// Persistence is unavailable for another reason (permissions, busy
@@ -166,7 +166,7 @@ fn db_err(error: rusqlite::Error) -> String {
                 ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked
             ) =>
         {
-            "browser database is busy (another Bowser may be writing); try again".into()
+            "browser database is busy (another Altrum may be writing); try again".into()
         }
         rusqlite::Error::SqliteFailure(failure, _)
             if failure.code == ErrorCode::ReadOnly
@@ -280,7 +280,7 @@ impl Store {
                         sidecar.push(suffix);
                         let sidecar = PathBuf::from(sidecar);
                         if fs::symlink_metadata(&sidecar).is_ok() {
-                            // `bowser.db-wal` -> `bowser.db-wal.invalid`.
+                            // `altrum.db-wal` -> `altrum.db-wal.invalid`.
                             let _ = crate::storage::move_aside_append(&sidecar, ".invalid");
                         }
                     }
@@ -403,9 +403,9 @@ impl Store {
         );
         let mut args: Vec<rusqlite::types::Value> = vec![scope.as_str().to_string().into()];
         for term in &terms {
-            // bowser_fold is Unicode lowercasing (SQLite LIKE folds ASCII only).
+            // altrum_fold is Unicode lowercasing (SQLite LIKE folds ASCII only).
             sql.push_str(
-                " AND (bowser_fold(title) LIKE ? ESCAPE '\\' OR bowser_fold(url) LIKE ? ESCAPE '\\')",
+                " AND (altrum_fold(title) LIKE ? ESCAPE '\\' OR altrum_fold(url) LIKE ? ESCAPE '\\')",
             );
             let pattern = history::like_pattern(term);
             args.push(pattern.clone().into());
@@ -532,7 +532,7 @@ impl Store {
         let mut args: Vec<rusqlite::types::Value> = Vec::new();
         for term in &terms {
             sql.push_str(
-                " AND (bowser_fold(title) LIKE ? ESCAPE '\\' OR bowser_fold(url) LIKE ? ESCAPE '\\' OR bowser_fold(folder) LIKE ? ESCAPE '\\' OR bowser_fold(tags) LIKE ? ESCAPE '\\')",
+                " AND (altrum_fold(title) LIKE ? ESCAPE '\\' OR altrum_fold(url) LIKE ? ESCAPE '\\' OR altrum_fold(folder) LIKE ? ESCAPE '\\' OR altrum_fold(tags) LIKE ? ESCAPE '\\')",
             );
             let pattern = history::like_pattern(term);
             for _ in 0..4 {
@@ -840,7 +840,7 @@ impl Store {
     /// Downloads left in `downloading` whose owner is not a live instance
     /// (no owner, crashed process, or an instance that unregistered) can never
     /// resume: mark them `interrupted`. Downloads owned by another running
-    /// Bowser instance are left alone.
+    /// Altrum instance are left alone.
     pub fn mark_interrupted_downloads(&self, now: i64) -> Result<usize, String> {
         let conn = self.conn.borrow();
         let alive = {
@@ -1100,7 +1100,7 @@ fn restrict_permissions(path: &Path) {
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o600));
-        // Legacy WAL/SHM sidecars (from files written by older Bowser builds
+        // Legacy WAL/SHM sidecars (from files written by older Altrum builds
         // or copied in by hand) are created with the process umask, usually
         // 0644; the 0700 directory already hides them, and this also drops
         // the group/other bits while they are present. The rollback journal
@@ -1258,7 +1258,7 @@ fn inspect_and_prepare(path: &Path, existed: bool) -> Result<Prepared, Corrupt> 
             )))
         }
     };
-    // Bounded wait so a second Bowser instance writing at the same moment
+    // Bounded wait so a second Altrum instance writing at the same moment
     // does not fail immediately.
     if let Err(error) = conn.busy_timeout(std::time::Duration::from_millis(3000)) {
         return Ok(Prepared::Unavailable(format!(
@@ -1268,7 +1268,7 @@ fn inspect_and_prepare(path: &Path, existed: bool) -> Result<Prepared, Corrupt> 
     // Unicode-aware case folding for history and bookmark search. SQLite's
     // built-in LIKE/lower() only fold ASCII.
     if let Err(error) = conn.create_scalar_function(
-        "bowser_fold",
+        "altrum_fold",
         1,
         rusqlite::functions::FunctionFlags::SQLITE_UTF8
             | rusqlite::functions::FunctionFlags::SQLITE_DETERMINISTIC,
@@ -1295,7 +1295,7 @@ fn inspect_and_prepare(path: &Path, existed: bool) -> Result<Prepared, Corrupt> 
     if version > SCHEMA_VERSION {
         drop(conn);
         return Ok(Prepared::Incompatible(format!(
-            "browser data was created by a newer Bowser (schema {version}, this version understands {SCHEMA_VERSION}); it was left untouched and history, bookmarks and downloads will not be saved in this window"
+            "browser data was created by a newer Altrum (schema {version}, this version understands {SCHEMA_VERSION}); it was left untouched and history, bookmarks and downloads will not be saved in this window"
         )));
     }
     if existed && version > 0 {
@@ -1310,14 +1310,14 @@ fn inspect_and_prepare(path: &Path, existed: bool) -> Result<Prepared, Corrupt> 
             }
         }
     } else if version == 0 && existed {
-        // Version 0 means "never initialised by Bowser". Refuse to touch a
+        // Version 0 means "never initialised by Altrum". Refuse to touch a
         // file that already contains foreign tables or views.
         match table_count(&conn) {
             Ok(0) => {}
             Ok(_) => {
                 drop(conn);
                 return Ok(Prepared::Unavailable(format!(
-                    "{} contains a database Bowser does not recognise; it was left untouched and history, bookmarks and downloads will not be saved",
+                    "{} contains a database Altrum does not recognise; it was left untouched and history, bookmarks and downloads will not be saved",
                     path.display()
                 )));
             }
@@ -1388,7 +1388,7 @@ mod tests {
     fn temp_dir(tag: &str) -> PathBuf {
         let n = COUNTER.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "bowser-store-{tag}-{}-{n}-{}",
+            "altrum-store-{tag}-{}-{n}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -1401,7 +1401,7 @@ mod tests {
 
     fn open_temp(tag: &str) -> (Store, PathBuf) {
         let dir = temp_dir(tag);
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         let (store, status) = Store::open(&path);
         assert_eq!(status, StoreStatus::Created);
         (store.unwrap(), dir)
@@ -1420,7 +1420,7 @@ mod tests {
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            let mode = fs::metadata(dir.join("bowser.db"))
+            let mode = fs::metadata(dir.join("altrum.db"))
                 .unwrap()
                 .permissions()
                 .mode()
@@ -1431,7 +1431,7 @@ mod tests {
         }
         drop(store);
         // Reopening an existing v1 database is not a "created" event.
-        let (again, status) = Store::open(&dir.join("bowser.db"));
+        let (again, status) = Store::open(&dir.join("altrum.db"));
         assert_eq!(status, StoreStatus::Opened);
         assert_eq!(again.unwrap().history_count(Scope::Normal).unwrap(), 1);
         let _ = fs::remove_dir_all(&dir);
@@ -1500,7 +1500,7 @@ mod tests {
     #[test]
     fn empty_version_zero_database_is_initialised_as_v1() {
         let dir = temp_dir("migrate");
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         {
             // sqlite3 creates a zero-byte file only on first write; force a
             // real empty database file with no tables and user_version 0.
@@ -1526,7 +1526,7 @@ mod tests {
     #[test]
     fn newer_schema_is_left_completely_untouched() {
         let dir = temp_dir("newer");
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         {
             let conn = Connection::open(&path).unwrap();
             conn.execute_batch(
@@ -1539,20 +1539,20 @@ mod tests {
         let (store, status) = Store::open(&path);
         assert!(store.is_none());
         assert!(matches!(status, StoreStatus::Incompatible(_)));
-        assert!(status.notice().unwrap().contains("newer Bowser"));
+        assert!(status.notice().unwrap().contains("newer Altrum"));
         assert_eq!(
             fs::read(&path).unwrap(),
             before,
             "file bytes must not change"
         );
-        assert!(!dir.join("bowser.db.invalid").exists());
+        assert!(!dir.join("altrum.db.invalid").exists());
         let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
-    fn foreign_database_without_bowser_version_is_not_touched() {
+    fn foreign_database_without_altrum_version_is_not_touched() {
         let dir = temp_dir("foreign");
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         {
             let conn = Connection::open(&path).unwrap();
             conn.execute_batch(
@@ -1571,21 +1571,21 @@ mod tests {
     #[test]
     fn corrupt_database_is_moved_aside_and_replaced() {
         let dir = temp_dir("corrupt");
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         let garbage = b"this is definitely not a sqlite database".repeat(50);
         fs::write(&path, &garbage).unwrap();
-        fs::write(dir.join("bowser.db-wal"), b"stale wal").unwrap();
+        fs::write(dir.join("altrum.db-wal"), b"stale wal").unwrap();
         let (store, status) = Store::open(&path);
         assert!(matches!(status, StoreStatus::Recovered(_)), "{status:?}");
         let message = status.notice().unwrap();
-        assert!(message.contains("bowser.db.invalid"), "{message}");
-        assert_eq!(fs::read(dir.join("bowser.db.invalid")).unwrap(), garbage);
+        assert!(message.contains("altrum.db.invalid"), "{message}");
+        assert_eq!(fs::read(dir.join("altrum.db.invalid")).unwrap(), garbage);
         // SQLite may consume or rewrite a stale WAL while attempting to open
         // a corrupt database, so sidecar backups are best effort; the main
         // file's original bytes are always preserved.
-        if dir.join("bowser.db-wal.invalid").exists() {
+        if dir.join("altrum.db-wal.invalid").exists() {
             assert_eq!(
-                fs::read(dir.join("bowser.db-wal.invalid")).unwrap(),
+                fs::read(dir.join("altrum.db-wal.invalid")).unwrap(),
                 b"stale wal"
             );
         }
@@ -1600,9 +1600,9 @@ mod tests {
         fs::write(&path, b"garbage again").unwrap();
         let (store2, status2) = Store::open(&path);
         assert!(matches!(status2, StoreStatus::Recovered(_)));
-        assert_eq!(fs::read(dir.join("bowser.db.invalid")).unwrap(), garbage);
+        assert_eq!(fs::read(dir.join("altrum.db.invalid")).unwrap(), garbage);
         assert_eq!(
-            fs::read(dir.join("bowser.db.invalid.1")).unwrap(),
+            fs::read(dir.join("altrum.db.invalid.1")).unwrap(),
             b"garbage again"
         );
         assert!(store2.is_some());
@@ -1612,7 +1612,7 @@ mod tests {
     #[test]
     fn a_directory_at_the_database_path_disables_persistence_without_touching_it() {
         let dir = temp_dir("dir");
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         fs::create_dir(&path).unwrap();
         let (store, status) = Store::open(&path);
         assert!(store.is_none());
@@ -2048,7 +2048,7 @@ mod tests {
     #[test]
     fn two_instances_share_one_database_safely() {
         let dir = temp_dir("concurrent");
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         let (first, status) = Store::open(&path);
         assert_eq!(status, StoreStatus::Created);
         let first = first.unwrap();
@@ -2110,7 +2110,7 @@ mod tests {
         // under the browser. With the rollback journal nothing is delegated
         // to a sidecar, so the store stays attached to the database file.
         let dir = temp_dir("fdclose");
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         let (store, status) = Store::open(&path);
         assert!(matches!(status, StoreStatus::Created));
         let store = store.unwrap();
@@ -2134,7 +2134,7 @@ mod tests {
         );
 
         // Another connection opens, reads and closes (a second instance or a
-        // tool looking at the database while Bowser is running).
+        // tool looking at the database while Altrum is running).
         {
             let other = Connection::open(&path).unwrap();
             let count: i64 = other
@@ -2187,7 +2187,7 @@ mod tests {
     #[test]
     fn migrates_v1_database_to_v2_preserving_history_bookmarks_and_downloads() {
         let dir = temp_dir("migrate-v2");
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         {
             let conn = Connection::open(&path).unwrap();
             conn.execute_batch(SCHEMA_V1).unwrap();
@@ -2262,7 +2262,7 @@ mod tests {
     #[test]
     fn download_ownership_keeps_live_instance_rows_and_recovers_orphans() {
         let dir = temp_dir("owners");
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         let (first, _) = Store::open(&path);
         let first = first.unwrap();
         let (second, _) = Store::open(&path);
@@ -2409,7 +2409,7 @@ mod tests {
     #[test]
     fn permission_revoked_in_one_instance_is_immediately_visible_to_another() {
         let dir = temp_dir("permission-sync");
-        let path = dir.join("bowser.db");
+        let path = dir.join("altrum.db");
         let (first, _) = Store::open(&path);
         let first = first.unwrap();
         let (second, _) = Store::open(&path);

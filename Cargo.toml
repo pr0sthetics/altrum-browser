@@ -1,9 +1,9 @@
 [package]
-name = "bowser"
+name = "altrum"
 version = "0.1.0-alpha.1"
 edition = "2021"
 rust-version = "1.92"
-description = "A terminal-inspired desktop web browser"
+description = "Altrum Browser, a terminal-inspired desktop web browser for Linux"
 license = "MIT"
 readme = "README.md"
 publish = false

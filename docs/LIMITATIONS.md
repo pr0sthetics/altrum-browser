@@ -38,7 +38,7 @@ marked **(Phase 4)**, items added or changed in Phase 5 are marked
   write history or download rows.
 - **History and bookmark search** is SQLite `LIKE` with `%term%` over the
   title and URL (and for bookmarks folder and tags) after Unicode lowercasing
-  through the `bowser_fold` SQL function (see [History recording](ARCHITECTURE.md#1011-history-recording)). Because
+  through the `altrum_fold` SQL function (see [History recording](ARCHITECTURE.md#1011-history-recording)). Because
   the pattern starts with `%`, a query with *no* matches scans the whole table
   and folds every row: **≈42 ms** measured for 50,000 history rows (p95 49 ms;
   the same scan was ≈23 ms before the Unicode fold was added), growing
@@ -82,15 +82,15 @@ marked **(Phase 4)**, items added or changed in Phase 5 are marked
   untested against a real service. A missing or unreadable `[consent]` table
   loads as all-off.
 - **Outbound log blind spots.** The log is in memory only (newest 200 entries,
-  cleared on exit or with its clear button) and records only what Bowser
+  cleared on exit or with its clear button) and records only what Altrum
   itself initiates and sees: top-level navigations, searches you submit, and
   diagnostic attempts (recorded as "transmission unavailable"). An entry holds
   the destination origin, never the full URL or the query. Requests made by
   page content (images, scripts, XHR, fonts) and WebKitGTK's own internal
-  network activity are not visible to Bowser and are not listed; the dashboard
+  network activity are not visible to Altrum and are not listed; the dashboard
   says so under what the log cannot see. It is a transparency aid, not a
   packet capture.
-- **Private windows are not anonymity.** A private window is a separate Bowser
+- **Private windows are not anonymity.** A private window is a separate Altrum
   process with its own ephemeral WebKit session: no history rows, no session
   restore, no omnibox history suggestions, no stored permission decisions and
   no persistent download rows, and its web processes exit with the window.
@@ -109,7 +109,7 @@ marked **(Phase 4)**, items added or changed in Phase 5 are marked
   ignores them: **hyperlink auditing** is always enabled since WebKitGTK
   2.50 (a real click on a `<a ping>` link sent its `POST` on 2.54.5 even
   with the old switch off), and `enable-dns-prefetching` is a deprecated
-  no-op since 2.48 whose getter always reports `FALSE`. Bowser shows a
+  no-op since 2.48 whose getter always reports `FALSE`. Altrum shows a
   read-only engine-limits note instead of controls that do nothing, and old
   config keys are ignored with a warning. WebKitGTK exposes no
   referrer-policy, DNS-over-HTTPS/secure-DNS or automatic
@@ -122,13 +122,13 @@ marked **(Phase 4)**, items added or changed in Phase 5 are marked
   (`localhost`, `.local`, `.lan`, `.internal`, `.home.arpa`, single-label
   hostnames, …) so routers and local development servers are not upgraded.
   HTTPS-first is not HSTS and gives no protection against a first request
-  that is downgraded before Bowser sees the URL.
+  that is downgraded before Altrum sees the URL.
 - **Permissions limits (updated Phase 5).** The prompt covers the eight
-  request kinds Bowser names (camera, microphone, geolocation, notifications,
+  request kinds Altrum names (camera, microphone, geolocation, notifications,
   pointer lock, device information, DRM/media keys and clipboard) for the exact
   origin `scheme://host:port`; subdomains are not grouped and
   `http://host:port` and `https://host:port` are different origins. There is
-  no generic `other` grant: a WebKit request class Bowser does not name is
+  no generic `other` grant: a WebKit request class Altrum does not name is
   denied without a prompt and never stored. A request is bound to the tab,
   document generation and origin that asked: a reload, navigation,
   same-origin navigation, tab close or web-process termination makes it
@@ -139,7 +139,7 @@ marked **(Phase 4)**, items added or changed in Phase 5 are marked
 - **(Phase 5) Embedded frames are denied.** If the page that asks contains
   any `iframe`, `frame`, `object`, `embed` or `fencedframe` element or
   script-created child frame, permission requests from it are denied with an
-  explanation, because WebKitGTK does not tell Bowser which frame made the
+  explanation, because WebKitGTK does not tell Altrum which frame made the
   request for most request types. This is deliberate: a frame's request is
   never attributed to the top-level origin. The cost is that a top-level
   page with any embedded frame cannot obtain geolocation, notifications,
@@ -172,17 +172,17 @@ marked **(Phase 4)**, items added or changed in Phase 5 are marked
   Since Phase 5.1 it clears only when the **last normal window** using the
   profile closes: earlier normal windows closing leave a pending request and
   do not clear data a live window is using. If WebKitGTK reports a failed
-  clear, or the coordination files under `data/bowser/` cannot be written or
+  clear, or the coordination files under `data/altrum/` cannot be written or
   checked, the window stays open with a notice and the data may still be
   present. Coordination uses advisory `flock` on a local profile directory;
-  it assumes cooperating Bowser instances and a filesystem where `flock`
+  it assumes cooperating Altrum instances and a filesystem where `flock`
   works. Forcing a real WebKitGTK clear failure was not possible in the test
   environment, so that branch is covered by unit tests and code inspection,
   not by an end-to-end test. Site-data clearing never touches history,
   bookmarks, downloads, permission decisions or files on disk — those have
   their own controls.
 - **Content blocking limits.** Rules are a small curated set bundled with
-  Bowser — 118 rules in four categories (38 tracker, 41 advertising, 21
+  Altrum — 118 rules in four categories (38 tracker, 41 advertising, 21
   telemetry and 18 social: 13 hosts and 5 path rules); `standard` enables
   100, `strict` enables all 118 and `custom` enables the categories you
   tick. Nothing is downloaded or
@@ -212,7 +212,7 @@ marked **(Phase 4)**, items added or changed in Phase 5 are marked
 - **Downloads** rely on WebKitGTK 2.54.5's download API: there is **no pause
   or resume** (the API has no such operation) and no automatic retry, so a
   failed or cancelled transfer must be started again from the page. A row
-  left `downloading` by a Bowser that was killed or crashed is marked
+  left `downloading` by a Altrum that was killed or crashed is marked
   `interrupted` at the next launch **only when its owning instance is no
   longer alive** (the pid is gone, the process start token changed, or its
   30-second heartbeat is older than 120 s) — a second instance starting while
@@ -227,26 +227,26 @@ marked **(Phase 4)**, items added or changed in Phase 5 are marked
   transfer (failed, partial file removed). Real disk-full at the filesystem
   level was not exercised here. `[open]` and `[folder]` delegate to the
   system's default handler / `xdg-open`, so what happens depends on your
-  desktop; Bowser never executes a downloaded file itself. With `ask = true`
+  desktop; Altrum never executes a downloaded file itself. With `ask = true`
   the GTK save dialog does its own overwrite confirmation; the path it returns
   is used as chosen.
 - **Native dialogs.** Bookmark import and `ask = true` downloads use GTK's
-  native file chooser, which is modal and not themeable by Bowser; the import
+  native file chooser, which is modal and not themeable by Altrum; the import
   dialog starts in the data directory.
 - **Corrupt or newer database.** A corrupt database is moved aside and
   replaced with an empty one; its rows are not recovered. A database from a
-  newer Bowser disables persistence for the session (nothing is recorded,
-  nothing is overwritten) until a newer Bowser or a backup handles it. A
+  newer Altrum disables persistence for the session (nothing is recorded,
+  nothing is overwritten) until a newer Altrum or a backup handles it. A
   database the store cannot interpret is never "repaired" automatically.
 - **Pop-ups lose their opener** (see above), and a page opening tabs in a burst
   is limited to 3 per second.
 - **One navigation policy for every frame.** Blocking non-web schemes in
   subframes also blocks `data:` iframes; `about:srcdoc` stays allowed.
   `file:` and `javascript:` URLs are refused/executed by WebKitGTK itself
-  without a Bowser notice.
+  without a Altrum notice.
 - **Session limits.** Saves are debounced (~2 s) and on clean exit, so a crash
   can lose the last moment of tab changes; scroll position, forms and
-  navigation history are not restored. A session from a newer Bowser is left
+  navigation history are not restored. A session from a newer Altrum is left
   untouched and this version runs read-only, so it will not save until the
   file is removed or replaced. Only one instance per profile writes the
   session; other instances on the same profile run read-only with a notice.
@@ -269,7 +269,7 @@ marked **(Phase 4)**, items added or changed in Phase 5 are marked
   development environment.
 - **Undecorated window.** Moving and resizing rely on the window manager
   supporting the standard X11 move/resize requests. If your desktop does not,
-  start with `BOWSER_NATIVE_DECORATIONS=1`. After maximize/unmaximize the
+  start with `ALTRUM_NATIVE_DECORATIONS=1`. After maximize/unmaximize the
   restored size is chosen by the window manager.
 - **New-tab animation cost** on software-rendered systems: **(Phase 4)** it
   stops when the new-tab page is not visible, an overlay is open or the window

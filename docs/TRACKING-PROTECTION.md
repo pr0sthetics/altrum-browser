@@ -4,10 +4,10 @@ Phase 4 asked two things: evaluate reputable filter lists (EasyList,
 EasyPrivacy) for licensing, compatibility, coverage, false positives,
 overhead and updates; and integrate them only if licences and attribution
 are settled and the engine can use them faithfully. This document records
-what was measured, what Bowser ships today, and why no third-party list is
+what was measured, what Altrum ships today, and why no third-party list is
 bundled.
 
-**Phase 5 status (2026-12-25): nothing has changed in what ships.** Bowser
+**Phase 5 status (2026-12-25): nothing has changed in what ships.** Altrum
 still applies only its locally authored curated rules; no EasyList or
 EasyPrivacy data is bundled, downloaded, parsed or converted at runtime, and
 the list licence question is still an open owner decision (there is no
@@ -17,13 +17,13 @@ that block it; section 7 records why automatic tracking-parameter removal is
 not implemented. No blocked-request counts are claimed anywhere, because
 WebKitGTK does not report them.
 
-## 1. What Bowser ships today
+## 1. What Altrum ships today
 
 Tracking protection is implemented in `src/blocking.rs` as **locally authored
 curated host lists bundled with the binary**, compiled at runtime into
 WebKitGTK's native content-blocker JSON and applied to site views through
 `WebKitUserContentFilterStore`. There is no list download and no automatic
-update: the rules ship with each Bowser release, and the settings page says
+update: the rules ship with each Altrum release, and the settings page says
 so.
 
 | Category | Hosts | Path rules | Standard | Strict |
@@ -45,7 +45,7 @@ so.
   (for example `facebook.com/tr`, `google.com/js/plusone`). Blocking applies
   to all resource types WebKitGTK matches for `block` rules.
 - **Honest limits shown in the UI**: WebKitGTK does not report how many
-  requests it blocked, so Bowser never displays a blocked count
+  requests it blocked, so Altrum never displays a blocked count
   (`blocked_count_available: false`). The status note says these are curated
   host lists, not a comprehensive filter list, with no list download or
   automatic update.
@@ -94,10 +94,10 @@ the attribution *"The EasyList authors (https://easylist.to/)"*. Externally
 hosted subscriptions referenced by the repository are not covered by that
 licence.
 
-Consequences for Bowser:
+Consequences for Altrum:
 
-- **CC BY-SA is share-alike.** A converted rule set shipped inside Bowser's
-  binary or data files is arguably an adaptation, so distributing Bowser
+- **CC BY-SA is share-alike.** A converted rule set shipped inside Altrum's
+  binary or data files is arguably an adaptation, so distributing Altrum
   with converted EasyList data could carry share-alike obligations on the
   converted data and requires clear attribution. The GPLv3 alternative has
   its own copyleft consequences. `Cargo.toml` declares `license = "MIT"` and
@@ -107,7 +107,7 @@ Consequences for Bowser:
   decision**, not something to settle quietly in a feature patch.
 - Attribution for converted data (and for any list bundled in Phase 5)
   must be visible to users in the settings page and in a NOTICE/CREDITS
-  file, and the list version and date must be recorded. Today Bowser has no
+  file, and the list version and date must be recorded. Today Altrum has no
   third-party attribution file and no list version metadata.
 
 ### 2.2 Compatibility with WebKitGTK's content blocker
@@ -121,7 +121,7 @@ is strictly narrower than Adblock Plus syntax:
   the pattern. **No alternation `|`, no numeric quantifiers, no shorthand
   classes `\d`/`\w`, no lookaround.** A rule with those is rejected by
   WebKitGTK; a single bad pattern can make the whole rule set fail to
-  compile. Bowser's own generated rules avoid backslashes and disjunctions
+  compile. Altrum's own generated rules avoid backslashes and disjunctions
   for exactly this reason (unit test
   `no_generated_rule_uses_a_disjunction_or_escape`).
 - Resource types are the fixed set `document`, `image`, `style-sheet`,
@@ -150,7 +150,7 @@ is strictly narrower than Adblock Plus syntax:
 ### 2.3 Coverage and false positives
 
 - EasyList + EasyPrivacy together contain 115,858 network block filters
-  (before deduplication) on this snapshot, against Bowser's 118 host/path
+  (before deduplication) on this snapshot, against Altrum's 118 host/path
   rules. Even
   after conversion skips, coverage of real-world trackers would be a step
   change: tag managers, pixels, fingerprinting scripts, CNAME cloaks via
@@ -171,7 +171,7 @@ is strictly narrower than Adblock Plus syntax:
 - Authored host rules compile to ~118 patterns and are negligible. A
   converted EasyList + EasyPrivacy set is on the order of 100,000+ rules;
   WebKitGTK compiles it into its content-filter store and matches natively in
-  the network process. This was **not benchmarked in Bowser** — the engine
+  the network process. This was **not benchmarked in Altrum** — the engine
   cost would need measuring (rule compile time on first run, memory in the
   network process, page-load delta) before shipping.
 - Lists change daily (EasyList header says "Expires: 4 days"). Bundling a
@@ -221,20 +221,20 @@ is strictly narrower than Adblock Plus syntax:
 | Blocking by host/path (curated) | Implemented | 4 categories, standard/strict/custom, 256 per-site exceptions, bundled only |
 | EasyList/EasyPrivacy rules | Not bundled | See §2.5 |
 | Cosmetic filtering / element hiding | Not implemented | No `css-display-none` rules; page layout is untouched |
-| Scriptlets, redirect rules, `removeparam` | Not implemented | WebKit content blocker has no counterpart for most of these; tracking-parameter stripping would have to be done by Bowser rewriting URLs, which breaks signed URLs and is skipped this phase with this justification |
+| Scriptlets, redirect rules, `removeparam` | Not implemented | WebKit content blocker has no counterpart for most of these; tracking-parameter stripping would have to be done by Altrum rewriting URLs, which breaks signed URLs and is skipped this phase with this justification |
 | Third-party cookie blocking | Implemented (`cookie_policy`) | **Default since Phase 5: `block_third_party`** (Standard, Strict); `block_all` in Maximum; `allow` remains selectable (and old config files that say `allow` keep it) |
 | Intelligent Tracking Prevention (ITP) | Implemented, default on | WebKitGTK's built-in; interacts with the cookie policy |
 | Global Privacy Control (GPC) | Implemented as JS signal, **default on since Phase 5** | `navigator.globalPrivacyControl` in every frame at document start; **not** an HTTP `Sec-GPC` header |
 | Do Not Track (DNT) | Implemented as JS signal, default off (on in Strict and Maximum) | Independent of GPC; `navigator.doNotTrack = "1"`, `window.doNotTrack = "1"`; **not** a `DNT` HTTP header |
 | HTTPS-first | Implemented, **default on since Phase 5** | Typed or omnibox-loaded `http://` addresses are tried over https first; skipped for local/private network hosts; falls back once on connection failure, never on a certificate error |
-| Referrer control | Not offered | Bowser sets `referrer-policy: no-referrer` on its own `browser://` responses only; WebKitGTK exposes no global referrer setting |
-| Storage isolation / partitioning | WebKitGTK default + ITP | Bowser does not add its own partitioning layer |
-| Link auditing (`ping`) | **Always enabled by WebKitGTK 2.50+; no Bowser control** | The engine setting is a deprecated no-op and auditing always runs. A real click on a `<a ping>` link sent its `POST` in testing (WebKitGTK 2.54.5). Bowser removed its old toggle in Phase 5.1 and states the limit in Settings |
-| DNS prefetching | **No Bowser control** | `enable-dns-prefetching` is a deprecated no-op since WebKitGTK 2.48 and its getter always reports `FALSE`; no toggle is shown and no claim is made |
+| Referrer control | Not offered | Altrum sets `referrer-policy: no-referrer` on its own `browser://` responses only; WebKitGTK exposes no global referrer setting |
+| Storage isolation / partitioning | WebKitGTK default + ITP | Altrum does not add its own partitioning layer |
+| Link auditing (`ping`) | **Always enabled by WebKitGTK 2.50+; no Altrum control** | The engine setting is a deprecated no-op and auditing always runs. A real click on a `<a ping>` link sent its `POST` in testing (WebKitGTK 2.54.5). Altrum removed its old toggle in Phase 5.1 and states the limit in Settings |
+| DNS prefetching | **No Altrum control** | `enable-dns-prefetching` is a deprecated no-op since WebKitGTK 2.48 and its getter always reports `FALSE`; no toggle is shown and no claim is made |
 | WebRTC | Enabled in Standard; off in Strict and Maximum | Can be switched off; no local-IP hiding control |
 
 None of this makes a user anonymous or hides their IP address from sites
-they visit. Bowser makes no such claim; see `docs/PRIVACY.md`.
+they visit. Altrum makes no such claim; see `docs/PRIVACY.md`.
 
 ## 4. Reproducing the list numbers
 
@@ -257,7 +257,7 @@ they visit. Bowser makes no such claim; see `docs/PRIVACY.md`.
 
 ## 6. Phase 5 — integration design (not implemented; blocked on owner decisions)
 
-No third-party list code exists in Bowser yet. This section is the design a
+No third-party list code exists in Altrum yet. This section is the design a
 future implementation must follow so that the licensing, faithfulness and
 update requirements are all met before a single third-party rule ships.
 
@@ -272,7 +272,7 @@ update requirements are all met before a single third-party rule ships.
 | D5 | Where converted data lives in version control | Commit converted JSON + manifest, or generate it at build time from sources pinned by SHA-256 in the repository. | Commit the sources' hashes and the generated manifest; either way the build must fail if a pinned source hash does not match. |
 | D6 | Update authorisation | If (b): manual "update now" only; or an automatic version check that fetches nothing but a small manifest (still an outbound request); or fully automatic install. | Manual only. Automatic install is not recommended for the alpha. |
 | D7 | Default state of the bundled list | Off by default as a separate "EasyList-compatible (bundled)" mode; or on, replacing or extending Standard. | Off by default for the first alpha; keep the curated Standard set as the default until false-positive fixtures have run on real sites. |
-| D8 | Storage location and deletion | Compiled filter store already lives under the engine's data directory; downloaded source snapshots and last-known-good copies would live under `$XDG_DATA_HOME/bowser/filters/` (0600) and be listed in Data management. | Yes; deleting them must restore the bundled set. |
+| D8 | Storage location and deletion | Compiled filter store already lives under the engine's data directory; downloaded source snapshots and last-known-good copies would live under `$XDG_DATA_HOME/altrum/filters/` (0600) and be listed in Data management. | Yes; deleting them must restore the bundled set. |
 | D9 | Signing | No release signing key exists today. Update manifests and release artifacts would need a signature and a documented key rotation before any download path is trusted. | Required before (b); not needed for (a). |
 
 Until D1–D3 are answered, nothing third-party may be shipped even as a
@@ -300,7 +300,7 @@ Translation coverage, based on the §2 snapshot:
 | `$badfilter` | 0 / 1 | Removes the matching filter before emission |
 | `$redirect=`, `$redirect-rule=`, `$rewrite=` | 8+1 / 29+1 | **Skipped** (no counterpart) |
 | `$csp=`, `$removeparam=`, `$replace=`, `$header=`, `$method=`, `$denyallow=` | 3 / 2+ | **Skipped** (no counterpart; see §7 for `removeparam`) |
-| `$generichide`, `$elemhide`, cosmetic `##`/`#@#`/`#?#` rules | 24,976 / 53 cosmetic, 167 generichide | **Skipped**: Bowser ships no element hiding or scriptlets in this alpha. Counts are recorded in the manifest so the gap is visible |
+| `$generichide`, `$elemhide`, cosmetic `##`/`#@#`/`#?#` rules | 24,976 / 53 cosmetic, 167 generichide | **Skipped**: Altrum ships no element hiding or scriptlets in this alpha. Counts are recorded in the manifest so the gap is visible |
 | Regex literal `/…/` | 23 / 7 | Accepted only if it already fits WebKit's regex subset, otherwise rejected |
 | Alternation `\|` inside the pattern, shorthand classes `\d`/`\w`, quantifiers, lookaround | 13 / 1 | **Rejected** (WebKit's `url-filter` subset forbids them); expanding alternation into several rules is allowed only when the expansion stays exact |
 
@@ -333,7 +333,7 @@ process-isolation method used in `docs/PERFORMANCE.md`.
    list update". The confirmation states the exact URL that will be
    contacted, that it is an outbound request, and that no browsing history,
    URLs or identifiers are sent.
-2. Bowser fetches the pinned list URL over HTTPS with a size cap (8 MiB per
+2. Altrum fetches the pinned list URL over HTTPS with a size cap (8 MiB per
    list), refuses redirects to other hosts, and records the response
    SHA-256 and the `! Version:` header.
 3. The candidate is converted and passes the four validation gates in §6.2
@@ -353,7 +353,7 @@ that nothing is downloaded.
 
 ## 7. Tracking-parameter removal — investigation and decision
 
-**Not implemented.** Bowser does not rewrite, strip or reorder query
+**Not implemented.** Altrum does not rewrite, strip or reorder query
 parameters on any navigation. The reason is not effort: there is no safe,
 general way to tell a tracking parameter from a parameter the site needs,
 and a wrong guess breaks sign-in, payments and signed downloads.
@@ -381,7 +381,7 @@ Parameters that look like trackers but are routinely required:
 Other reasons it is out of scope for the alpha:
 
 - WebKitGTK's content blocker has no `removeparam` action (§2.2), so
-  stripping would have to happen in Bowser before the URL is loaded. That
+  stripping would have to happen in Altrum before the URL is loaded. That
   changes the URL the user sees, the URL recorded in history and the URL a
   site's own script reads through `location.search`.
 - A conservative allow-list of click identifiers (`utm_*`, `fbclid`,

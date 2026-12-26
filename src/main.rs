@@ -3,8 +3,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    if let Err(error) = bowser::app::run() {
-        eprintln!("bowser: {error}");
+    if let Err(error) = altrum::app::run() {
+        eprintln!("altrum: {error}");
         std::process::exit(1);
     }
 }

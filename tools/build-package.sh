@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Build the distributable artifacts for one Bowser release:
-#   dist/bowser_<version>_amd64.deb
-#   dist/bowser-<version>-linux-x86_64.tar.gz
+# Build the distributable artifacts for one Altrum release:
+#   dist/altrum_<version>_amd64.deb
+#   dist/altrum-<version>-linux-x86_64.tar.gz
 #   dist/SHA256SUMS
 #   dist/build-metadata.txt
 #
-# Inputs: target/release/bowser (build it first with
+# Inputs: target/release/altrum (build it first with
 #   tools/build-release.sh), packaging/, docs/.
 # Nothing here needs root: the Debian package is assembled in a temporary
 # directory and archived with dpkg-deb --root-owner-group, so it is never
 # installed by this script.
 #
 # Environment:
-#   BOWSER_BIN          binary to package (default target/release/bowser)
+#   ALTRUM_BIN          binary to package (default target/release/altrum)
 #   DIST                output directory (default <repo>/dist)
 #   SOURCE_DATE_EPOCH   timestamp used inside the archives (default: the
 #                       modification time of Cargo.toml, so repeated builds
@@ -29,7 +29,7 @@ VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
 # pre-release sorts BEFORE 0.1.0 (see tools/debian-version.sh).
 # shellcheck source=tools/debian-version.sh
 . "$ROOT/tools/debian-version.sh"
-DEB_VERSION="$(bowser_debian_version "$VERSION")" || {
+DEB_VERSION="$(altrum_debian_version "$VERSION")" || {
     echo "application version '$VERSION' cannot be converted to a Debian version" >&2
     exit 1
 }
@@ -43,7 +43,7 @@ if command -v dpkg >/dev/null 2>&1; then
     fi
 fi
 ARCH=amd64
-BIN="${BOWSER_BIN:-$ROOT/target/release/bowser}"
+BIN="${ALTRUM_BIN:-$ROOT/target/release/altrum}"
 DIST="${DIST:-$ROOT/dist}"
 [ -x "$BIN" ] || { echo "missing $BIN; run: tools/build-release.sh" >&2; exit 1; }
 # Refuse to distribute binaries that expose a build account through source paths.
@@ -51,36 +51,36 @@ if LC_ALL=C grep -aEq '/(home|Users)/[^/[:space:]]+/[.]cargo/|/(home|Users)/[^/[
     echo "Build-machine paths found in binary. Rebuild with tools/build-release.sh." >&2
     exit 1
 fi
-for f in packaging/bowser.desktop packaging/copyright packaging/icons/bowser-64.png \
-         packaging/icons/bowser-128.png packaging/icons/bowser-256.png docs/PRIVACY-POLICY.md; do
+for f in packaging/altrum.desktop packaging/copyright packaging/icons/altrum-64.png \
+         packaging/icons/altrum-128.png packaging/icons/altrum-256.png docs/PRIVACY-POLICY.md; do
     [ -f "$f" ] || { echo "missing packaging input: $f" >&2; exit 1; }
 done
 
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(stat -c %Y Cargo.toml)}"
 export SOURCE_DATE_EPOCH
 
-STAGE="$(mktemp -d "${TMPDIR:-/tmp}/bowser-pkg.XXXXXX")"
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/altrum-pkg.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$DIST"
 
 # ---------------------------------------------------------------- Debian ---
 DEBROOT="$STAGE/deb"
-install -Dm755 "$BIN" "$DEBROOT/usr/bin/bowser"
-install -Dm644 packaging/bowser.desktop "$DEBROOT/usr/share/applications/bowser.desktop"
+install -Dm755 "$BIN" "$DEBROOT/usr/bin/altrum"
+install -Dm644 packaging/altrum.desktop "$DEBROOT/usr/share/applications/altrum.desktop"
 for size in 64 128 256; do
-    install -Dm644 "packaging/icons/bowser-${size}.png" "$DEBROOT/usr/share/icons/hicolor/${size}x${size}/apps/bowser.png"
+    install -Dm644 "packaging/icons/altrum-${size}.png" "$DEBROOT/usr/share/icons/hicolor/${size}x${size}/apps/altrum.png"
 done
-install -Dm644 docs/PRIVACY-POLICY.md "$DEBROOT/usr/share/doc/bowser/PRIVACY-POLICY.md"
-install -Dm644 docs/MANUAL.md "$DEBROOT/usr/share/doc/bowser/MANUAL.md"
-install -Dm644 packaging/copyright "$DEBROOT/usr/share/doc/bowser/copyright"
+install -Dm644 docs/PRIVACY-POLICY.md "$DEBROOT/usr/share/doc/altrum/PRIVACY-POLICY.md"
+install -Dm644 docs/MANUAL.md "$DEBROOT/usr/share/doc/altrum/MANUAL.md"
+install -Dm644 packaging/copyright "$DEBROOT/usr/share/doc/altrum/copyright"
 gzip -9n -c CHANGELOG.md > "$STAGE/changelog.Debian.gz"
-install -Dm644 "$STAGE/changelog.Debian.gz" "$DEBROOT/usr/share/doc/bowser/changelog.Debian.gz"
+install -Dm644 "$STAGE/changelog.Debian.gz" "$DEBROOT/usr/share/doc/altrum/changelog.Debian.gz"
 mkdir -p "$DEBROOT/DEBIAN"
 # Runtime requirements: the system WebKitGTK 4.1 / GTK 3 stack, never bundled.
 DEB_DEPENDS="libc6 (>= 2.39), libgcc-s1, libglib2.0-0t64 | libglib2.0-0, libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0, libjavascriptcoregtk-4.1-0, libsoup-3.0-0, libdbus-1-3"
 DEB_RECOMMENDS="xdg-utils"
 cat > "$DEBROOT/DEBIAN/control" <<EOF
-Package: bowser
+Package: altrum
 Version: $DEB_VERSION
 Section: web
 Priority: optional
@@ -88,9 +88,9 @@ Architecture: $ARCH
 Depends: $DEB_DEPENDS
 Recommends: $DEB_RECOMMENDS
 Installed-Size: $(du -sk "$DEBROOT/usr" | cut -f1)
-Maintainer: Bowser project (no published maintainer address yet) <maintainer@bowser.invalid>
+Maintainer: Altrum project (no published maintainer address yet) <maintainer@altrum.invalid>
 Description: terminal-inspired, keyboard-first web browser
- Bowser pairs the WebKitGTK 4.1 web engine with a character-cell interface:
+ Altrum pairs the WebKitGTK 4.1 web engine with a character-cell interface:
  monospace everywhere, thin borders and a dark palette with an amber accent.
  .
  It offers tabs, an omnibox with a command palette, local history, bookmarks,
@@ -103,30 +103,30 @@ EOF
 # md5sums must be relative to the package root and listed in a stable order.
 ( cd "$DEBROOT" && find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum ) > "$DEBROOT/DEBIAN/md5sums"
 chmod 0644 "$DEBROOT/DEBIAN/md5sums" "$DEBROOT/DEBIAN/control"
-DEB="$DIST/bowser_${DEB_VERSION}_${ARCH}.deb"
+DEB="$DIST/altrum_${DEB_VERSION}_${ARCH}.deb"
 rm -f "$DEB"
 dpkg-deb --root-owner-group -Zxz --build "$DEBROOT" "$DEB" >/dev/null
 
 # ------------------------------------------------------- Portable archive ---
-NAME="bowser-${VERSION}-linux-x86_64"
+NAME="altrum-${VERSION}-linux-x86_64"
 PORT="$STAGE/portable/$NAME"
-install -Dm755 "$BIN" "$PORT/bowser"
-install -Dm644 packaging/bowser.desktop "$PORT/bowser.desktop"
-install -Dm644 packaging/icons/bowser-256.png "$PORT/bowser.png"
+install -Dm755 "$BIN" "$PORT/altrum"
+install -Dm644 packaging/altrum.desktop "$PORT/altrum.desktop"
+install -Dm644 packaging/icons/altrum-256.png "$PORT/altrum.png"
 install -Dm644 docs/PRIVACY-POLICY.md "$PORT/PRIVACY-POLICY.md"
 install -Dm644 packaging/copyright "$PORT/copyright"
 cat > "$PORT/README.txt" <<EOF
-Bowser ${VERSION} (experimental alpha) for Linux x86_64
+Altrum Browser ${VERSION} (experimental alpha) for Linux x86_64
 ============================================================
 
 Run it without installing:
-    ./bowser
+    ./altrum
 
 Install it for your user (no root needed):
     mkdir -p ~/.local/bin ~/.local/share/applications ~/.local/share/icons/hicolor/256x256/apps
-    install -m755 bowser ~/.local/bin/bowser
-    install -m644 bowser.desktop ~/.local/share/applications/bowser.desktop
-    install -m644 bowser.png ~/.local/share/icons/hicolor/256x256/apps/bowser.png
+    install -m755 altrum ~/.local/bin/altrum
+    install -m644 altrum.desktop ~/.local/share/applications/altrum.desktop
+    install -m644 altrum.png ~/.local/share/icons/hicolor/256x256/apps/altrum.png
     # make sure ~/.local/bin is on your PATH
 
 Requirements: the system WebKitGTK 4.1 and GTK 3 libraries (libwebkit2gtk-4.1-0,
@@ -134,23 +134,24 @@ libgtk-3-0t64 or libgtk-3-0, libjavascriptcoregtk-4.1-0, libsoup-3.0-0).
 The web engine is not bundled; it is updated by your distribution.
 
 Removing the program does not delete your browsing data:
-    ~/.config/bowser/          settings
-    ~/.local/share/bowser/     history, bookmarks, session, cookies, permissions
-    ~/.cache/bowser/           web caches
+    Existing Bowser profiles retain their old paths. See browser://about.
+    ~/.config/altrum/          settings
+    ~/.local/share/altrum/     history, bookmarks, session, cookies, permissions
+    ~/.cache/altrum/           web caches
 Delete those folders yourself if you want them gone.
 
 This is an experimental alpha, not an anonymity or hardened browser.
 Privacy policy: PRIVACY-POLICY.md.  No licence has been published yet; see
 copyright.
 EOF
-( cd "$PORT" && LC_ALL=C sha256sum bowser bowser.desktop bowser.png > SHA256SUMS )
+( cd "$PORT" && LC_ALL=C sha256sum altrum altrum.desktop altrum.png > SHA256SUMS )
 TARBALL="$DIST/${NAME}.tar.gz"
 rm -f "$TARBALL"
 tar -C "$STAGE/portable" --sort=name --owner=0 --group=0 --numeric-owner \
     --mtime="@${SOURCE_DATE_EPOCH}" -cf - "$NAME" | gzip -9n > "$TARBALL"
 
 # ------------------------------------------------- Checksums and metadata ---
-( cd "$DIST" && LC_ALL=C sha256sum "bowser_${DEB_VERSION}_${ARCH}.deb" "${NAME}.tar.gz" > SHA256SUMS )
+( cd "$DIST" && LC_ALL=C sha256sum "altrum_${DEB_VERSION}_${ARCH}.deb" "${NAME}.tar.gz" > SHA256SUMS )
 
 # Hash of the exact files that determine the executable. Narrative docs,
 # tests and verification notes can change later without making this stale.
@@ -161,15 +162,15 @@ BINARY_INPUTS="Cargo.toml Cargo.lock rust-toolchain.toml src"
 PACKAGE_INPUTS="packaging tools/build-release.sh tools/build-package.sh tools/debian-version.sh CHANGELOG.md docs/PRIVACY-POLICY.md docs/MANUAL.md"
 BINARY_INPUTS_SHA="$(snapshot_hash $BINARY_INPUTS)"
 PACKAGE_INPUTS_SHA="$(snapshot_hash $PACKAGE_INPUTS)"
-if [ -n "${BOWSER_VCS_REVISION:-}" ]; then
-    VCS_REVISION="$BOWSER_VCS_REVISION"
+if [ -n "${ALTRUM_VCS_REVISION:-}" ]; then
+    VCS_REVISION="$ALTRUM_VCS_REVISION"
 elif git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     VCS_REVISION="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
 else
     VCS_REVISION="none (workspace is not a git repository)"
 fi
-if [ -n "${BOWSER_VCS_DIRTY:-}" ]; then
-    VCS_DIRTY="$BOWSER_VCS_DIRTY"
+if [ -n "${ALTRUM_VCS_DIRTY:-}" ]; then
+    VCS_DIRTY="$ALTRUM_VCS_DIRTY"
 elif git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     if [ -n "$(git status --porcelain 2>/dev/null)" ]; then VCS_DIRTY="yes"; else VCS_DIRTY="no"; fi
 else
@@ -178,7 +179,7 @@ fi
 PROFILE_RELEASE="$(sed -n '/^\[profile.release\]/,/^\[/p' Cargo.toml | grep -v '^\[' | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ $//')"
 
 {
-    echo "name: bowser"
+    echo "name: altrum"
     echo "version: $VERSION"
     echo "debian_version: $DEB_VERSION"
     echo "version_note: Cargo.toml holds the single application version; git tags use v<version>; the Debian version is derived by tools/debian-version.sh"
@@ -212,4 +213,4 @@ PROFILE_RELEASE="$(sed -n '/^\[profile.release\]/,/^\[/p' Cargo.toml | grep -v '
 } > "$DIST/build-metadata.txt"
 
 echo "built:"
-ls -l "$DIST"/bowser_*.deb "$DIST"/bowser-*.tar.gz "$DIST"/SHA256SUMS "$DIST"/build-metadata.txt
+ls -l "$DIST"/altrum_*.deb "$DIST"/altrum-*.tar.gz "$DIST"/SHA256SUMS "$DIST"/build-metadata.txt

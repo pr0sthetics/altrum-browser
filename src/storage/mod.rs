@@ -1,7 +1,7 @@
 //! XDG-aware local paths, the Phase 1 session file and private file writes.
 //!
-//! Everything Bowser writes on disk lives under two app-scoped directories:
-//! `$XDG_CONFIG_HOME/bowser` and `$XDG_DATA_HOME/bowser`. On Unix the app
+//! Everything Altrum writes on disk lives under two app-scoped directories:
+//! `$XDG_CONFIG_HOME/altrum` and `$XDG_DATA_HOME/altrum`. On Unix the app
 //! directories are kept at mode 0700 and files at 0600; the session file is
 //! replaced atomically (temp file, fsync, rename, directory fsync) so a crash
 //! mid-write leaves the previous session intact.
@@ -67,7 +67,7 @@ pub enum SessionLoad {
         notes: Vec<String>,
     },
     /// The file exists but cannot be used. `incompatible` marks a file from a
-    /// newer Bowser, which must not be overwritten by this version.
+    /// newer Altrum, which must not be overwritten by this version.
     Failed { message: String, incompatible: bool },
 }
 
@@ -107,7 +107,7 @@ impl SessionFile {
     /// had to be adjusted.
     ///
     /// The file format version is inspected before any tab data is
-    /// deserialised, so a newer Bowser's file is recognised as incompatible
+    /// deserialised, so a newer Altrum's file is recognised as incompatible
     /// (and left untouched) even when its tab records look nothing like this
     /// version's. Within a supported version, loading is tolerant at record
     /// granularity: a malformed tab entry is skipped with a note while every
@@ -456,7 +456,7 @@ fn create_unique_temp(
 ///
 /// Every call creates its own unique temporary file in the target directory
 /// (`<name>.tmp.<pid>.<random>`, mode `0600`, `O_EXCL`), writes and fsyncs it,
-/// then renames it over `path` and fsyncs the directory. Two Bowser instances
+/// then renames it over `path` and fsyncs the directory. Two Altrum instances
 /// (or a config write and anything else) writing at the same time can never
 /// interleave into one file or reuse each other's temporary file; the loser
 /// of the final rename replaces the file as a whole. A failed write removes
@@ -496,7 +496,7 @@ pub fn write_atomic(path: &Path, contents: &[u8]) -> Result<(), String> {
 
 /// An exclusive advisory lock (`flock`) on the session file for this profile.
 ///
-/// Bowser allows several instances, but only the instance holding this lock
+/// Altrum allows several instances, but only the instance holding this lock
 /// writes (or moves aside) the session file. A second instance on the same
 /// profile still restores the session snapshot read-only (atomic replacement
 /// makes reading safe at any time) and tells the user that its tabs will not
@@ -590,7 +590,7 @@ fn open_private_lock_file(path: &Path) -> Result<fs::File, String> {
     Ok(file)
 }
 
-/// Coordinates clear-on-exit between every normal Bowser instance using the
+/// Coordinates clear-on-exit between every normal Altrum instance using the
 /// same profile directory.
 ///
 /// Only the last normal window may clear cookies, cache and site storage.
@@ -737,7 +737,7 @@ pub fn move_aside(path: &Path) -> Result<PathBuf, String> {
 }
 
 /// Like [`move_aside`], but names the backup by appending `suffix` to the
-/// full file name (`bowser.db` + `.invalid` -> `bowser.db.invalid`, then
+/// full file name (`altrum.db` + `.invalid` -> `altrum.db.invalid`, then
 /// `.invalid.1`, ...). Used for the database and its WAL/SHM sidecars so the
 /// original extension is kept in the backup name.
 pub fn move_aside_append(path: &Path, suffix: &str) -> Result<PathBuf, String> {
@@ -803,22 +803,42 @@ fn home_dir() -> Option<PathBuf> {
     env_dir("HOME").or_else(|| env_dir("USERPROFILE"))
 }
 
-/// Base directory under which `bowser/` lives for configuration.
+/// Base directory under which `altrum/` lives for configuration.
 pub fn config_root() -> PathBuf {
     env_dir("XDG_CONFIG_HOME")
         .or_else(|| home_dir().map(|home| home.join(".config")))
         .unwrap_or_else(|| PathBuf::from(".config"))
 }
 
-/// Base directory under which `bowser/` lives for app-owned data.
+/// Base directory under which `altrum/` lives for app-owned data.
 pub fn data_root() -> PathBuf {
     env_dir("XDG_DATA_HOME")
         .or_else(|| home_dir().map(|home| home.join(".local").join("share")))
         .unwrap_or_else(|| PathBuf::from(".local").join("share"))
 }
 
+// Keep a single profile choice for the process. Re-evaluating during a
+// session could switch databases or clear-on-exit locks while tabs are open.
+fn select_profile(config: &Path, data: &Path) -> &'static str {
+    let exists = |name: &str| config.join(name).is_dir() || data.join(name).is_dir();
+    if !exists("altrum") && exists("bowser") {
+        "bowser"
+    } else {
+        "altrum"
+    }
+}
+
+fn profile_name() -> &'static str {
+    static PROFILE: std::sync::OnceLock<&str> = std::sync::OnceLock::new();
+    PROFILE.get_or_init(|| select_profile(&config_root(), &data_root()))
+}
+
+pub fn app_config_dir() -> PathBuf {
+    config_root().join(profile_name())
+}
+
 pub fn app_data_dir() -> PathBuf {
-    data_root().join("bowser")
+    data_root().join(profile_name())
 }
 
 pub fn session_path() -> PathBuf {
@@ -828,7 +848,7 @@ pub fn session_path() -> PathBuf {
 /// Browser-owned SQLite database (history, bookmarks, download history).
 /// WebKit-managed data lives separately under `app_data_dir()/webkit`.
 pub fn db_path() -> PathBuf {
-    app_data_dir().join("bowser.db")
+    app_data_dir().join(format!("{}.db", profile_name()))
 }
 
 /// Default folder for exporting bookmarks from the UI / command palette.
@@ -840,9 +860,25 @@ pub fn bookmarks_export_path() -> PathBuf {
 mod tests {
     use super::*;
 
+    #[test]
+    fn profile_choice_keeps_config_and_data_together() {
+        let root = temp_dir("profile");
+        let config = root.join("config");
+        let data = root.join("data");
+        assert_eq!(select_profile(&config, &data), "altrum");
+        fs::create_dir_all(data.join("bowser")).unwrap();
+        assert_eq!(select_profile(&config, &data), "bowser");
+        fs::create_dir_all(config.join("bowser")).unwrap();
+        fs::remove_dir(data.join("bowser")).unwrap();
+        assert_eq!(select_profile(&config, &data), "bowser");
+        fs::create_dir_all(data.join("altrum")).unwrap();
+        assert_eq!(select_profile(&config, &data), "altrum");
+        fs::remove_dir_all(root).unwrap();
+    }
+
     fn temp_dir(tag: &str) -> PathBuf {
         let dir = env::temp_dir().join(format!(
-            "bowser-storage-{tag}-{}-{}",
+            "altrum-storage-{tag}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -1120,7 +1156,7 @@ mod tests {
     fn saved_files_are_owner_only_and_leave_no_temp_behind() {
         use std::os::unix::fs::PermissionsExt;
         let base = temp_dir("perms");
-        let dir = base.join("bowser");
+        let dir = base.join("altrum");
         let path = dir.join("session.json");
         SessionFile::default().save(&path).unwrap();
         let dir_mode = fs::metadata(&dir).unwrap().permissions().mode() & 0o777;
@@ -1141,7 +1177,7 @@ mod tests {
     fn a_predictable_temp_path_is_never_touched() {
         use std::os::unix::fs::PermissionsExt;
         let base = temp_dir("predictable");
-        let dir = base.join("bowser");
+        let dir = base.join("altrum");
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("session.json");
         // Something else already sits at the predictable name, both as a
@@ -1181,7 +1217,7 @@ mod tests {
     fn concurrent_saves_never_interleave_or_leave_temps_behind() {
         use std::sync::{Arc, Barrier};
         let base = temp_dir("concurrent");
-        let dir = base.join("bowser");
+        let dir = base.join("altrum");
         let path = dir.join("session.json");
         let workers = 8usize;
         let barrier = Arc::new(Barrier::new(workers));
@@ -1249,7 +1285,7 @@ mod tests {
     #[test]
     fn a_leftover_partial_temp_from_an_interrupted_write_is_ignored() {
         let base = temp_dir("partial");
-        let dir = base.join("bowser");
+        let dir = base.join("altrum");
         let path = dir.join("session.json");
         let good = SessionFile {
             active: 0,
@@ -1498,7 +1534,7 @@ mod tests {
     #[test]
     fn session_larger_than_the_load_limit_is_never_written() {
         let base = temp_dir("too-large");
-        let dir = base.join("bowser");
+        let dir = base.join("altrum");
         let path = dir.join("session.json");
         // Start with a valid previous session.
         let previous = SessionFile {

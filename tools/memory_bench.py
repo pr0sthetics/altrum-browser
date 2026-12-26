@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Memory benchmark for Bowser (release binary) on a nested X display.
+"""Memory benchmark for Altrum (release binary) on a nested X display.
 
-Measures total and per-process-group memory of Bowser and the WebKitGTK
+Measures total and per-process-group memory of Altrum and the WebKitGTK
 helper processes it spawns, on local fixture pages served by
 tests/e2e/server.py. Nothing contacts the internet.
 
@@ -15,13 +15,13 @@ Pss is the number to compare across scenarios: summing Rss double-counts
 shared pages that WebKit maps into several helpers.
 
 Process groups (from /proc/<pid>/cmdline):
-  bowser   the Bowser UI process
+  altrum   the Altrum UI process
   web      WebKitWebProcess helpers (one or more)
   net      WebKitNetworkProcess
   gpu      WebKitGPUProcess
   other    bwrap sandbox wrappers and anything else in the profile's tree
 Processes are attributed to this run by their environment (the profile
-directory is in XDG_CONFIG_HOME / XDG_DATA_HOME), so an unrelated Bowser
+directory is in XDG_CONFIG_HOME / XDG_DATA_HOME), so an unrelated Altrum
 instance is never counted or killed.
 
 Usage:
@@ -38,8 +38,8 @@ ROOT = Path(__file__).resolve().parent.parent
 def binary_label(binary):
     """Keep build-machine account and directory names out of shared reports."""
     path = Path(binary).resolve()
-    if path == ROOT / 'target/release/bowser':
-        return 'target/release/bowser'
+    if path == ROOT / 'target/release/altrum':
+        return 'target/release/altrum'
     return path.name
 
 
@@ -49,23 +49,23 @@ def binary_label(binary):
 # the same window. The permission fixtures were used in the first Phase 5
 # run and that is exactly what happened; see docs/PERFORMANCE.md section 8.
 PAGES = [
-    ('/target.html', 'Bowser Redirect Target'),
-    ('/find.html', 'Bowser Find Fixture'),
-    ('/search?q=alpha', 'Bowser Search Fixture'),
-    ('/cookie.html?tag=a', 'Bowser Cookie Fixture'),
-    ('/opened?n=1', 'Bowser Opened 1'),
-    ('/opened?n=2', 'Bowser Opened 2'),
-    ('/opened?n=3', 'Bowser Opened 3'),
-    ('/opened?n=4', 'Bowser Opened 4'),
-    ('/iframe-child.html', 'Bowser Iframe Child'),
-    ('/trust', 'Bowser Trust Probe'),
+    ('/target.html', 'Altrum Redirect Target'),
+    ('/find.html', 'Altrum Find Fixture'),
+    ('/search?q=alpha', 'Altrum Search Fixture'),
+    ('/cookie.html?tag=a', 'Altrum Cookie Fixture'),
+    ('/opened?n=1', 'Altrum Opened 1'),
+    ('/opened?n=2', 'Altrum Opened 2'),
+    ('/opened?n=3', 'Altrum Opened 3'),
+    ('/opened?n=4', 'Altrum Opened 4'),
+    ('/iframe-child.html', 'Altrum Iframe Child'),
+    ('/trust', 'Altrum Trust Probe'),
 ]
-GROUPS = ['bowser', 'web', 'net', 'gpu', 'other']
+GROUPS = ['altrum', 'web', 'net', 'gpu', 'other']
 
 
 def parse_args():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--binary', default=os.environ.get('BOWSER_BIN') or str(ROOT / 'target/release/bowser'))
+    ap.add_argument('--binary', default=os.environ.get('ALTRUM_BIN') or str(ROOT / 'target/release/altrum'))
     ap.add_argument('--display', default=os.environ.get('BENCH_DISPLAY', ':97'))
     ap.add_argument('--xdotool', default=os.environ.get('XDOTOOL', '/tmp/opencode/xdo/root/usr/bin/xdotool'))
     ap.add_argument('--xdotool-lib', default=os.environ.get('XDOTOOL_LIB', '/tmp/opencode/xdo/root/usr/lib/x86_64-linux-gnu'))
@@ -156,8 +156,8 @@ def group_of(pid):
     if 'WebKitGPUProcess' in text:
         return 'gpu'
     first = cmd[0].decode('utf-8', 'replace') if cmd and cmd[0] else ''
-    if os.path.basename(first) == 'bowser' or first == ARGS.binary:
-        return 'bowser'
+    if os.path.basename(first) == 'altrum' or first == ARGS.binary:
+        return 'altrum'
     return 'other'
 
 
@@ -228,11 +228,11 @@ def make_profile(name, config=None):
     d = Path(ARGS.work) / name
     if d.exists():
         shutil.rmtree(d)
-    for sub in ('config/bowser', 'data', 'cache', 'home'):
+    for sub in ('config/altrum', 'data', 'cache', 'home'):
         (d / sub).mkdir(parents=True, exist_ok=True)
     if config is not None:
-        (d / 'config/bowser/config.toml').write_text(config)
-        os.chmod(d / 'config/bowser/config.toml', 0o600)
+        (d / 'config/altrum/config.toml').write_text(config)
+        os.chmod(d / 'config/altrum/config.toml', 0o600)
     return d
 
 
@@ -242,14 +242,14 @@ def env_for(d):
 
 
 def launch(d, label, args=()):
-    log = open(d / ('bowser-%s.log' % label), 'w')
+    log = open(d / ('altrum-%s.log' % label), 'w')
     p = subprocess.Popen([ARGS.binary] + list(args), env=env_for(d), stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
     return p
 
 
 def find_window(pid, deadline):
     while time.monotonic() < deadline:
-        for w in xdo('search', '--onlyvisible', '--class', '^Bowser$').split():
+        for w in xdo('search', '--onlyvisible', '--class', '^Altrum$').split():
             if xdo('getwindowpid', w) == str(pid):
                 return w
         if not os.path.exists('/proc/%d' % pid):
@@ -295,8 +295,8 @@ def open_page(win, base, i, settle):
     return ok
 
 def our_windows(d):
-    pids = {str(x) for x in own_pids(str(d)) if group_of(x) == 'bowser'}
-    return [w for w in xdo('search', '--onlyvisible', '--class', '^Bowser$').split() if xdo('getwindowpid', w) in pids]
+    pids = {str(x) for x in own_pids(str(d)) if group_of(x) == 'altrum'}
+    return [w for w in xdo('search', '--onlyvisible', '--class', '^Altrum$').split() if xdo('getwindowpid', w) in pids]
 
 
 def measure(d, label, settle, **extra):
@@ -401,8 +401,8 @@ def main():
                 time.sleep(min(15.0, max(0.5, soak - elapsed)))
             record('soak_5_tabs_seconds', seconds=soak, samples=soak_samples)
 
-        # 8: a second normal window. Bowser has no Ctrl+N: a second normal
-        # window is a second bowser process started on the same profile (the
+        # 8: a second normal window. Altrum has no Ctrl+N: a second normal
+        # window is a second altrum process started on the same profile (the
         # multi-instance mode the store and session are designed for).
         before_wins = our_windows(d)
         launch(d, 'second')
@@ -437,30 +437,30 @@ def main():
                 print('WARN: second window still open after close attempts', flush=True)
             measure(d, 'after_second_window_closed', settle + 1.0, via=closed_via)
 
-        # 9: a private window (its own Bowser process and separate profile)
-        base_bow = [x for x in own_pids(str(d)) if group_of(x) == 'bowser']
+        # 9: a private window (its own Altrum process and separate profile)
+        base_bow = [x for x in own_pids(str(d)) if group_of(x) == 'altrum']
         pmethod = 'ctrl+shift+n'
-        bowser_procs = base_bow
+        altrum_procs = base_bow
         for _ in range(2):
             key(win, 'ctrl+shift+n'); time.sleep(3.0)
-            bowser_procs = [x for x in own_pids(str(d)) if group_of(x) == 'bowser']
-            if len(bowser_procs) > len(base_bow):
+            altrum_procs = [x for x in own_pids(str(d)) if group_of(x) == 'altrum']
+            if len(altrum_procs) > len(base_bow):
                 break
-        if len(bowser_procs) <= len(base_bow):
+        if len(altrum_procs) <= len(base_bow):
             # Shortcut did not register: open a private window directly
-            # (bowser --private), which is what the shortcut spawns.
+            # (altrum --private), which is what the shortcut spawns.
             pmethod = 'launch'
             launch(d, 'private', ('--private',))
             end = time.monotonic() + 15
             while time.monotonic() < end:
-                bowser_procs = [x for x in own_pids(str(d)) if group_of(x) == 'bowser']
-                if len(bowser_procs) > len(base_bow):
+                altrum_procs = [x for x in own_pids(str(d)) if group_of(x) == 'altrum']
+                if len(altrum_procs) > len(base_bow):
                     break
                 time.sleep(0.2)
             time.sleep(1.0)
-            bowser_procs = [x for x in own_pids(str(d)) if group_of(x) == 'bowser']
-        private_opened = len(bowser_procs) > len(base_bow)
-        print('windows with private window open:', len(our_windows(d)), 'bowser processes:', len(bowser_procs), 'method:', pmethod, flush=True)
+            altrum_procs = [x for x in own_pids(str(d)) if group_of(x) == 'altrum']
+        private_opened = len(altrum_procs) > len(base_bow)
+        print('windows with private window open:', len(our_windows(d)), 'altrum processes:', len(altrum_procs), 'method:', pmethod, flush=True)
         measure(d, 'with_private_window_open', settle + 1.0, via=pmethod, private_opened=private_opened)
 
         kill_profile(d)
@@ -485,7 +485,7 @@ def main():
             except Exception: pass
 
     # Markdown summary on stdout
-    print('\n| Scenario | Procs | RSS MB | PSS MB | USS MB | bowser PSS | web PSS | net PSS |')
+    print('\n| Scenario | Procs | RSS MB | PSS MB | USS MB | altrum PSS | web PSS | net PSS |')
     print('| --- | --- | --- | --- | --- | --- | --- | --- |')
     for r in RESULTS:
         if 'total' not in r:
@@ -493,7 +493,7 @@ def main():
         g = r['groups']
         print('| %s | %d | %.1f | %.1f | %.1f | %.1f | %.1f | %.1f |' % (
             r['name'], r['total']['procs'], r['total']['rss_mb'], r['total']['pss_mb'], r['total']['uss_mb'],
-            g.get('bowser', {}).get('pss_mb', 0.0), g.get('web', {}).get('pss_mb', 0.0), g.get('net', {}).get('pss_mb', 0.0)))
+            g.get('altrum', {}).get('pss_mb', 0.0), g.get('web', {}).get('pss_mb', 0.0), g.get('net', {}).get('pss_mb', 0.0)))
 
 
 if __name__ == '__main__':

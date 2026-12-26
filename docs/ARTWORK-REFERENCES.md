@@ -1,16 +1,16 @@
 # Artwork references and influences
 
-This document records the external work consulted while rebuilding Bowser's
+This document records the external work consulted while rebuilding Altrum's
 new-tab artwork for Phase 3.1, what was taken from each source, and what was
 deliberately not taken. It exists so the provenance of the artwork subsystem
-is clear: every animation in Bowser is generated at runtime by Bowser's own
+is clear: every animation in Altrum is generated at runtime by Altrum's own
 code, and no third-party source file, art asset or character drawing is
 bundled, downloaded or copied into this repository.
 
 ## Principles
 
 1. **No copied code or art.** Reference projects were read for technique,
-   composition and terminology. Bowser's renderer and every mode were written
+   composition and terminology. Altrum's renderer and every mode were written
    independently against its own framebuffer (see
    [ARCHITECTURE.md](ARCHITECTURE.md), "ASCII artwork").
 2. **Techniques, not assets.** Classic computer graphics, simulation and
@@ -24,12 +24,12 @@ bundled, downloaded or copied into this repository.
 
 ## Visual and interaction references
 
-| Source | Author / licence | What was examined | What influenced Bowser | What was not reused |
+| Source | Author / licence | What was examined | What influenced Altrum | What was not reused |
 | --- | --- | --- | --- | --- |
-| [cmatrix](https://github.com/abishekvashok/cmatrix) | Abishek V Ashok and contributors; GPL-3.0-or-later | Falling glyph columns, bright leading characters, uneven column speeds, half-width katakana and digits | The *Matrix* mode: per-column head positions, faded trails, a distinct leading glyph, and a time-based fall speed | No code, no bundled character art. Bowser draws from the user's glyph ramp instead of katakana, using its own grid framebuffer. |
-| [pipes.sh](https://github.com/pipeseroni/pipes.sh) | Original concept and first version by Matthew Simpson (2010, released into the public domain); maintained version by Yu-Jie Lin and contributors, MIT | Box-drawing pipe system: pipes enter from an edge, travel in straight runs, make random 90° turns, wrap around the screen, and vary in speed and character set | The *Pipes* mode: box-drawing glyphs, right-angle turns chosen by probability, edge wrapping, multiple pipes, and the look of one pipe crossing another | No shell code or predefined layout. Bowser uses its own random walk, per-pipe state machine and turn-chance parameter. |
-| [asciiquarium](https://robobunny.com/projects/asciiquarium/) | Kirk Baucom (2003); GPL-2.0-or-later. Original ASCII art by Joan Stark and others | Aquarium composition: fish at several sizes, a large predator, seaweed, bubbles, a sand/gravel floor, fish turning at the tank edges | The *Aquarium* mode: layered scene (dunes, swaying plants, bubbles, fish and a shark), horizontal swimming with edge turnaround and depth-ordered drawing | None of the ASCII drawings were copied or traced. Every fish, shark, plant and bubble in Bowser is drawn procedurally from the framebuffer primitives. |
-| [Donut math: how donut.c works](https://www.a1k0n.net/2011/07/20/donut-math.html) | Andy Sloane (2011) | The article and the classic `donut.c` idea: a 3D torus rotated on two axes, a 12-character luminance ramp `.,-~:;=!*#$@`, and a z-buffer to hide occluded cells | The decision to give 3D forms a proper luminance ramp and depth buffer; the overall idea of a rotating torus as a readable terminal art subject | The torus mode is not a port of `donut.c`. Bowser ray-marches a signed-distance torus with an analytic normal and computes diffuse, specular and rim lighting, rather than projecting sampled surface points. The ramp is Bowser's own and is configurable. |
+| [cmatrix](https://github.com/abishekvashok/cmatrix) | Abishek V Ashok and contributors; GPL-3.0-or-later | Falling glyph columns, bright leading characters, uneven column speeds, half-width katakana and digits | The *Matrix* mode: per-column head positions, faded trails, a distinct leading glyph, and a time-based fall speed | No code, no bundled character art. Altrum draws from the user's glyph ramp instead of katakana, using its own grid framebuffer. |
+| [pipes.sh](https://github.com/pipeseroni/pipes.sh) | Original concept and first version by Matthew Simpson (2010, released into the public domain); maintained version by Yu-Jie Lin and contributors, MIT | Box-drawing pipe system: pipes enter from an edge, travel in straight runs, make random 90° turns, wrap around the screen, and vary in speed and character set | The *Pipes* mode: box-drawing glyphs, right-angle turns chosen by probability, edge wrapping, multiple pipes, and the look of one pipe crossing another | No shell code or predefined layout. Altrum uses its own random walk, per-pipe state machine and turn-chance parameter. |
+| [asciiquarium](https://robobunny.com/projects/asciiquarium/) | Kirk Baucom (2003); GPL-2.0-or-later. Original ASCII art by Joan Stark and others | Aquarium composition: fish at several sizes, a large predator, seaweed, bubbles, a sand/gravel floor, fish turning at the tank edges | The *Aquarium* mode: layered scene (dunes, swaying plants, bubbles, fish and a shark), horizontal swimming with edge turnaround and depth-ordered drawing | None of the ASCII drawings were copied or traced. Every fish, shark, plant and bubble in Altrum is drawn procedurally from the framebuffer primitives. |
+| [Donut math: how donut.c works](https://www.a1k0n.net/2011/07/20/donut-math.html) | Andy Sloane (2011) | The article and the classic `donut.c` idea: a 3D torus rotated on two axes, a 12-character luminance ramp `.,-~:;=!*#$@`, and a z-buffer to hide occluded cells | The decision to give 3D forms a proper luminance ramp and depth buffer; the overall idea of a rotating torus as a readable terminal art subject | The torus mode is not a port of `donut.c`. Altrum ray-marches a signed-distance torus with an analytic normal and computes diffuse, specular and rim lighting, rather than projecting sampled surface points. The ramp is Altrum's own and is configurable. |
 | [cbonsai](https://gitlab.com/jallbrit/cbonsai) | James Allbritton; GPL-3.0-or-later | Procedural growth of a terminal tree with branches, leaves and a pot | Considered during research as a possible organic-growth animation; **not used** in Phase 3.1 | No code, growth rules or art were reused; the mode list does not include a bonsai. |
 | [nyancat](https://github.com/klange/nyancat) | Kevin Lange; NCSA/UIUC-style licence | Scrolling pixel-art rainbow with a character sprite | Considered as an example of an iconic scrolling set piece; **not used** | No sprite, palette or scrolling rainbow code was reused. |
 | [sl](https://github.com/mtoyoda/sl) | Toyoda Masashi | The famous train animation; examined as a reference for narrative terminal animation | **Not used.** Its licensing status has been disputed, and the train is not a good fit for a calm new-tab background | No code or art. |
@@ -75,12 +75,12 @@ These are mathematical or algorithmic ideas, not borrowed programs:
 * **Terminal box-drawing characters** — Unicode block U+2500–U+257F, used by
   `pipes` as a glyph set. Unicode is a standard, not a borrowed art asset.
 * **Luminance-to-glyph mapping** — mapping brightness into a user-supplied
-  character ramp by index is the standard ASCII-art convention; Bowser's
+  character ramp by index is the standard ASCII-art convention; Altrum's
   default ramp (` .:-=+*#%@`) is its own and is fully configurable.
 
 No code from the reference projects was copied, and no reference text or
 diagram was reproduced. Where a project is GPL-licensed, only ideas and
-general visual conventions were taken, which does not make Bowser a
+general visual conventions were taken, which does not make Altrum a
 derivative of those programs.
 
 ## How the references map to the final 26 modes
@@ -119,4 +119,4 @@ derivative of those programs.
 If a future change adapts code or art from a new source, add a row above
 naming the author, licence, URL, the exact material reused and where it
 lives in the tree. Until then, the statement at the top of this document
-holds: no third-party code or artwork ships in Bowser's artwork subsystem.
+holds: no third-party code or artwork ships in Altrum's artwork subsystem.

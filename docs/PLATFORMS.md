@@ -1,5 +1,8 @@
 # Linux platform support
 
+> Historical record from before the rename to **Altrum Browser**. The original
+> Bowser names, paths and measurements identify the builds that were tested.
+
 This page separates what has actually been run from what is expected to work
 and what is unsupported. Bowser 0.1.0-alpha.1 was built on one machine
 (Debian testing, Xephyr nested X, no audio device) and verified there. In

@@ -1,6 +1,6 @@
 # Repository, version control and release hygiene
 
-Bowser now has a private GitHub repository at `pr0sthetics/bowser` with
+Altrum Browser uses a private GitHub repository with
 `main` as the default branch. The Phase 5.1 inventory and checklist below
 describe the pre-import state. Build products and personal data stay local.
 Use `tools/build-release.sh` for distributable builds. It remaps Rust
@@ -81,7 +81,7 @@ not a guarantee; the owner should still review the staged file list.
    `git ls-files | wc -l` (expect the file list above, no `uploads/`,
    `target/`, `dist/`, `*.db`, `*.log`, `__pycache__`), and re-run the
    secret scan on `git ls-files`.
-6. Commit with a message such as `Bowser 0.1.0-alpha.1` and a short body
+6. Commit with a message such as `Altrum 0.1.0-alpha.1` and a short body
    listing the Phase 5 scope (security hardening, privacy presets, settings
    rebuild, packaging and docs).
 7. Only with explicit owner authorisation: add the remote, push `main`, and
@@ -97,7 +97,7 @@ not a guarantee; the owner should still review the staged file list.
 | # | Decision | Current state |
 | --- | --- | --- |
 | R1 | Licence: confirm MIT and add `LICENSE`, or choose another | `Cargo.toml` says `license = "MIT"`; no `LICENSE` file; `packaging/copyright` says UNRESOLVED. **Blocks public distribution.** |
-| R2 | Copyright holder name and commit author identity/e-mail | not chosen; the package Maintainer field is a placeholder (`maintainer@bowser.invalid`) |
+| R2 | Copyright holder name and commit author identity/e-mail | not chosen; the package Maintainer field is a placeholder (`maintainer@altrum.invalid`) |
 | R3 | Repository host, name and visibility | none created |
 | R4 | Authorisation to `git init`, commit, add a remote and push | not requested in a form the owner has answered; nothing done |
 | R5 | Whether to sign releases or publish a key / checksums through a trusted channel | unsigned packages, `SHA256SUMS` only |
@@ -153,7 +153,7 @@ the process to follow once that approval exists.
    dependencies and that the packages are unsigned or which key signed
    them. Nothing is published without explicit owner approval.
 7. **User verification instructions** to put in the release notes:
-   `gpg --import bowser-release-key.asc`, check the fingerprint out of band,
+   `gpg --import altrum-release-key.asc`, check the fingerprint out of band,
    `gpg --verify SHA256SUMS.asc SHA256SUMS`, then `sha256sum -c SHA256SUMS`.
 8. **Rotation and revocation.** New key signed by the old one before the
    subkey expires; a revoked key and the reason are published in the same
@@ -180,7 +180,7 @@ Two properties are separate and should be reported separately:
   command in this phase was read-only or a check for an existing repository.
 - **No `LICENSE` file added.** `Cargo.toml` still says `license = "MIT"`,
   `packaging/copyright` says `License: UNRESOLVED`, the control file keeps
-  the `maintainer@bowser.invalid` placeholder. [LICENSING.md](LICENSING.md)
+  the `maintainer@altrum.invalid` placeholder. [LICENSING.md](LICENSING.md)
   now holds the comparison and the consistency checklist.
 - **New files intended for the first commit in Phase 5.1:**
   `docs/LICENSING.md`, `tools/debian-version.sh`, `tools/stability_bench.py`,
@@ -188,7 +188,7 @@ Two properties are separate and should be reported separately:
   `artifacts/phase5.1-*.png`. The Phase 5.1 CPU and stability reports were sanitized before import to replace
   absolute executable paths with a relative path. The screenshots and JSON were
   reviewed for personal information: they show public sites
-  (en.wikipedia.org, github.com, html.duckduckgo.com), Bowser's own pages,
+  (en.wikipedia.org, github.com, html.duckduckgo.com), Altrum's own pages,
   a local `127.0.0.1` fixture, or the isolated root filesystem, and no
   home-directory path, e-mail address, token or profile content other than
   the visible page text.

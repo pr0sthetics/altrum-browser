@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Long-duration stability soak for Bowser (release binary) on a nested X display.
+"""Long-duration stability soak for Altrum (release binary) on a nested X display.
 
 Complements tools/memory_bench.py: instead of measuring fixed scenarios it keeps
 one profile busy for --seconds and samples memory, CPU, open file descriptors
 and responsiveness over time.
 
 What the run does:
-  * one normal Bowser window on a fresh profile (default config: artwork on,
+  * one normal Altrum window on a fresh profile (default config: artwork on,
     session restore on), with the first tab left on the new-tab page so the
     animated artwork keeps running in the background;
   * active phase (first --active-minutes minutes): repeated navigation through
     the local fixture pages, opening and closing tabs, a private window every
     three minutes (navigated, then closed), the settings page every five
     minutes (opened in a tab, then closed), history rows accumulating
-    (bowser.db history count is sampled too);
+    (altrum.db history count is sampled too);
   * idle phase (the rest): no interaction except one navigation probe every
     two minutes, so memory can settle and be compared with the active phase;
   * normal window close at the end: the window is asked to close the same way
@@ -23,9 +23,9 @@ What the run does:
 
 Every --sample seconds the script records, for the processes whose
 environment carries this run's private profile directory (nothing else is
-counted): RSS / PSS / USS, per-group PSS (bowser, web, net, gpu, other),
+counted): RSS / PSS / USS, per-group PSS (altrum, web, net, gpu, other),
 process count, CPU % over the interval, open file descriptors, and for the
-bowser process alone RSS/PSS/USS/FD. Nothing contacts the internet.
+altrum process alone RSS/PSS/USS/FD. Nothing contacts the internet.
 
 Usage:
   tools/stability_bench.py [--binary PATH] [--display :98] [--seconds 1800]
@@ -43,7 +43,7 @@ CLK = os.sysconf('SC_CLK_TCK')
 
 def parse_args():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--binary', default=os.environ.get('BOWSER_BIN') or str(ROOT / 'target/release/bowser'))
+    ap.add_argument('--binary', default=os.environ.get('ALTRUM_BIN') or str(ROOT / 'target/release/altrum'))
     ap.add_argument('--display', default=os.environ.get('BENCH_DISPLAY', ':98'))
     ap.add_argument('--xdotool', default=os.environ.get('XDOTOOL', '/tmp/opencode/xdo/root/usr/bin/xdotool'))
     ap.add_argument('--xdotool-lib', default=os.environ.get('XDOTOOL_LIB', '/tmp/opencode/xdo/root/usr/lib/x86_64-linux-gnu'))
@@ -94,7 +94,7 @@ def sample(marker, prev_ticks, t0, history_fn):
         if tk is not None:
             ticks[pid] = tk
             tot['cpu_ticks'] += tk
-        if g == 'bowser':
+        if g == 'altrum':
             bow['rss_mb'] = mem_mb(m['rss']); bow['pss_mb'] = mem_mb(m['pss']); bow['uss_mb'] = mem_mb(m['uss'])
             bow['fds'] += fds; bow['procs'] += 1
     cpu_pct = 0.0
@@ -110,7 +110,7 @@ def sample(marker, prev_ticks, t0, history_fn):
         'procs': tot['procs'],
         'rss_mb': mem_mb(tot['rss']), 'pss_mb': mem_mb(tot['pss']), 'uss_mb': mem_mb(tot['uss']), 'swap_mb': mem_mb(tot['swap']),
         'fds': tot['fds'], 'cpu_pct': cpu_pct,
-        'bowser': bow,
+        'altrum': bow,
         'groups': {g: {'pss_mb': mem_mb(v['pss']), 'uss_mb': mem_mb(v['uss']), 'procs': v['procs'], 'fds': v['fds']} for g, v in groups.items()},
         'history_rows': history_fn(),
     }
@@ -150,7 +150,7 @@ def main():
     print('stability: fixture', base, 'display', a.display, 'seconds', a.seconds, 'active-min', a.active_minutes, flush=True)
     d = mb.make_profile('soak')
     marker = str(d)
-    db = d / 'data' / 'bowser' / 'bowser.db'
+    db = d / 'data' / 'altrum' / 'altrum.db'
     history = lambda: db_count(db)
     events = []
     samples = []
@@ -170,9 +170,9 @@ def main():
 
         def emit(row):
             samples.append(row)
-            print('t=%6.1fs pss=%6.1f rss=%6.1f uss=%6.1f procs=%2d fds=%3d cpu=%5.1f%% bowser_pss=%5.1f hist=%s' % (
+            print('t=%6.1fs pss=%6.1f rss=%6.1f uss=%6.1f procs=%2d fds=%3d cpu=%5.1f%% altrum_pss=%5.1f hist=%s' % (
                 row['t_s'], row['pss_mb'], row['rss_mb'], row['uss_mb'], row['procs'], row['fds'], row['cpu_pct'],
-                row['bowser']['pss_mb'], row['history_rows']), flush=True)
+                row['altrum']['pss_mb'], row['history_rows']), flush=True)
 
         while True:
             now = time.monotonic()
@@ -308,7 +308,7 @@ def main():
     ok_events = [e for e in events if e.get('ok')]
     lat_ok = [e['ms'] for e in events if e.get('ok') and e.get('ms') is not None]
     out = {
-        'binary': mb.binary_label(a.binary), 'binary_sha256_note': 'hash target/release/bowser separately',
+        'binary': mb.binary_label(a.binary), 'binary_sha256_note': 'hash target/release/altrum separately',
         'date_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         'display': a.display, 'requested_seconds': a.seconds, 'active_minutes': a.active_minutes, 'sample_seconds': a.sample,
         'counts': counts, 'events_total': len(events), 'events_ok': len(ok_events),

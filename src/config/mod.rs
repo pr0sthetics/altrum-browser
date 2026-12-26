@@ -408,7 +408,7 @@ impl ConsentConfig {
 #[serde(rename_all = "camelCase")]
 pub struct PrivacyConfig {
     /// "standard" | "strict" | "maximum" | "custom". The preset is a named
-    /// starting point: the individual fields below are always what Bowser
+    /// starting point: the individual fields below are always what Altrum
     /// enforces. Changing any field on its own switches the label to
     /// "custom" (see `apply_patch`), and a preset only ever changes the
     /// privacy fields, never tracking protection or website permissions.
@@ -613,7 +613,7 @@ impl PermissionsConfig {
     }
 }
 
-/// Locally configured content blocking. Rules ship with Bowser; nothing is
+/// Locally configured content blocking. Rules ship with Altrum; nothing is
 /// downloaded at runtime.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -1260,8 +1260,8 @@ impl AppConfig {
     /// explicit `#rrggbb` overrides.
     pub fn to_toml(&self) -> String {
         let mut out = String::new();
-        out.push_str("# Bowser configuration\n");
-        out.push_str("# Written by the Bowser settings page. Edits made in the settings page\n");
+        out.push_str("# Altrum configuration\n");
+        out.push_str("# Written by the Altrum settings page. Edits made in the settings page\n");
         out.push_str("# are saved atomically to this file. Unknown keys are ignored; invalid\n");
         out.push_str("# values are reported and replaced by defaults.\n\n");
 
@@ -1377,7 +1377,7 @@ impl AppConfig {
         out.push_str(&format!("ask = {}\n", self.downloads.ask));
 
         out.push_str("\n[consent]\n");
-        out.push_str("# Optional data sharing. Everything is off by default and Bowser\n");
+        out.push_str("# Optional data sharing. Everything is off by default and Altrum\n");
         out.push_str("# has no collection endpoint: enabling a category records your\n");
         out.push_str("# choice locally and still transmits nothing.\n");
         for id in ConsentConfig::IDS {
@@ -1652,7 +1652,7 @@ fn valid_template(template: &str) -> bool {
     if !template.contains("{query}") {
         return false;
     }
-    let sample = template.replace("{query}", "bowser");
+    let sample = template.replace("{query}", "altrum");
     url::Url::parse(&sample)
         .map(|url| matches!(url.scheme(), "http" | "https"))
         .unwrap_or(false)
@@ -2080,7 +2080,7 @@ impl AppConfig {
         // Old configuration files may still spell out these two keys. They are
         // accepted (so an existing profile keeps loading) but have no effect:
         // the WebKitGTK settings behind them are deprecated no-ops (DNS
-        // prefetching since 2.48, hyperlink auditing since 2.50), so Bowser no
+        // prefetching since 2.48, hyperlink auditing since 2.50), so Altrum no
         // longer offers switches that could not keep their promise.
         if raw.privacy.dns_prefetch.is_some() {
             warnings.push(
@@ -2286,13 +2286,11 @@ impl AppConfig {
 
 /// Default config location, following XDG on Linux and `dirs`-style defaults on
 /// other platforms through `storage::data_root`.
-/// `$XDG_CONFIG_HOME/bowser/config.toml` — app-scoped like the session file,
-/// so Bowser never drops a stray `config.toml` at the top of the user's
+/// `$XDG_CONFIG_HOME/altrum/config.toml` — app-scoped like the session file,
+/// so Altrum never drops a stray `config.toml` at the top of the user's
 /// config directory.
 pub fn config_path() -> PathBuf {
-    crate::storage::config_root()
-        .join("bowser")
-        .join("config.toml")
+    crate::storage::app_config_dir().join("config.toml")
 }
 
 #[cfg(test)]
@@ -2301,7 +2299,10 @@ mod tests {
 
     #[test]
     fn config_lives_in_the_app_scoped_directory() {
-        assert!(config_path().ends_with(std::path::Path::new("bowser").join("config.toml")));
+        let path = config_path();
+        assert!(["altrum", "bowser"]
+            .iter()
+            .any(|name| path.ends_with(std::path::Path::new(name).join("config.toml"))));
     }
 
     #[test]
@@ -2643,7 +2644,7 @@ mod tests {
     #[test]
     fn save_to_writes_the_effective_config_with_private_permissions() {
         let dir = std::env::temp_dir().join(format!(
-            "bowser-config-save-{}-{}",
+            "altrum-config-save-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2878,7 +2879,7 @@ mod tests {
         let (from_default, warnings) = AppConfig::from_toml(AppConfig::default_toml());
         assert!(warnings.is_empty(), "{warnings:?}");
         assert_eq!(from_default.privacy, defaults);
-        // The two deprecated engine switches are no longer written by Bowser.
+        // The two deprecated engine switches are no longer written by Altrum.
         let written = from_default.to_toml();
         assert!(!written.contains("dns_prefetch"), "{written}");
         assert!(!written.contains("hyperlink_auditing"), "{written}");
@@ -3248,7 +3249,7 @@ https_first = false
         // Loading never rewrites the config file, even when the preset label
         // had to be reconciled. Saving later writes the honest label.
         let dir =
-            std::env::temp_dir().join(format!("bowser-config-no-rewrite-{}", std::process::id()));
+            std::env::temp_dir().join(format!("altrum-config-no-rewrite-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("config.toml");
@@ -3296,7 +3297,7 @@ https_first = true
         assert_eq!(round.privacy, config.privacy);
 
         // Old non-default values are ignored too: they cannot silently
-        // disable a feature the engine no longer lets Bowser control, and
+        // disable a feature the engine no longer lets Altrum control, and
         // they do not by themselves force the label custom.
         let old_values = r#"
 [privacy]
