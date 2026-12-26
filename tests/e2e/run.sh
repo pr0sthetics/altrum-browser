@@ -160,6 +160,9 @@ window_of_pid() {
     for _ in $(seq 1 150); do
         for w in $(windows); do
             wpid="$("$XD" getwindowpid "$w" 2>/dev/null || true)"
+            if [ -z "$wpid" ] && command -v xprop >/dev/null; then
+                wpid="$(xprop -id "$w" _NET_WM_PID 2>/dev/null | awk '/ = / {print $NF}')"
+            fi
             [ "$wpid" = "$pid" ] || continue
             size="$("$XD" getwindowgeometry --shell "$w" 2>/dev/null | grep -E '^(WIDTH|HEIGHT)=' | cut -d= -f2 | tr '\n' ' ')"
             set -- $size
@@ -236,6 +239,13 @@ launch() {
     if [ -z "$NEW_WIN" ]; then
         echo "bowser ($1) did not map a window" >&2
         cat "$TMP/bowser-$1.log" >&2
+        if [ -n "$XVFB_PID" ] && command -v xwininfo >/dev/null; then
+            xwininfo -root -tree >&2
+            for w in $(windows); do
+                xprop -id "$w" WM_CLASS _NET_WM_PID >&2
+                "$XD" getwindowgeometry --shell "$w" >&2
+            done
+        fi
         return 1
     fi
     focus "$NEW_WIN"

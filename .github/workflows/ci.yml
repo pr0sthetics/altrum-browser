@@ -1,9 +1,7 @@
 name: CI
 
 # NOTE: this workflow is kept in sync with rust-toolchain.toml, which pins the
-# tested compiler (1.100.1). These steps have not been executed on GitHub's
-# runners from this workspace; they mirror the local check list in README.md
-# and CONTRIBUTING.md.
+# tested compiler (1.100.1).
 on:
   push:
   pull_request:
@@ -57,13 +55,13 @@ jobs:
           bash tools/debian-version.sh --self-test
           python3 -m py_compile tests/e2e/server.py tools/memory_bench.py tools/stability_bench.py packaging/make_icons.py
           desktop-file-validate packaging/bowser.desktop
-          test "$(tools/debian-version.sh)" != ""
+          APP_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          test -n "$(tools/debian-version.sh "$APP_VERSION")"
 
   e2e:
     # Drives the real release binary against local HTTP/HTTPS fixtures on a
     # private headless X server (tests/e2e/run.sh starts its own Xvfb when
-    # DISPLAY is unset). Still not executed on GitHub's runners from this
-    # workspace; the steps mirror the local e2e run described in README.md.
+    # DISPLAY is unset).
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -75,7 +73,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev \
-            xvfb xdotool xclip openssl
+            xvfb xdotool xclip openssl x11-utils dbus-x11 at-spi2-core libgl1-mesa-dri
 
       - name: Install Rust toolchain (matches rust-toolchain.toml)
         uses: dtolnay/rust-toolchain@1.100.1
@@ -89,12 +87,13 @@ jobs:
         # unset. No external network access is used.
         run: |
           unset DISPLAY
-          BOWSER_BIN=target/release/bowser bash tests/e2e/run.sh
+          export GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
+          export BOWSER_BIN="$PWD/target/release/bowser"
+          dbus-run-session -- bash tests/e2e/run.sh
 
   package:
     # Builds the Debian package and portable archive from the release binary,
     # checks the checksums and inspects the package without installing it.
-    # Not yet executed on GitHub's runners.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -118,12 +117,14 @@ jobs:
           # One app version in Cargo.toml, converted automatically for Debian.
           APP_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
           test -n "$APP_VERSION"
-          DEB_VERSION="$(tools/debian-version.sh)"
+          DEB_VERSION="$(tools/debian-version.sh "$APP_VERSION")"
           DEB="$(ls dist/bowser_*.deb)"
           test "$(dpkg-deb -f "$DEB" Version)" = "$DEB_VERSION"
           test "$DEB" = "dist/bowser_${DEB_VERSION}_amd64.deb"
           test -f "dist/bowser-${APP_VERSION}-linux-x86_64.tar.gz"
-          dpkg --compare-versions "$DEB_VERSION" lt "0.1.0"
+          if [[ "$APP_VERSION" == *-* ]]; then
+            dpkg --compare-versions "$DEB_VERSION" lt "${APP_VERSION%%-*}"
+          fi
           # If the version is a pre-release, prove the Debian ordering against
           # the next pre-release and the final release.
           case "$APP_VERSION" in
@@ -171,8 +172,7 @@ jobs:
           if-no-files-found: error
 
   audit:
-    # RustSec advisory check. Unverified: cargo-audit is not installed in the
-    # development environment, and this job has not run on a hosted runner.
+    # RustSec advisory check.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
