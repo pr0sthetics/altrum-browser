@@ -1,0 +1,103 @@
+# ---- Build output ---------------------------------------------------------
+/target/
+/dist/
+**/*.rs.bk
+Cargo.lock.bak
+
+# ---- User content, recordings and captures --------------------------------
+# uploads/ holds local user media that must never be committed.
+/uploads/
+/recordings/
+/screenshots-local/
+*.xwd
+*.cast
+
+# ---- Temporary files ------------------------------------------------------
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+/tmp/
+
+# ---- Browser profiles, databases, session and diagnostics -----------------
+# Bowser's own runtime state ($XDG_*_HOME/bowser) if created inside the repo,
+# plus database, rollback-journal and session artifacts wherever they appear.
+/.config/
+/.local/
+/.cache/
+/bowser-profile/
+/profiles/
+/webkit/
+*.db
+*.db-*
+*.db.invalid*
+*-journal
+*-wal
+*-shm
+*.sqlite
+*.sqlite3
+*.sqlite-*
+/session.json*
+/session-*.json
+/diagnostics/
+/exports/
+*.har
+*.dmp
+*.core
+core
+crashdump*
+
+# ---- Secrets and credentials ----------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials*.json
+secrets*.json
+*token*.txt
+.netrc
+.ssh/
+.gnupg/
+.npmrc
+.cargo/credentials*
+
+# ---- Editors and local assistant tooling ----------------------------------
+.idea/
+.vscode/
+*.code-workspace
+.claude/
+.opencode/
+.agent/
+.aider*
+.cursor/
+.continue/
+*.local.json
+.agents/
+.codex/
+.gemini/
+.windsurf/
+.roo/
+.junie/
+.qwen/
+.goose/
+.amazonq/
+.aws/
+.azure/
+.kube/
+*.network-request
+*.network-response
+
+# ---- Python caches from test helpers ---------------------------------------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local Git metadata when the standard .git directory is read-only
+/.bowser-git/
